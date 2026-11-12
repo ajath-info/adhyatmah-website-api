@@ -28,6 +28,7 @@ import VariantSelection from '../variant-selection';
 import SocialShare from '../social-share';
 import Incrementer from '@/components/incrementer';
 import { syncAddToCart } from '@/services';
+import { fbEvent, FB_CURRENCY } from 'src/utils/fbpixel';
 
 ProductDetailsSumary.propTypes = {
   product: PropTypes.object.isRequired,
@@ -84,6 +85,15 @@ export default function ProductDetailsSumary({ ...props }) {
   const onAddCart = (param) => {
     toast.success('Added to cart');
     dispatch(addCart(param));
+    // Meta Pixel: AddToCart
+    fbEvent('AddToCart', {
+      content_ids: [param.pid],
+      content_name: param.name,
+      content_type: 'product',
+      contents: [{ id: param.pid, quantity: param.quantity }],
+      value: Number(param.subtotal) || 0,
+      currency: FB_CURRENCY
+    });
     // Best-effort sync to the account cart so the same item shows up on the app too
     syncAddToCart(param.pid, param.quantity).catch(() => { });
   };

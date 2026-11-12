@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useRouter } from '@bprogress/next';
 import { useDispatch, useSelector } from 'react-redux';
 import { useMutation } from '@tanstack/react-query';
@@ -28,6 +28,7 @@ import { useCurrencyConvert } from '@/hooks/use-currency';
 import { PayPalScriptProvider } from '@paypal/react-paypal-js';
 import countries from 'src/data/countries.json';
 import { checkoutSchema } from '@/validations';
+import { fbEvent, FB_CURRENCY } from 'src/utils/fbpixel';
 
 const CheckoutMain = ({ isActiveStripe, isActivePaypal, paypalClientId, isActiveRazorpay, razorpayKeyId }) => {
   const router = useRouter();
@@ -46,6 +47,22 @@ const CheckoutMain = ({ isActiveStripe, isActivePaypal, paypalClientId, isActive
   const [totalWithDiscount, setTotalWithDiscount] = useState(null);
   const [loading, setLoading] = useState(true);
   const [hasPlacedOrder, setHasPlacedOrder] = useState(false);
+  const checkoutTracked = useRef(false);
+
+  // Meta Pixel: InitiateCheckout (once, when the checkout page opens with items)
+  useEffect(() => {
+    if (checkoutTracked.current || hasPlacedOrder || !cart?.length) return;
+    checkoutTracked.current = true;
+    fbEvent('InitiateCheckout', {
+      content_ids: cart.map((i) => i.pid),
+      content_type: 'product',
+      contents: cart.map((i) => ({ id: i.pid, quantity: i.quantity })),
+      num_items: sum(cart.map((i) => i.quantity)),
+      value: sum(cart.map((i) => Number(i.subtotal) || 0)),
+      currency: FB_CURRENCY
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cart?.length]);
 
   // Load Razorpay script
   useEffect(() => {
@@ -114,6 +131,14 @@ const CheckoutMain = ({ isActiveStripe, isActivePaypal, paypalClientId, isActive
     onSubmit: async (values) => {
       const items = cart.map((item) => ({ ...item }));
       const totalItems = sum(items.map((i) => i.quantity));
+
+      // Meta Pixel: AddPaymentInfo (form is valid and a payment method is chosen)
+      fbEvent('AddPaymentInfo', {
+        content_ids: items.map((i) => i.pid),
+        content_type: 'product',
+        value: sum(items.map((i) => Number(i.subtotal) || 0)),
+        currency: FB_CURRENCY
+      });
 
       const data = {
         paymentMethod,

@@ -9,6 +9,7 @@ import { Container, Typography, Box, Grid, Stack } from '@mui/material';
 // components
 import OrderDetails from '@/components/_main/orders/order-details';
 import TableCard from '@/components/table/order-table';
+import PurchaseTracker from '@/components/_main/orders/order-details/purchase-tracker';
 import { NOINDEX, isBadSlug } from 'src/utils/seo';
 
 // Meta information
@@ -50,6 +51,7 @@ export default async function OrderMain(props) {
   const data = response;
   return (
     <Box>
+      <PurchaseTracker order={data.data} />
       <Container maxWidth="xl">
         <Stack spacing={1} textAlign="center" mt={8} mb={5} justifyContent="center" alignItems="center">
           <Typography variant="h3">Thank you for your purchase!</Typography>

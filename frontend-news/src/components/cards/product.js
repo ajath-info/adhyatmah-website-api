@@ -14,6 +14,7 @@ import { Box, Card, Typography, Stack, IconButton, useMediaQuery, Tooltip, Skele
 import { useDispatch } from 'src/redux';
 import { setWishlist } from 'src/redux/slices/wishlist';
 import { addCart } from 'src/redux/slices/product';
+import { fbEvent, FB_CURRENCY } from 'src/utils/fbpixel';
 import { addCompareProduct, removeCompareProduct } from '../../redux/slices/compare';
 
 import BlurImage from '@/components/blur-image';
@@ -173,6 +174,15 @@ export default function ShopProductCard({ ...props }) {
     );
     // Best-effort sync to the account cart so the same item shows up on the app too
     api.syncAddToCart(product._id, 1).catch(() => {});
+    // Meta Pixel: AddToCart
+    fbEvent('AddToCart', {
+      content_ids: [product._id],
+      content_name: product.name,
+      content_type: 'product',
+      contents: [{ id: product._id, quantity: 1 }],
+      value: Number(salePrice) || 0,
+      currency: FB_CURRENCY
+    });
     toast.success('Added to cart');
     setAddingToCart(false);
   };

@@ -29,7 +29,8 @@ const FacebookPixel = () => {
             s.parentNode.insertBefore(t, s);
 
             window.fbq('init', FB_PIXEL_ID);
-            window.fbq('track', 'PageView');
+            // PageView is sent by the pathname effect below (it also runs on first
+            // mount). Tracking it here as well made every first load count twice.
         };
 
         loadFbPixel();

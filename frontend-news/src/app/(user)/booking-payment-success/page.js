@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button, Card, CardContent, Typography, Box, CircularProgress, Alert } from '@mui/material';
 import { MdCheckCircle, MdError, MdArrowBack, MdHome } from 'react-icons/md';
+import { fbEvent, FB_CURRENCY } from 'src/utils/fbpixel';
 
 function BookingPaymentSuccess() {
   const router = useRouter();
@@ -52,6 +53,17 @@ function BookingPaymentSuccess() {
       if (data.error === false) {
         setPaymentData(data.payload);
         setPaymentStatus('success');
+        // Meta Pixel: Purchase (Stripe booking payment verified) - once per booking
+        fbEvent(
+          'Purchase',
+          {
+            content_type: 'service',
+            content_ids: [String(bookingId)],
+            value: Number(data.payload?.payment_details?.amount) || 0,
+            currency: FB_CURRENCY
+          },
+          { dedupeKey: String(bookingId) }
+        );
       } else {
         setError(data.message || 'Payment verification failed');
         setPaymentStatus('error');

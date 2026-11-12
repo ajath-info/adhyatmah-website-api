@@ -14,6 +14,7 @@ import {
 import { IoCheckmarkCircle, IoArrowBack } from 'react-icons/io5';
 import * as api from 'src/services';
 import BookingDetailsContent from '@/components/booking/booking-details-content';
+import { fbEvent, FB_CURRENCY } from 'src/utils/fbpixel';
 
 function BookingSuccessPage() {
   const params = useSearchParams();
@@ -47,6 +48,23 @@ function BookingSuccessPage() {
 
     fetchBooking();
   }, [bookingId]);
+
+  // Meta Pixel: Purchase (paid booking confirmed) - once per booking
+  useEffect(() => {
+    if (!booking || !bookingId) return;
+    fbEvent(
+      'Purchase',
+      {
+        content_name: booking.poojaType || booking.serviceName || 'Puja Booking',
+        content_type: 'service',
+        content_ids: [String(bookingId)],
+        value: Number(booking.paymentAmount) || 0,
+        currency: FB_CURRENCY
+      },
+      { dedupeKey: String(bookingId) }
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [booking, bookingId]);
 
   const handleContinueBrowsing = () => router.push('/');
   const handleViewBooking = () => router.push('/profile/bookings');

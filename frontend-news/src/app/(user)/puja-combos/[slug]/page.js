@@ -30,6 +30,7 @@ import Image from '@/components/blur-image';
 import ComboCard from '@/components/cards/combo';
 import HeaderBreadcrumbs from '@/components/header-breadcrumbs';
 import * as api from 'src/services';
+import { fbEvent, FB_CURRENCY } from 'src/utils/fbpixel';
 
 const ORANGE = '#fb8b05';
 const NAVY = '#14213d';
@@ -209,7 +210,12 @@ export default function ComboDetailsPage() {
         let alive = true;
         setActive(0);
         loadCombo(slug)
-            .then((c) => alive && setCombo(c))
+            .then((c) => {
+                if (!alive) return;
+                setCombo(c);
+                // Meta Pixel: ViewContent (puja combo page)
+                if (c) fbEvent('ViewContent', { content_ids: [c.slug || c._id], content_name: c.name, content_type: 'service', value: Number(c.comboPrice) || 0, currency: FB_CURRENCY });
+            })
             .catch(() => alive && setCombo(null));
         api
             .getPujaCombos('limit=12')

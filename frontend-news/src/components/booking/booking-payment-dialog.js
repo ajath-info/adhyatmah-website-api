@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useCallback } from 'react';
 import PropTypes from 'prop-types';
+import { fbEvent, FB_CURRENCY } from 'src/utils/fbpixel';
 
 // mui
 import {
@@ -138,6 +139,17 @@ export default function BookingPaymentDialog({ open, onClose, bookingData, onSuc
       if (response.error === false) {
         setBookingCreated(true);
         setCreatedBookingId(response.payload.booking.id);
+        // Meta Pixel: Schedule (puja / pandit booking created)
+        fbEvent(
+          'Schedule',
+          {
+            content_name: bookingData.poojaType,
+            content_category: bookingModule,
+            value: Number(bookingData.totalAmount) || 0,
+            currency: FB_CURRENCY
+          },
+          { dedupeKey: String(response.payload.booking.id) }
+        );
         return response.payload.booking;
       } else {
         throw new Error(response.message);

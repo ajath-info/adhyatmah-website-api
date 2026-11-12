@@ -1,14 +1,29 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 // mui
 import { Card, Grid } from '@mui/material';
 
 import ProductDetailsSlider from '@/components/carousels/product-details-slider';
 import ProductDetailsSumary from 'src/components/_main/product/summary';
+import { fbEvent, FB_CURRENCY } from 'src/utils/fbpixel';
 
 export default function ProductDetail({ ...props }) {
   const { data, brand, category, totalRating, totalReviews, slug, isDialog, isSimpleProduct } = props;
   const [selectedVariant, setSelectedVariant] = useState(data?.variants[0]?.name || '');
+
+  // Meta Pixel: ViewContent (full product page only, not the quick-view dialog)
+  useEffect(() => {
+    if (isDialog || !data?._id) return;
+    const price = data.salePrice || data.price || data.variants?.[0]?.salePrice || data.variants?.[0]?.price || 0;
+    fbEvent('ViewContent', {
+      content_ids: [data._id],
+      content_name: data.name,
+      content_type: 'product',
+      value: Number(price) || 0,
+      currency: FB_CURRENCY
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data?._id]);
   return (
     <Card
       sx={{

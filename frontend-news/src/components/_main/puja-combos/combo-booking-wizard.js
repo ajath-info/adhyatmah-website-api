@@ -12,6 +12,7 @@ import { FaUserTie } from 'react-icons/fa';
 import Image from '@/components/blur-image';
 import HeaderBreadcrumbs from '@/components/header-breadcrumbs';
 import * as api from 'src/services';
+import { fbEvent, FB_CURRENCY } from 'src/utils/fbpixel';
 import { getPujaComboSlots, getPujaComboPandits, bookPujaCombo } from 'src/services/puja-combo-booking';
 
 const ORANGE = '#fb8b05';
@@ -854,6 +855,13 @@ export default function ComboBookingWizard({ slug }) {
                 address: { streetAddress: address.street.trim(), landmark: address.landmark.trim(), type: address.type, city: address.city.trim(), state: address.state.trim(), country: address.country, zip: address.zip }
             });
             if (res?.error !== false) throw new Error(res?.message || 'Failed to create booking');
+
+            // Meta Pixel: Schedule (combo booking created)
+            fbEvent(
+                'Schedule',
+                { content_name: combo.name, content_category: 'puja-combo', value: Number(combo.comboPrice) || 0, currency: FB_CURRENCY },
+                { dedupeKey: String(res.payload.booking.id) }
+            );
 
             const pay = await api.createBookingPayment({ bookingId: res.payload.booking.id, currency: 'INR', provider: 'razorpay' });
             if (pay?.error !== false) throw new Error(pay?.message || 'Failed to initialize payment');

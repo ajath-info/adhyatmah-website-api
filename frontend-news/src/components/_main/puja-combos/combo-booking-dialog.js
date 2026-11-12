@@ -1,6 +1,7 @@
 'use client';
 import React, { useEffect, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
+import { fbEvent, FB_CURRENCY } from 'src/utils/fbpixel';
 import {
     Alert,
     Box,
@@ -89,6 +90,13 @@ export default function ComboBookingDialog({ open, onClose, combo }) {
                 address: { streetAddress: street.trim(), city: city.trim(), state: state.trim(), country: country.trim(), zip: zip.trim() }
             });
             if (res?.error !== false) throw new Error(res?.message || 'Failed to create booking');
+
+            // Meta Pixel: Schedule (combo booking created)
+            fbEvent(
+                'Schedule',
+                { content_name: combo.name, content_category: 'puja-combo', value: Number(combo.comboPrice) || 0, currency: FB_CURRENCY },
+                { dedupeKey: String(res.payload.booking.id) }
+            );
 
             // Same payment call the normal booking dialog uses
             const pay = await api.createBookingPayment({ bookingId: res.payload.booking.id, currency: 'INR', provider: 'razorpay' });
