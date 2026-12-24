@@ -29,5 +29,23 @@ router.put(
   getAdmin,
   admin.updateUserDetailsByAdmin
 );
+router.post(
+  "/admin/users/:id/addresses",
+  verifyToken,
+  getAdmin,
+  admin.addUserAddressByAdmin
+);
+router.put(
+  "/admin/users/:id/addresses/:addressId",
+  verifyToken,
+  getAdmin,
+  admin.updateUserAddressByAdmin
+);
+router.delete(
+  "/admin/users/:id/addresses/:addressId",
+  verifyToken,
+  getAdmin,
+  admin.deleteUserAddressByAdmin
+);
 
 module.exports = router;

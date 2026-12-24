@@ -1,7 +1,89 @@
+const mongoose = require("mongoose");
 const User = require("../../models/User");
 const Order = require("../../models/Order");
 const Shop = require("../../models/Shop");
+const Address = require("../../models/Address");
+const Booking = require("../../models/Booking");
 const { getSellerVendorIds } = require("../../utils/shop-util");
+
+const normalizeAddrKey = (street, city, state, zip, country) =>
+  [street, city, state, zip, country]
+    .map((v) => String(v || "").trim().toLowerCase().replace(/\s+/g, " "))
+    .join("|");
+
+const collectDerivedAddresses = (orders = [], bookings = [], savedAddresses = []) => {
+  const seen = new Set(
+    savedAddresses.map((a) =>
+      normalizeAddrKey(a.address1, a.city, a.province, a.zip, a.country)
+    )
+  );
+  const derived = [];
+
+  const pushIfNew = (entry) => {
+    const street = String(entry.street || "").trim();
+    const city = String(entry.city || "").trim();
+    if (!street && !city) return;
+    const key = normalizeAddrKey(street, city, entry.state, entry.zip, entry.country);
+    if (seen.has(key)) return;
+    seen.add(key);
+    derived.push({ ...entry, key });
+  };
+
+  for (const b of bookings) {
+    const addr = b?.address;
+    if (!addr) continue;
+    pushIfNew({
+      source: "Booking",
+      ref: b.bookingID || String(b._id),
+      label: addr.addressType || "Booking Address",
+      street: addr.streetAddress || "",
+      landmark: addr.landmark || "",
+      city: addr.city || "",
+      state: addr.state || "",
+      zip: addr.zip || "",
+      country: addr.country || "",
+      createdAt: b.createdAt,
+    });
+  }
+
+  for (const o of orders) {
+    const ship = o?.user?.shippingAddress;
+    if (ship && (ship.address || ship.city)) {
+      pushIfNew({
+        source: "Order Shipping",
+        ref: o.orderNo || String(o._id),
+        label: "Shipping Address",
+        firstName: ship.firstName || "",
+        lastName: ship.lastName || "",
+        street: ship.address || "",
+        city: ship.city || "",
+        state: ship.state || "",
+        zip: ship.zip || "",
+        country: ship.country || "",
+        createdAt: o.createdAt,
+      });
+    }
+    const u = o?.user;
+    if (u && (u.address || u.city)) {
+      pushIfNew({
+        source: "Order",
+        ref: o.orderNo || String(o._id),
+        label: "Order Address",
+        firstName: u.firstName || "",
+        lastName: u.lastName || "",
+        phone: u.phone || "",
+        street: u.address || "",
+        city: u.city || "",
+        state: u.state || "",
+        zip: u.zip || "",
+        country: u.country || "",
+        createdAt: o.createdAt,
+      });
+    }
+  }
+
+  return derived.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+};
 
 const getUsersByAdmin = async (req, res) => {
   try {
@@ -111,12 +193,33 @@ const getUserOrdersByAdmin = async (req, res) => {
     }
 
     const totalOrders = await Order.countDocuments({ "user._id": id });
-    const orders = await Order.find({ "user._id": id }, null, {
-      skip: skip,
-      limit: parseInt(limit),
-    }).sort({
-      createdAt: -1,
-    });
+    const [orders, savedAddresses, allOrderAddrs, allBookingAddrs] = await Promise.all([
+      Order.find({ "user._id": id }, null, {
+        skip: skip,
+        limit: parseInt(limit),
+      }).sort({
+        createdAt: -1,
+      }),
+      Address.find({ customer: id })
+        .sort({ isDefault: -1, createdAt: -1 })
+        .lean(),
+      Order.find({ "user._id": id })
+        .select("user orderNo createdAt")
+        .sort({ createdAt: -1 })
+        .limit(100)
+        .lean(),
+      Booking.find({ customer: id })
+        .select("address bookingID createdAt")
+        .sort({ createdAt: -1 })
+        .limit(100)
+        .lean(),
+    ]);
+
+    const derivedAddresses = collectDerivedAddresses(
+      allOrderAddrs,
+      allBookingAddrs,
+      savedAddresses
+    );
 
     return res.status(200).json({
       success: true,
@@ -124,6 +227,8 @@ const getUserOrdersByAdmin = async (req, res) => {
         ...currentUser,
         shop,
       },
+      savedAddresses,
+      derivedAddresses,
       orders,
       count: Math.ceil(totalOrders / parseInt(limit)),
     });
@@ -233,32 +338,81 @@ const updateUserDetailsByAdmin = async (req, res) => {
         .json({ success: false, message: "User Not Found." });
     }
 
-    // Never allow role/status/password to be changed from this endpoint —
-    // those have their own dedicated, guarded endpoints.
-    const {
-      role,
-      status,
-      password,
-      email,
-      referral_code,
-      ...allowedFields
-    } = req.body;
-
-    // Email is allowed to change, but must stay unique.
-    if (email !== undefined && email !== userToUpdate.email) {
-      const emailTaken = await User.findOne({
-        email,
-        _id: { $ne: id },
-      }).lean();
-      if (emailTaken) {
-        return res
-          .status(400)
-          .json({ success: false, message: "Email is already in use." });
+    // Explicit allowlist — role/status/password/referral_code/internal fields
+    // can never be overwritten from this endpoint.
+    const ALLOWED_KEYS = [
+      "firstName",
+      "lastName",
+      "phone",
+      "gender",
+      "dateOfBirth",
+      "occupation",
+      "maritalStatus",
+      "about",
+      "experience",
+      "language",
+      "gotra",
+      "pravar",
+      "veda",
+      "shakha",
+      "pankti",
+      "sutra",
+      "aadhar",
+      "address",
+      "city",
+      "state",
+      "country",
+      "zip",
+      "emergencyContact",
+    ];
+    const allowedFields = {};
+    const unsetFields = {};
+    for (const key of ALLOWED_KEYS) {
+      if (req.body[key] === undefined) continue;
+      const val = req.body[key];
+      if (["gender", "maritalStatus", "dateOfBirth"].includes(key) && (val === "" || val === null)) {
+        unsetFields[key] = "";
+      } else if (key === "emergencyContact" && val && typeof val === "object") {
+        allowedFields.emergencyContact = {
+          name: String(val.name || "").trim(),
+          phone: String(val.phone || "").trim(),
+          relationship: String(val.relationship || "").trim(),
+        };
+      } else if (typeof val === "string") {
+        allowedFields[key] = val.trim();
+      } else {
+        allowedFields[key] = val;
       }
-      allowedFields.email = email;
     }
 
-    const updatedUser = await User.findByIdAndUpdate(id, allowedFields, {
+    // Email is allowed to change, but must stay valid and unique.
+    if (req.body.email !== undefined) {
+      const normalizedEmail = String(req.body.email || "").trim().toLowerCase();
+      if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+        return res
+          .status(400)
+          .json({ success: false, message: "Please provide a valid email address." });
+      }
+      if (normalizedEmail !== String(userToUpdate.email || "").toLowerCase()) {
+        const emailTaken = await User.findOne({
+          email: normalizedEmail,
+          _id: { $ne: id },
+        }).lean();
+        if (emailTaken) {
+          return res
+            .status(400)
+            .json({ success: false, message: "Email is already in use." });
+        }
+        allowedFields.email = normalizedEmail;
+      }
+    }
+
+    const updateDoc = { $set: allowedFields };
+    if (Object.keys(unsetFields).length > 0) {
+      updateDoc.$unset = unsetFields;
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(id, updateDoc, {
       new: true,
       runValidators: true,
     }).select("-password");
@@ -309,8 +463,130 @@ const updateUserDetailsByAdmin = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      message: "Vendor details updated successfully.",
+      message:
+        updatedUser?.role === "vendor"
+          ? "Vendor details updated successfully."
+          : "User details updated successfully.",
       data: updatedUser,
+    });
+  } catch (error) {
+    if (error?.code === 11000) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Email is already in use." });
+    }
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
+/*  Create a saved Address for a user (Admin)  */
+const addUserAddressByAdmin = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: "Invalid user ID." });
+    }
+    const userExists = await User.exists({ _id: id });
+    if (!userExists) {
+      return res.status(404).json({ success: false, message: "User Not Found." });
+    }
+
+    const payload = {
+      customer: id,
+      firstName: String(req.body.firstName || "").trim(),
+      lastName: String(req.body.lastName || "").trim(),
+      address1: String(req.body.address1 || "").trim(),
+      address2: String(req.body.address2 || "").trim(),
+      city: String(req.body.city || "").trim(),
+      province: String(req.body.province || req.body.state || "").trim(),
+      country: String(req.body.country || "India").trim(),
+      zip: String(req.body.zip || "").trim(),
+      phone: String(req.body.phone || "").trim(),
+      isDefault: Boolean(req.body.isDefault),
+    };
+
+    if (payload.isDefault) {
+      await Address.updateMany({ customer: id }, { $set: { isDefault: false } });
+    }
+
+    const created = await Address.create(payload);
+    return res.status(201).json({
+      success: true,
+      message: "Address added successfully.",
+      data: created,
+    });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
+/*  Update a saved Address for a user (Admin)  */
+const updateUserAddressByAdmin = async (req, res) => {
+  try {
+    const { id, addressId } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id) || !mongoose.Types.ObjectId.isValid(addressId)) {
+      return res.status(400).json({ success: false, message: "Invalid ID." });
+    }
+
+    const existing = await Address.findOne({ _id: addressId, customer: id });
+    if (!existing) {
+      return res.status(404).json({ success: false, message: "Address not found." });
+    }
+
+    const updates = {};
+    if (req.body.firstName !== undefined) updates.firstName = String(req.body.firstName).trim();
+    if (req.body.lastName !== undefined) updates.lastName = String(req.body.lastName).trim();
+    if (req.body.address1 !== undefined) updates.address1 = String(req.body.address1).trim();
+    if (req.body.address2 !== undefined) updates.address2 = String(req.body.address2).trim();
+    if (req.body.city !== undefined) updates.city = String(req.body.city).trim();
+    if (req.body.province !== undefined || req.body.state !== undefined) {
+      updates.province = String(req.body.province ?? req.body.state ?? "").trim();
+    }
+    if (req.body.country !== undefined) updates.country = String(req.body.country).trim();
+    if (req.body.zip !== undefined) updates.zip = String(req.body.zip).trim();
+    if (req.body.phone !== undefined) updates.phone = String(req.body.phone).trim();
+    if (req.body.isDefault !== undefined) {
+      updates.isDefault = Boolean(req.body.isDefault);
+      if (updates.isDefault) {
+        await Address.updateMany(
+          { customer: id, _id: { $ne: addressId } },
+          { $set: { isDefault: false } }
+        );
+      }
+    }
+
+    const updated = await Address.findByIdAndUpdate(
+      addressId,
+      { $set: updates },
+      { new: true, runValidators: true }
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Address updated successfully.",
+      data: updated,
+    });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
+/*  Delete a saved Address for a user (Admin)  */
+const deleteUserAddressByAdmin = async (req, res) => {
+  try {
+    const { id, addressId } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id) || !mongoose.Types.ObjectId.isValid(addressId)) {
+      return res.status(400).json({ success: false, message: "Invalid ID." });
+    }
+
+    const deleted = await Address.findOneAndDelete({ _id: addressId, customer: id });
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: "Address not found." });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Address deleted successfully.",
     });
   } catch (error) {
     return res.status(400).json({ success: false, message: error.message });
@@ -323,4 +599,7 @@ module.exports = {
   updateUserRoleByAdmin,
   updateUserStatusByAdmin,
   updateUserDetailsByAdmin,
+  addUserAddressByAdmin,
+  updateUserAddressByAdmin,
+  deleteUserAddressByAdmin,
 };

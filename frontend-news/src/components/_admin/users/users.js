@@ -13,6 +13,7 @@ import Table from 'src/components/table/table';
 import UserList from '@/components/table/rows/user';
 import RoleDialog from 'src/components/dialog/role';
 import StatusDialog from 'src/components/dialog/status';
+import AdminEditUserDialog from './edit-user-dialog';
 
 const TABLE_HEAD = [
   { id: 'name', label: 'User' },
@@ -39,6 +40,7 @@ function AdminProducts({ forcedRole } = {}) {
   });
   const [id, setId] = useState(null);
   const [statusId, setStatusId] = useState(null);
+  const [editUser, setEditUser] = useState(null);
 
   const { mutate, isPending: roleLoading } = useMutation({
     mutationFn: api.updateUserRoleByAdmin,
@@ -75,6 +77,12 @@ function AdminProducts({ forcedRole } = {}) {
         onClick={() => mutateStatus(statusId)}
         loading={statusLoading}
       />
+      <AdminEditUserDialog
+        open={Boolean(editUser)}
+        user={editUser}
+        onClose={() => setEditUser(null)}
+        onSuccess={() => setCount((prev) => prev + 1)}
+      />
       <Table
         headData={TABLE_HEAD}
         data={data}
@@ -82,6 +90,7 @@ function AdminProducts({ forcedRole } = {}) {
         row={UserList}
         setId={setId}
         setStatusId={setStatusId}
+        setEditUser={setEditUser}
         id={setId}
         isSearch
         basePath={forcedRole === 'vendor' ? '/admin/vendors' : '/admin/users'}

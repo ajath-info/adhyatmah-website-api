@@ -21,7 +21,7 @@ import {
 import { fDateShort } from '@/utils/format-time';
 
 // icons
-import { FiEye } from 'react-icons/fi';
+import { FiEdit2, FiEye } from 'react-icons/fi';
 import { LuUser } from 'react-icons/lu';
 import { FaUserCheck } from 'react-icons/fa6';
 import { HiSwitchHorizontal } from 'react-icons/hi';
@@ -46,6 +46,7 @@ UserRow.propTypes = {
   }).isRequired,
   setId: PropTypes.func.isRequired,
   setStatusId: PropTypes.func.isRequired,
+  setEditUser: PropTypes.func,
   basePath: PropTypes.string
 };
 
@@ -58,7 +59,7 @@ const ThumbImgStyle = styled(Box)(({ theme }) => ({
   position: 'relative',
   overflow: 'hidden'
 }));
-export default function UserRow({ isLoading, row, setId, setStatusId, basePath = '/admin/users' }) {
+export default function UserRow({ isLoading, row, setId, setStatusId, setEditUser, basePath = '/admin/users' }) {
   const router = useRouter();
 
   // Status badge component
@@ -97,11 +98,15 @@ export default function UserRow({ isLoading, row, setId, setStatusId, basePath =
             </ThumbImgStyle>
           ) : (
             <Avatar color="primary" sx={{ mr: 1 }}>
-              {row?.firstName.slice(0, 1)}
+              {row?.firstName?.slice(0, 1) || '?'}
             </Avatar>
           )}
           <Typography variant="subtitle2" noWrap sx={{ textTransform: 'capitalize' }}>
-            {isLoading ? <Skeleton variant="text" width={120} sx={{ ml: 1 }} /> : row?.firstName}
+            {isLoading ? (
+              <Skeleton variant="text" width={120} sx={{ ml: 1 }} />
+            ) : (
+              [row?.firstName, row?.lastName].filter(Boolean).join(' ')
+            )}
           </Typography>
         </Box>
       </TableCell>
@@ -153,6 +158,19 @@ export default function UserRow({ isLoading, row, setId, setStatusId, basePath =
                   <HiSwitchHorizontal />
                 </IconButton>
               </Tooltip>
+
+              {setEditUser && (
+                <Tooltip title="Edit details">
+                  <IconButton
+                    color="primary"
+                    onClick={() => {
+                      setEditUser(row);
+                    }}
+                  >
+                    <FiEdit2 size={16} />
+                  </IconButton>
+                </Tooltip>
+              )}
 
               <Tooltip title="Preview">
                 <IconButton onClick={() => router.push(`${basePath}/${row?._id}`)}>

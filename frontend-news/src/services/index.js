@@ -306,6 +306,18 @@ export const updateUserDetailsByAdmin = async ({ id, ...payload }) => {
   const { data: response } = await http.put(`/admin/users/${id}`, payload);
   return response;
 };
+export const addUserAddressByAdmin = async ({ userId, ...payload }) => {
+  const { data: response } = await http.post(`/admin/users/${userId}/addresses`, payload);
+  return response;
+};
+export const updateUserAddressByAdmin = async ({ userId, addressId, ...payload }) => {
+  const { data: response } = await http.put(`/admin/users/${userId}/addresses/${addressId}`, payload);
+  return response;
+};
+export const deleteUserAddressByAdmin = async ({ userId, addressId }) => {
+  const { data: response } = await http.delete(`/admin/users/${userId}/addresses/${addressId}`);
+  return response;
+};
 
 export const getCouponCodesByAdmin = async (page, search, appliesTo = '') => {
   const { data: response } = await http.get(
