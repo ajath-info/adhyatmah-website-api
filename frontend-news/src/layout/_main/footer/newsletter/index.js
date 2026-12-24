@@ -18,17 +18,16 @@ export default function NewsLetter() {
   const formik = useFormik({
     initialValues: { email: '' },
     onSubmit: async (values) => {
+      const email = values.email.trim().toLowerCase();
       if (
-        values.email
-          .toLowerCase()
-          .match(
-            /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|.(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
-          )
+        email.match(
+          /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|.(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
+        )
       ) {
         setloading(true);
-        mutate(values);
+        mutate({ email });
       } else {
-        toast.error('Invalid email!');
+        toast.error('Please enter a valid email address.');
       }
     }
   });
@@ -36,12 +35,21 @@ export default function NewsLetter() {
   const { mutate } = useMutation({
     mutationFn: api.sendNewsletter,
     onSuccess: (data) => {
-      toast.success(data.message);
+      toast.success(data.message || 'Subscribed successfully!');
+      localStorage.setItem('newsletterSubscribed', 'true');
       setloading(false);
       formik.resetForm();
     },
     onError: (err) => {
       setloading(false);
+      const status = err?.response?.status;
+      const already = Boolean(err?.response?.data?.alreadySubscribed) || status === 409;
+      if (already) {
+        localStorage.setItem('newsletterSubscribed', 'true');
+        toast.success(err?.response?.data?.message || 'You are already subscribed to our newsletter!');
+        formik.resetForm();
+        return;
+      }
       toast.error(err?.response?.data?.message || 'Something went wrong!');
     }
   });
