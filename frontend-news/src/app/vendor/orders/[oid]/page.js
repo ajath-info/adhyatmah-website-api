@@ -45,7 +45,7 @@ export default function Page(props) {
       <Grid container direction={{ xs: 'row', md: 'row-reverse' }} spacing={2}>
         <Grid size={{ md: 4, xs: 12 }}>
           <CourierDetails id={params.oid} isVendor courierInfo={courierInfo} />
-          <OrderDetails data={data?.data} isLoading={isLoading} currency={'$'} />
+          <OrderDetails data={data?.data} isLoading={isLoading} currency={'₹'} />
         </Grid>
         <Grid size={{ md: 8, xs: 12 }}>
           <TableCard data={data?.data} isLoading={isLoading} />

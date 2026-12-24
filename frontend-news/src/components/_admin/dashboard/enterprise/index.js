@@ -22,7 +22,6 @@ import {
   FiBox,
   FiCalendar,
   FiCreditCard,
-  FiDollarSign,
   FiDownload,
   FiGrid,
   FiMap,
@@ -32,6 +31,7 @@ import {
   FiUserCheck,
   FiUsers,
 } from 'react-icons/fi';
+import { MdCurrencyRupee } from 'react-icons/md';
 import * as api from 'src/services';
 import GlobalFilterBar, { DEFAULT_FILTERS } from './global-filter-bar';
 import { exportRowsToCsv, exportWorkbook, printDashboard } from './export-utils';
@@ -52,7 +52,7 @@ const TABS = [
   { key: 'overview', label: 'Overview', icon: <FiGrid size={15} /> },
   { key: 'bookings', label: 'Bookings', icon: <FiCalendar size={15} /> },
   { key: 'orders', label: 'Orders', icon: <FiShoppingBag size={15} /> },
-  { key: 'revenue', label: 'Revenue', icon: <FiDollarSign size={15} /> },
+  { key: 'revenue', label: 'Revenue', icon: <MdCurrencyRupee size={15} /> },
   { key: 'users', label: 'Users', icon: <FiUsers size={15} /> },
   { key: 'pandits', label: 'Pandits', icon: <FiUserCheck size={15} /> },
   { key: 'products', label: 'Products', icon: <FiBox size={15} /> },

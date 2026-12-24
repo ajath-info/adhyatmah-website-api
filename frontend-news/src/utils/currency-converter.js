@@ -39,24 +39,24 @@ export const convertINRToUSD = (inrAmount, rate = USD_TO_INR_RATE) => {
  * @param {string} locale - Locale for formatting (default: 'en-US')
  * @returns {string} - Formatted currency string
  */
-export const formatCurrency = (amount, currency = 'INR', locale = 'en-US') => {
+export const formatCurrency = (amount, currency = 'INR', locale = 'en-IN') => {
   if (typeof amount !== 'number' || isNaN(amount)) {
-    return '0';
+    return '₹0';
   }
 
   try {
+    const code = !currency || String(currency).toUpperCase() === 'USD' ? 'INR' : currency;
     const formatter = new Intl.NumberFormat(locale, {
       style: 'currency',
-      currency: currency,
+      currency: code,
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     });
     
-    return formatter.format(amount);
+    return formatter.format(amount).replace(/\$/g, '₹');
   } catch (error) {
     // Fallback formatting if Intl.NumberFormat fails
-    const symbol = currency === 'INR' ? '₹' : '$';
-    return `${symbol}${amount.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    return `₹${amount.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   }
 };
 

@@ -1,7 +1,8 @@
 'use client';
 import React, { useState } from 'react';
 import { Chip, Grid, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, alpha, useTheme } from '@mui/material';
-import { FiCreditCard, FiDollarSign, FiPercent, FiRotateCcw, FiTag, FiTrendingUp } from 'react-icons/fi';
+import { FiCreditCard, FiPercent, FiRotateCcw, FiTag, FiTrendingUp } from 'react-icons/fi';
+import { MdCurrencyRupee } from 'react-icons/md';
 import ApexChart from '../apex-chart';
 import ChartCard from '../chart-card';
 import KpiCard from '../kpi-card';
@@ -33,7 +34,7 @@ export default function RevenueTab({ data, isLoading, isError, onRetry }) {
   return (
     <Stack spacing={2.5}>
       <Grid container spacing={2}>
-        <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }}><KpiCard compact isLoading={isLoading} title="Gross Revenue" value={s.grossRevenue} format="currency" color="#FB8B05" icon={<FiDollarSign size={17} />} /></Grid>
+        <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }}><KpiCard compact isLoading={isLoading} title="Gross Revenue" value={s.grossRevenue} format="currency" color="#FB8B05" icon={<MdCurrencyRupee size={17} />} /></Grid>
         <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }}><KpiCard compact isLoading={isLoading} title="Net Revenue" value={s.netRevenue} format="currency" color="#10B981" icon={<FiTrendingUp size={17} />} /></Grid>
         <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }}><KpiCard compact isLoading={isLoading} title="Commission" value={s.commission} format="currency" color="#8B5CF6" icon={<FiPercent size={17} />} note={`${s.commissionRatePct || 0}% rate`} /></Grid>
         <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }}><KpiCard compact isLoading={isLoading} title="Platform Profit" value={s.platformProfit} format="currency" color="#1C6BD2" icon={<FiCreditCard size={17} />} note={`Incl. ${fmtInr(s.shipping || 0)} ship`} /></Grid>

@@ -6,7 +6,7 @@ import { Box, Typography, Stack, Paper, Divider } from '@mui/material';
 import CurrencyConverter from '@/components/currency-converter';
 import DashboardCard from '@/components/cards/dashboard-card';
 // icons
-import { AiOutlineDollarCircle } from 'react-icons/ai';
+import { MdCurrencyRupee } from 'react-icons/md';
 
 export default function USDINRExample() {
   // Example data
@@ -63,7 +63,7 @@ export default function USDINRExample() {
                 <DashboardCard
                   color="primary"
                   isAmount
-                  icon={<AiOutlineDollarCircle size={24} />}
+                  icon={<MdCurrencyRupee size={24} />}
                   title={earning.title}
                   value={earning.amount}
                   isLoading={false}

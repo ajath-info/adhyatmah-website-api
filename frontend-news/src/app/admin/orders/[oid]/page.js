@@ -51,7 +51,7 @@ export default function OrderDetail(props) {
           ) : null}
           {isLoading || order?.description ? <br /> : null}
 
-          <OrderDetails data={order} isLoading={isLoading} currency={'$'} />
+          <OrderDetails data={order} isLoading={isLoading} currency={'₹'} />
         </Grid>
         <Grid size={{ md: 8, xs: 12 }}>
           <TableCard data={order} isLoading={isLoading} />

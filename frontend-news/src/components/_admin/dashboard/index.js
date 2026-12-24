@@ -85,7 +85,7 @@ function VendorDashboard() {
             title="Daily Earning"
             value={daily_earning}
             isLoading={isLoading}
-            showCurrencyConversion={true}
+            showCurrencyConversion={false}
           />
         </Grid>
 

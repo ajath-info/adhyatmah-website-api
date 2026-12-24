@@ -1,7 +1,8 @@
 'use client';
 import React from 'react';
 import { Grid, Stack, useTheme } from '@mui/material';
-import { FiCheckCircle, FiClock, FiCreditCard, FiDollarSign, FiRotateCcw, FiXCircle } from 'react-icons/fi';
+import { FiCheckCircle, FiClock, FiCreditCard, FiRotateCcw, FiXCircle } from 'react-icons/fi';
+import { MdCurrencyRupee } from 'react-icons/md';
 import ApexChart from '../apex-chart';
 import ChartCard from '../chart-card';
 import KpiCard from '../kpi-card';
@@ -21,7 +22,7 @@ export default function PaymentsTab({ data, isLoading, isError, onRetry }) {
         <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }}><KpiCard compact isLoading={isLoading} title="Failed" value={s.failed?.count || 0} color="#F43F5E" icon={<FiXCircle size={17} />} note={fmtInr(s.failed?.amount || 0)} /></Grid>
         <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }}><KpiCard compact isLoading={isLoading} title="Refunded / Cancel" value={s.refunded?.count || 0} color="#EF4444" icon={<FiRotateCcw size={17} />} note={fmtInr(s.refunded?.amount || 0)} /></Grid>
         <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }}><KpiCard compact isLoading={isLoading} title="Success Rate" value={s.successRate || 0} format="percent" color="#1C6BD2" icon={<FiCreditCard size={17} />} /></Grid>
-        <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }}><KpiCard compact isLoading={isLoading} title="Avg Tx Value" value={s.avgTransactionValue || 0} format="currency" color="#FB8B05" icon={<FiDollarSign size={17} />} /></Grid>
+        <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }}><KpiCard compact isLoading={isLoading} title="Avg Tx Value" value={s.avgTransactionValue || 0} format="currency" color="#FB8B05" icon={<MdCurrencyRupee size={17} />} /></Grid>
       </Grid>
 
       <Grid container spacing={2.5}>

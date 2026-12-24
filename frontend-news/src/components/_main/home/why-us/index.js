@@ -6,7 +6,7 @@ import { Typography, Card, Stack, Divider, Fab, alpha, Container } from '@mui/ma
 
 // icons
 import { MdOutlineSupportAgent, MdVerified, MdOutlineAssignmentReturn } from 'react-icons/md';
-import { RiExchangeDollarLine } from 'react-icons/ri';
+import { RiMoneyRupeeCircleLine } from 'react-icons/ri';
 import { TbTruckDelivery } from 'react-icons/tb';
 
 export default function WhyUs() {
@@ -28,7 +28,7 @@ export default function WhyUs() {
     },
     {
       title: 'Secure System',
-      icon: <RiExchangeDollarLine />,
+      icon: <RiMoneyRupeeCircleLine />,
       description: '100% Secure Gaurantee'
     },
     {

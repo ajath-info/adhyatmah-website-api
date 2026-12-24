@@ -9,7 +9,6 @@ import {
   FiCheckCircle,
   FiClock,
   FiCreditCard,
-  FiDollarSign,
   FiGrid,
   FiLayers,
   FiMapPin,
@@ -26,6 +25,7 @@ import {
   FiUsers,
   FiXCircle,
 } from 'react-icons/fi';
+import { MdCurrencyRupee } from 'react-icons/md';
 import ApexChart from '../apex-chart';
 import ChartCard from '../chart-card';
 import KpiCard from '../kpi-card';
@@ -121,7 +121,7 @@ export default function OverviewTab({ data, isLoading, isError, onRetry, onNavig
     <Stack spacing={3}>
       {/* Revenue KPIs */}
       {renderGroup('Revenue Pulse', [
-        { title: "Today's Revenue", ...k.todayRevenue, format: 'currency', color: '#FB8B05', icon: <FiDollarSign size={17} /> },
+        { title: "Today's Revenue", ...k.todayRevenue, format: 'currency', color: '#FB8B05', icon: <MdCurrencyRupee size={17} /> },
         { title: 'Yesterday Revenue', ...k.yesterdayRevenue, format: 'currency', color: '#F59E0B', icon: <FiClock size={17} /> },
         { title: 'Weekly Revenue', ...k.weeklyRevenue, format: 'currency', color: '#1C6BD2', icon: <FiTrendingUp size={17} /> },
         { title: 'Monthly Revenue', ...k.monthlyRevenue, format: 'currency', color: '#10B981', icon: <FiActivity size={17} /> },

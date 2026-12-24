@@ -1,7 +1,8 @@
 'use client';
 import React from 'react';
 import { Chip, Grid, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, useTheme } from '@mui/material';
-import { FiAlertCircle, FiAlertTriangle, FiBox, FiCheckCircle, FiDollarSign } from 'react-icons/fi';
+import { FiAlertCircle, FiAlertTriangle, FiBox, FiCheckCircle } from 'react-icons/fi';
+import { MdCurrencyRupee } from 'react-icons/md';
 import ApexChart from '../apex-chart';
 import ChartCard from '../chart-card';
 import KpiCard from '../kpi-card';
@@ -20,7 +21,7 @@ export default function ProductsTab({ data, isLoading, isError, onRetry }) {
         <Grid size={{ xs: 12, sm: 6, md: 2.4 }}><KpiCard compact isLoading={isLoading} title="Published" value={s.published} color="#10B981" icon={<FiCheckCircle size={17} />} note={`${s.draft || 0} draft`} /></Grid>
         <Grid size={{ xs: 12, sm: 6, md: 2.4 }}><KpiCard compact isLoading={isLoading} title="Low Stock" value={s.lowStockCount} color="#F59E0B" icon={<FiAlertTriangle size={17} />} /></Grid>
         <Grid size={{ xs: 12, sm: 6, md: 2.4 }}><KpiCard compact isLoading={isLoading} title="Out of Stock" value={s.outOfStockCount} color="#F43F5E" icon={<FiAlertCircle size={17} />} /></Grid>
-        <Grid size={{ xs: 12, sm: 6, md: 2.4 }}><KpiCard compact isLoading={isLoading} title="Inventory Value" value={s.inventorySaleValue} format="currency" color="#FB8B05" icon={<FiDollarSign size={17} />} note={`MRP: ${fmtCompactInr(s.inventoryRetailValue)}`} /></Grid>
+        <Grid size={{ xs: 12, sm: 6, md: 2.4 }}><KpiCard compact isLoading={isLoading} title="Inventory Value" value={s.inventorySaleValue} format="currency" color="#FB8B05" icon={<MdCurrencyRupee size={17} />} note={`MRP: ${fmtCompactInr(s.inventoryRetailValue)}`} /></Grid>
       </Grid>
 
       <Grid container spacing={2.5}>

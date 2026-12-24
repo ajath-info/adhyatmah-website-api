@@ -3,7 +3,7 @@ import React from 'react';
 // mui
 import { Typography, Card, CardContent, Stack, Fab, Skeleton } from '@mui/material';
 import { IoPersonSharp } from 'react-icons/io5';
-import { HiCurrencyDollar } from 'react-icons/hi2';
+import { HiCurrencyRupee } from 'react-icons/hi2';
 // hooks
 
 import { useCurrencyFormat } from '@/hooks/use-currency-format';
@@ -120,7 +120,7 @@ export default function Details({ ...props }) {
             ) : (
               <>
                 <Fab className="detail-card-btn" variant="contained" color="primary">
-                  <HiCurrencyDollar size={40} />
+                  <HiCurrencyRupee size={40} />
                 </Fab>
                 <Typography variant="h6">Payment Method</Typography>
               </>

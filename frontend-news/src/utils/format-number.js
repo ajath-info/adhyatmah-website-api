@@ -3,14 +3,15 @@ import numeral from 'numeral';
 
 // ----------------------------------------------------------------------
 
-const locale = 'en-US';
+const locale = 'en-IN';
 export function fCurrency(number, cur) {
+  const code = !cur || String(cur).toUpperCase() === 'USD' ? 'INR' : cur;
   const currency = new Intl.NumberFormat(locale, {
     style: 'currency',
-    currency: cur || 'INR'
+    currency: code
   });
 
-  return currency.format(number).slice(0, -1);
+  return currency.format(Number(number || 0)).replace(/\$/g, '₹');
 }
 
 export function fPercent(number) {

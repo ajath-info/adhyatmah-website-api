@@ -16,7 +16,7 @@ import {
 } from '@mui/material';
 
 // icons
-import { MdAccessTime, MdAttachMoney, MdDescription } from 'react-icons/md';
+import { MdAccessTime, MdCurrencyRupee, MdDescription } from 'react-icons/md';
 
 export default function ServiceCard({ service, vendor, onBookService }) {
   const router = useRouter();

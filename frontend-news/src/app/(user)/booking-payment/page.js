@@ -117,8 +117,7 @@ function BookingPayment() {
           <FormControl fullWidth sx={{ mb: 3 }}>
             <InputLabel>Currency</InputLabel>
             <Select value={currency} label="Currency" onChange={(e) => setCurrency(e.target.value)}>
-              <MenuItem value="INR">INR (Indian Rupee)</MenuItem>
-              <MenuItem value="INR">INR (US Dollar)</MenuItem>
+              <MenuItem value="INR">INR (Indian Rupee ₹)</MenuItem>
               <MenuItem value="EUR">EUR (Euro)</MenuItem>
             </Select>
           </FormControl>

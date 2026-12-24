@@ -36,7 +36,7 @@ import { LuUserCog } from 'react-icons/lu';
 import { SlEnvolopeLetter } from 'react-icons/sl';
 import { IoSettingsOutline } from 'react-icons/io5';
 import { RiCoupon5Line } from 'react-icons/ri';
-import { AiOutlineDollarCircle } from 'react-icons/ai';
+import { MdCurrencyRupee } from 'react-icons/md';
 import { BsCashCoin } from 'react-icons/bs';
 import { HiOutlineShoppingBag } from 'react-icons/hi2';
 import { PiShootingStarBold } from 'react-icons/pi';
@@ -206,7 +206,7 @@ export const navlinks = [
     id: 12,
     title: 'Currencies',
     slug: 'currencies',
-    icon: <AiOutlineDollarCircle />,
+    icon: <MdCurrencyRupee />,
     isSearch: true
   },
 
