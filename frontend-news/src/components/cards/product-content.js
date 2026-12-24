@@ -1,6 +1,7 @@
 
 import { Card, CardContent, Typography, Box } from '@mui/material';
 import React from 'react';
+import { sanitizeRichHtml } from 'src/utils/sanitize-html';
 
 function decodeHtml(html) {
   if (!html) return '';
@@ -55,7 +56,7 @@ export default function ProductContentCard({ content, name }) {
               borderRadius: '4px 4px 0 0'
             }
           }}
-          dangerouslySetInnerHTML={{ __html: decodeHtml(content) }}
+          dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(decodeHtml(content)) }}
         />
       </CardContent>
     </Card>

@@ -87,7 +87,6 @@ const jobApplicationSchema = new mongoose.Schema(
     }
 );
 
-jobApplicationSchema.index({ job: 1 });
 jobApplicationSchema.index({ status: 1 });
 jobApplicationSchema.index({ email: 1 });
 jobApplicationSchema.index({ createdAt: -1 });

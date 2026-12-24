@@ -75,8 +75,6 @@ const articleSchema = new mongoose.Schema(
 );
 
 articleSchema.index({ title: 1 });
-articleSchema.index({ handle: 1 }, { unique: true });
-articleSchema.index({ blog: 1 });
 articleSchema.index({ status: 1 });
 articleSchema.index({ publishedAt: -1 });
 

@@ -8186,25 +8186,37 @@ const createCart = async (req, res) => {
       });
     }
 
-    // Check if item already exists in cart
-    const existingCartItem = user.cart.find(
-      (item) => item.variantId === variantId
+    // Atomically increment existing cart item or push new one to prevent Mongoose VersionError
+    let updatedUser = await User.findOneAndUpdate(
+      { _id: user._id, "cart.variantId": variantId },
+      { $inc: { "cart.$.quantity": quantity } },
+      { new: true, select: "cart" }
     );
 
-    if (existingCartItem) {
-      // Update quantity if item exists
-      existingCartItem.quantity += quantity;
-    } else {
-      // Add new item to cart
-      user.cart.push({
-        variantId: variantId,
-        productId: product._id,
-        quantity: quantity,
-        addedAt: new Date(),
-      });
+    if (!updatedUser) {
+      updatedUser = await User.findOneAndUpdate(
+        { _id: user._id, "cart.variantId": { $ne: variantId } },
+        {
+          $push: {
+            cart: {
+              variantId: variantId,
+              productId: product._id,
+              quantity: quantity,
+              addedAt: new Date(),
+            },
+          },
+        },
+        { new: true, select: "cart" }
+      );
     }
 
-    await user.save();
+    if (!updatedUser) {
+      updatedUser = await User.findOneAndUpdate(
+        { _id: user._id, "cart.variantId": variantId },
+        { $inc: { "cart.$.quantity": quantity } },
+        { new: true, select: "cart" }
+      );
+    }
 
     // Generate cart ID and checkout URL
     const cartId = user._id;
@@ -8212,7 +8224,7 @@ const createCart = async (req, res) => {
       }?key=${Math.random().toString(36).substring(2)}`;
 
     // Format cart lines
-    const cartLines = user.cart.map((item, index) => ({
+    const cartLines = (updatedUser?.cart || []).map((item, index) => ({
       id: item._id || index,
       quantity: item.quantity,
     }));
@@ -8585,46 +8597,33 @@ const updateCart = async (req, res) => {
       });
     }
 
-    // Find user
-    const user = await User.findById(decoded._id);
-    if (!user) {
-      return res.status(404).json({
-        error: true,
-        code: 404,
-        status: 0,
-        message: "User not found",
-      });
-    }
+    // Atomically update or remove cart item to prevent Mongoose VersionError
+    const updateOp =
+      quantityToUse === 0
+        ? { $pull: { cart: { variantId: variantIdToUse } } }
+        : { $set: { "cart.$.quantity": quantityToUse } };
 
-    // Find cart item
-    const cartItemIndex = user.cart.findIndex(
-      (item) => item.variantId === variantIdToUse
+    const updatedUser = await User.findOneAndUpdate(
+      { _id: decoded._id, "cart.variantId": variantIdToUse },
+      updateOp,
+      { new: true, select: "cart" }
     );
 
-    if (cartItemIndex === -1) {
+    if (!updatedUser) {
+      const userExists = await User.exists({ _id: decoded._id });
       return res.status(404).json({
         error: true,
         code: 404,
         status: 0,
-        message: "Cart item not found",
+        message: userExists ? "Cart item not found" : "User not found",
       });
     }
 
-    if (quantityToUse === 0) {
-      // Remove item if quantity is 0
-      user.cart.splice(cartItemIndex, 1);
-    } else {
-      // Update quantity
-      user.cart[cartItemIndex].quantity = quantityToUse;
-    }
-
-    await user.save();
-
     // Generate cart ID
-    const cartId = user._id;
+    const cartId = updatedUser._id;
 
     // Format cart lines
-    const cartLines = user.cart.map((item, index) => ({
+    const cartLines = (updatedUser.cart || []).map((item, index) => ({
       id: item._id || index,
       quantity: item.quantity,
     }));
@@ -8705,40 +8704,28 @@ const removeCart = async (req, res) => {
       });
     }
 
-    // Find user
-    const user = await User.findById(decoded._id);
-    if (!user) {
-      return res.status(404).json({
-        error: true,
-        code: 404,
-        status: 0,
-        message: "User not found",
-      });
-    }
-
-    // Find and remove cart item
-    const cartItemIndex = user.cart.findIndex(
-      (item) => item.variantId === variantIdToUse
+    // Atomically remove cart item to prevent Mongoose VersionError
+    const updatedUser = await User.findOneAndUpdate(
+      { _id: decoded._id, "cart.variantId": variantIdToUse },
+      { $pull: { cart: { variantId: variantIdToUse } } },
+      { new: true, select: "cart" }
     );
 
-    if (cartItemIndex === -1) {
+    if (!updatedUser) {
+      const userExists = await User.exists({ _id: decoded._id });
       return res.status(404).json({
         error: true,
         code: 404,
         status: 0,
-        message: "Cart item not found",
+        message: userExists ? "Cart item not found" : "User not found",
       });
     }
 
-    // Remove the item
-    user.cart.splice(cartItemIndex, 1);
-    await user.save();
-
     // Generate cart ID
-    const cartId = user._id;
+    const cartId = updatedUser._id;
 
     // Format cart lines
-    const cartLines = user.cart.map((item, index) => ({
+    const cartLines = (updatedUser.cart || []).map((item, index) => ({
       id: item._id || index,
       quantity: item.quantity,
     }));

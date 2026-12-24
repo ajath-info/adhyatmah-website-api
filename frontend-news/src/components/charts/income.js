@@ -1,7 +1,7 @@
 import { merge } from 'lodash';
 import { useState } from 'react';
 import PropTypes from 'prop-types';
-import ReactApexChart from 'react-apexcharts';
+import dynamic from 'next/dynamic';
 // mui
 import { Card, CardHeader, Box, Tabs, Tab, Skeleton, useMediaQuery } from '@mui/material';
 // components
@@ -9,6 +9,7 @@ import BaseOptionChart from './chart-options';
 
 import { useTheme } from '@mui/material/styles';
 import { useCurrencyFormat } from '@/hooks/use-currency-format';
+const ReactApexChart = dynamic(() => import('react-apexcharts'), { ssr: false });
 export default function IncomeChart({ income, commission, isVendor, isLoading }) {
   const theme = useTheme();
   const fCurrency = useCurrencyFormat('base');

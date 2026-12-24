@@ -477,6 +477,14 @@ function TimeOfBirthPicker({ value, onChange, label = 'Time of Birth' }) {
     );
 }
 
+function sanitizeSvg(rawSvg) {
+    return String(rawSvg || '')
+        .replace(/<script[\s\S]*?<\/script>/gi, '')
+        .replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, '')
+        .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+        .replace(/(href|xlink:href)\s*=\s*(["'])\s*javascript:[^"']*\2/gi, '');
+}
+
 function ChartCard({ title, svg }) {
     return (
         <Card
@@ -493,7 +501,7 @@ function ChartCard({ title, svg }) {
             {svg ? (
                 <Box
                     sx={{ width: '100%', '& svg': { width: '100%', height: 'auto' } }}
-                    dangerouslySetInnerHTML={{ __html: svg }}
+                    dangerouslySetInnerHTML={{ __html: sanitizeSvg(svg) }}
                 />
             ) : (
                 <Alert severity="info" variant="outlined">

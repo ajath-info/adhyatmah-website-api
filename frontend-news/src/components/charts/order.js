@@ -1,7 +1,8 @@
 import { merge } from 'lodash';
 import PropTypes from 'prop-types';
 // chart
-import ReactApexChart from 'react-apexcharts';
+import dynamic from 'next/dynamic';
+const ReactApexChart = dynamic(() => import('react-apexcharts'), { ssr: false });
 // mui
 import { Card, CardHeader, Skeleton, Box } from '@mui/material';
 // components

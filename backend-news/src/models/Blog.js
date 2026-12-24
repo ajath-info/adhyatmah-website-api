@@ -62,8 +62,4 @@ blogSchema.index({
   title: 1
 });
 
-blogSchema.index({
-  handle: 1
-});
-
 module.exports = mongoose.model("Blog", blogSchema);

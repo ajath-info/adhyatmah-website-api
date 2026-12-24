@@ -10,6 +10,7 @@ import { MdAccessTime, MdArrowBack } from 'react-icons/md';
 import HeaderBreadcrumbs from '@/components/header-breadcrumbs';
 import { isBadSlug } from 'src/utils/seo';
 import { optimizeCloudinaryUrl } from 'src/utils/cloudinary-url';
+import { sanitizeRichHtml } from 'src/utils/sanitize-html';
 import CityLinks from 'src/components/_main/city-links';
 
 const baseUrl = process.env.NEXT_PUBLIC_API_URL;
@@ -200,7 +201,7 @@ export default async function ArticleDetailPage({ params }) {
                                 borderBottom: '1px solid #e0e0e0'
                             }
                         }}
-                        dangerouslySetInnerHTML={{ __html: demoteContentH1(article.content) }}
+                        dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(demoteContentH1(article.content)) }}
                     />
 
                     <CityLinks />

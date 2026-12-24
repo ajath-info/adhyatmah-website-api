@@ -15,8 +15,8 @@ const Logo = ({ branding, width = 150, height = 60 }) => {
         <Image
           src={
             isDarkMode
-              ? branding?.logoDark?.url || '/fallback-dark.png'
-              : branding?.logoLight?.url || '/fallback-light.png'
+              ? branding?.logoDark?.url || '/logo-dark.svg'
+              : branding?.logoLight?.url || '/logo-light.svg'
           }
           alt="Logo"
           fill

@@ -39,6 +39,16 @@ import * as api from 'src/services';
 
 // ----------------------------------------------------------------------
 
+function sanitizeInlineHtml(value) {
+  const escaped = String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+  return escaped.replace(/&lt;(\/?(?:b|strong|i|em)|br\s*\/?)&gt;/gi, '<$1>');
+}
+
 const NotificationPopover = ({ item, onClose }) => {
   const router = useRouter();
   return (
@@ -56,7 +66,11 @@ const NotificationPopover = ({ item, onClose }) => {
         </ListItemAvatar>
         <ListItemText
           primary={
-            <Typography variant="body2" color="text.primary" dangerouslySetInnerHTML={{ __html: `${item?.title}` }} />
+            <Typography
+              variant="body2"
+              color="text.primary"
+              dangerouslySetInnerHTML={{ __html: sanitizeInlineHtml(item?.title) }}
+            />
           }
           secondary={
             <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mt: 0.5 }}>
@@ -163,16 +177,16 @@ export default function NotificationsPopover() {
           ) : (
             <Box sx={{ height: { xs: 340, sm: 400, md: 460 }, overflow: 'auto' }}>
               <List disablePadding sx={{ '& .MuiListItemAvatar-root': { mt: 0 } }}>
-                {notifications?.map((item) => (
+                {notifications?.map((item, idx) => (
                   <NotificationPopover
-                    key={Math.random()}
+                    key={item?._id || idx}
                     isLoading={isLoading}
                     item={item}
                     onClose={() => handleClose()}
                   />
                 ))}
-                {(isLoading ? Array.from(new Array(7)) : []).map((v) => (
-                  <SkeletonComponent key={Math.random() || v} />
+                {(isLoading ? Array.from(new Array(7)) : []).map((v, idx) => (
+                  <SkeletonComponent key={`skel-${idx}`} />
                 ))}
               </List>
               <Box textAlign="center">

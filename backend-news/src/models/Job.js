@@ -91,7 +91,6 @@ const jobSchema = new mongoose.Schema(
 );
 
 jobSchema.index({ title: 1 });
-jobSchema.index({ slug: 1 }, { unique: true });
 jobSchema.index({ department: 1 });
 jobSchema.index({ location: 1 });
 jobSchema.index({ status: 1 });
