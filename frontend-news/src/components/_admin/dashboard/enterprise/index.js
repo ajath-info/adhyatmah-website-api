@@ -302,10 +302,7 @@ export default function EnterpriseAdminDashboard() {
               alignItems: 'center',
             },
             '& .MuiTabs-indicator': {
-              height: 3,
-              bottom: 0,
-              borderRadius: '3px 3px 0 0',
-              bgcolor: '#FB8B05',
+              display: 'none',
             },
             '& .MuiTabScrollButton-root': {
               width: 32,
@@ -322,6 +319,8 @@ export default function EnterpriseAdminDashboard() {
               },
             },
             '& .MuiTab-root': {
+              position: 'relative',
+              boxSizing: 'border-box',
               minHeight: 46,
               height: 46,
               minWidth: 'auto',
@@ -341,6 +340,18 @@ export default function EnterpriseAdminDashboard() {
               color: 'text.secondary',
               borderRadius: '8px 8px 0 0',
               transition: 'color 150ms ease, background-color 150ms ease',
+              '&::after': {
+                content: '""',
+                position: 'absolute',
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: 3,
+                borderRadius: '3px 3px 0 0',
+                backgroundColor: 'transparent',
+                transition: 'background-color 150ms ease',
+                pointerEvents: 'none',
+              },
               '& .MuiTab-iconWrapper, & > svg, & > *:first-of-type': {
                 marginRight: '0 !important',
                 marginBottom: '0 !important',
@@ -350,11 +361,17 @@ export default function EnterpriseAdminDashboard() {
               '&:hover': {
                 color: '#FB8B05',
                 bgcolor: (t) => alpha('#FB8B05', t.palette.mode === 'dark' ? 0.12 : 0.07),
+                '&::after': {
+                  backgroundColor: alpha('#FB8B05', 0.35),
+                },
               },
               '&.Mui-selected': {
                 color: '#FB8B05',
-                fontWeight: 700,
-                bgcolor: (t) => alpha('#FB8B05', t.palette.mode === 'dark' ? 0.08 : 0.04),
+                fontWeight: 600,
+                bgcolor: (t) => alpha('#FB8B05', t.palette.mode === 'dark' ? 0.1 : 0.06),
+                '&::after': {
+                  backgroundColor: '#FB8B05',
+                },
               },
             },
           }}
