@@ -291,16 +291,71 @@ export default function EnterpriseAdminDashboard() {
           onChange={(_e, next) => setTab(next)}
           variant="scrollable"
           scrollButtons="auto"
-          TabIndicatorProps={{ sx: { bgcolor: '#FB8B05', height: 3, borderRadius: 2 } }}
+          allowScrollButtonsMobile
           sx={{
-            minHeight: 44,
+            minHeight: 46,
+            '& .MuiTabs-scroller': {
+              minHeight: 46,
+            },
+            '& .MuiTabs-flexContainer': {
+              gap: 0.5,
+              alignItems: 'center',
+            },
+            '& .MuiTabs-indicator': {
+              height: 3,
+              bottom: 0,
+              borderRadius: '3px 3px 0 0',
+              bgcolor: '#FB8B05',
+            },
+            '& .MuiTabScrollButton-root': {
+              width: 32,
+              height: 32,
+              alignSelf: 'center',
+              borderRadius: 1.5,
+              color: 'text.secondary',
+              '&:hover': {
+                bgcolor: alpha('#FB8B05', 0.1),
+                color: '#FB8B05',
+              },
+              '&.Mui-disabled': {
+                opacity: 0.25,
+              },
+            },
             '& .MuiTab-root': {
-              minHeight: 44,
+              minHeight: 46,
+              height: 46,
+              minWidth: 'auto',
+              px: 1.75,
+              py: 0,
+              marginRight: '0 !important',
+              display: 'inline-flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 0.75,
+              whiteSpace: 'nowrap',
               textTransform: 'none',
               fontWeight: 600,
               fontSize: 13.5,
-              px: 1.75,
-              '&.Mui-selected': { color: '#FB8B05' },
+              lineHeight: 1,
+              color: 'text.secondary',
+              borderRadius: '8px 8px 0 0',
+              transition: 'color 150ms ease, background-color 150ms ease',
+              '& .MuiTab-iconWrapper, & > svg, & > *:first-of-type': {
+                marginRight: '0 !important',
+                marginBottom: '0 !important',
+                display: 'inline-flex',
+                alignItems: 'center',
+              },
+              '&:hover': {
+                color: '#FB8B05',
+                bgcolor: (t) => alpha('#FB8B05', t.palette.mode === 'dark' ? 0.12 : 0.07),
+              },
+              '&.Mui-selected': {
+                color: '#FB8B05',
+                fontWeight: 700,
+                bgcolor: (t) => alpha('#FB8B05', t.palette.mode === 'dark' ? 0.08 : 0.04),
+              },
             },
           }}
         >
