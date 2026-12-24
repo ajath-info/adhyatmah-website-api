@@ -60,20 +60,15 @@ export default function PoojaCard({ service, isLoading, singleAction = false, ac
     return (
         <Card sx={{
             width: '100%',
-            height: '100%',
-            display: 'flex',
-            flexDirection: 'column',
             borderRadius: '22px',
             overflow: 'hidden',
-            background: (theme) => theme.palette.mode === 'dark' ? theme.palette.background.paper : 'rgb(255, 247, 237)',
-            boxShadow: (theme) => theme.palette.mode === 'dark' ? '0 12px 32px rgba(0,0,0,0.4)' : '0 12px 40px rgba(0,0,0,0.1)',
-            border: '1px solid',
-            borderColor: (theme) => theme.palette.mode === 'dark' ? 'rgba(245,193,115,0.16)' : 'rgba(232,119,34,0.12)',
+            background: 'rgb(255, 247, 237)',
+            boxShadow: '0 12px 40px rgba(0,0,0,0.13)',
+            border: 'none',
             transition: 'all .25s ease',
             '&:hover': {
                 transform: 'translateY(-5px)',
-                boxShadow: (theme) => theme.palette.mode === 'dark' ? '0 18px 40px rgba(0,0,0,0.55)' : '0 16px 40px rgba(232,119,34,0.18)',
-                borderColor: 'rgba(232,119,34,0.45)'
+                boxShadow: '0 16px 40px rgba(0,0,0,0.18)'
             }
         }}>
 
@@ -85,7 +80,7 @@ export default function PoojaCard({ service, isLoading, singleAction = false, ac
                         <Box sx={{
                             position: 'relative',
                             width: '100%', height: '100%',
-                            bgcolor: (theme) => theme.palette.mode === 'dark' ? '#241812' : '#f0e0d0',
+                            background: '#f0e0d0',
                             display: 'flex', alignItems: 'center', justifyContent: 'center'
                         }}>
                             {imageUrl
@@ -109,7 +104,7 @@ export default function PoojaCard({ service, isLoading, singleAction = false, ac
                 {/* TITLE + VIEWS BADGE */}
                 <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
                     <Typography sx={{
-                        fontSize: titleFontSize, fontWeight: 700, color: 'text.primary', lineHeight: 1.3
+                        fontSize: titleFontSize, fontWeight: 700, color: '#2d1a06', lineHeight: 1.3
                     }}>
                         {isLoading ? <Skeleton width={140} /> : service?.name || 'Pooja Service'}
                     </Typography>
@@ -136,11 +131,11 @@ export default function PoojaCard({ service, isLoading, singleAction = false, ac
                         ? <Skeleton width={120} />
                         : (
                             <Stack direction="row" alignItems="baseline" spacing={1}>
-                                <Typography sx={{ fontSize: priceFontSize, fontWeight: 700, color: 'text.primary' }}>
+                                <Typography sx={{ fontSize: priceFontSize, fontWeight: 700, color: '#1a1a1a' }}>
                                     ₹{salePrice.toLocaleString('en-IN')}
                                 </Typography>
                                 {shouldShow && (
-                                    <Typography sx={{ fontSize: originalPriceFontSize, color: 'text.disabled', textDecoration: 'line-through' }}>
+                                    <Typography sx={{ fontSize: originalPriceFontSize, color: '#aaa', textDecoration: 'line-through' }}>
                                         ₹{regularPrice.toLocaleString('en-IN')}
                                     </Typography>
                                 )}
@@ -150,15 +145,14 @@ export default function PoojaCard({ service, isLoading, singleAction = false, ac
 
                     {!isLoading && (
                         <Stack direction="row" alignItems="center" spacing={0.6} sx={{
-                            bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(251,139,5,0.16)' : '#fff3e0',
-                            border: '1.5px solid',
-                            borderColor: (theme) => theme.palette.mode === 'dark' ? 'rgba(251,139,5,0.38)' : '#fbc97a',
+                            background: '#fff3e0',
+                            border: '1.5px solid #fbc97a',
                             borderRadius: '20px',
                             px: compact ? 1 : 1.2, py: 0.4,
                             flexShrink: 0
                         }}>
                             <MdAccessTime size={compact ? 12 : 13} color="#fb8b05" />
-                            <Typography sx={{ fontSize: durationFontSize, fontWeight: 600, color: (theme) => theme.palette.mode === 'dark' ? '#FCD34D' : '#b86000', lineHeight: 1 }}>
+                            <Typography sx={{ fontSize: durationFontSize, fontWeight: 600, color: '#b86000', lineHeight: 1 }}>
                                 {service?.duration || '3 – 4 hrs'}
                             </Typography>
                         </Stack>
@@ -167,7 +161,7 @@ export default function PoojaCard({ service, isLoading, singleAction = false, ac
             </Box>
 
             {/* ── BUTTONS ── */}
-            <Stack direction="row" spacing={buttonsSpacing} sx={{ px: buttonsPaddingX, pb: buttonsPaddingBottom, pt: '5px', mt: 'auto' }}>
+            <Stack direction="row" spacing={buttonsSpacing} sx={{ px: buttonsPaddingX, pb: buttonsPaddingBottom, pt: '5px' }}>
                 {isLoading
                     ? <Skeleton width="100%" height={46} sx={{ borderRadius: '50px' }} />
                     : singleAction

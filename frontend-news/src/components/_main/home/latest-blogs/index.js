@@ -1,251 +1,297 @@
 'use client';
-
 import React from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { Box, Chip, Container, Grid, Skeleton, Stack, Typography } from '@mui/material';
-import { MdAccessTime } from 'react-icons/md';
+import { Typography, Grid, Stack, Button, Box, Chip, Container, Skeleton } from '@mui/material';
 import { IoArrowForward } from 'react-icons/io5';
 import { optimizeCloudinaryUrl } from 'src/utils/cloudinary-url';
-import * as api from 'src/services';
-import { SectionHeader } from '../motion-primitives';
+import { MdAccessTime } from 'react-icons/md';
 
+import * as api from 'src/services';
+
+const ORANGE = '#fb8b05';
+
+/* ---------------- DECORATIVE ARROW LINE (matches other home sections) ---------------- */
+function ArrowLine({ direction = 'left' }) {
+    return (
+        <Box
+            component="svg"
+            viewBox="0 0 46 14"
+            sx={{
+                width: { xs: 26, sm: 36, md: 42 },
+                height: 14,
+                display: { xs: 'none', sm: 'block' },
+                transform: direction === 'right' ? 'scaleX(-1)' : 'none'
+            }}
+        >
+            <line x1="0" y1="7" x2="34" y2="7" stroke={ORANGE} strokeWidth="2" />
+            <path d="M28 1.5 L37 7 L28 12.5" fill="none" stroke={ORANGE} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </Box>
+    );
+}
+
+/* ---------------- helpers ---------------- */
 function formatDate(dateStr) {
-  if (!dateStr) return '';
-  return new Date(dateStr).toLocaleDateString('en-IN', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric'
-  });
+    if (!dateStr) return '';
+    return new Date(dateStr).toLocaleDateString('en-US', {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric'
+    });
 }
 
 function estimateReadTime(content) {
-  if (!content) return '3 min read';
-  const words = content.trim().split(/\s+/).length;
-  return `${Math.max(1, Math.ceil(words / 200))} min read`;
+    if (!content) return '3 min read';
+    const words = content.trim().split(/\s+/).length;
+    const minutes = Math.max(1, Math.ceil(words / 200));
+    return `${minutes} min read`;
 }
 
-export default function LatestBlogs() {
-  const { data, isPending } = useQuery({
-    queryKey: ['latest-articles'],
-    queryFn: () => api.getLatestArticles(5)
-  });
+/* ---------------- SINGLE BLOG CARD — original design (whole card clickable) ---------------- */
+function BlogCard({ blog }) {
+    const [imgError, setImgError] = React.useState(false);
 
-  const articles = data?.data || [];
-  const blogs = articles.map((article) => ({
-    id: article._id,
-    title: article.title,
-    excerpt:
-      article.excerpt ||
-      article.summary ||
-      String(article.content || '').replace(/<[^>]+>/g, '').slice(0, 140),
-    date: formatDate(article.publishedAt || article.createdAt),
-    readTime: estimateReadTime(article.content),
-    category: article.blog?.title || 'Spiritual Guide',
-    image: article.image?.url || '',
-    href: `/blogs/${article.handle}`
-  }));
-
-  if (!isPending && blogs.length === 0) return null;
-
-  const featured = blogs[0];
-  const secondary = blogs.slice(1, 5);
-
-  return (
-    <Container maxWidth="xl" disableGutters>
-      <Stack spacing={3}>
-        <SectionHeader
-          eyebrow="Journal & Wisdom"
-          title="Latest From Our"
-          accent="Spiritual Magazine"
-          subtitle="Insights on Vedic rituals, festivals, astrology, and mindful living."
-          ctaLabel="View All Articles"
-          ctaHref="/blogs"
-          align="left"
-        />
-
-        {isPending ? (
-          <Grid container spacing={2.5}>
-            <Grid size={{ xs: 12, lg: 6 }}>
-              <Skeleton variant="rounded" height={380} sx={{ borderRadius: 4 }} />
-            </Grid>
-            <Grid size={{ xs: 12, lg: 6 }}>
-              <Stack spacing={2}>
-                {[...Array(4)].map((_, idx) => (
-                  <Skeleton key={idx} variant="rounded" height={84} sx={{ borderRadius: 3 }} />
-                ))}
-              </Stack>
-            </Grid>
-          </Grid>
-        ) : (
-          <Grid container spacing={2.5} alignItems="stretch">
-            {/* Featured Editorial Card */}
-            {featured && (
-              <Grid size={{ xs: 12, lg: 6 }}>
-                <Box
-                  component={Link}
-                  href={featured.href}
-                  sx={{
-                    position: 'relative',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'flex-end',
-                    minHeight: { xs: 300, md: 388 },
-                    height: '100%',
-                    borderRadius: 4,
-                    overflow: 'hidden',
-                    textDecoration: 'none',
-                    bgcolor: '#1F140D',
-                    boxShadow: '0 18px 46px rgba(0,0,0,0.18)',
-                    '&:hover .feat-img': { transform: 'scale(1.05)' }
-                  }}
-                >
-                  {featured.image && (
+    return (
+        <Box
+            component={Link}
+            href={blog.href}
+            className="blog-card"
+            sx={{
+                width: '100%',
+                height: '100%',
+                borderRadius: 2.5,
+                overflow: 'hidden',
+                border: '1px solid',
+                borderColor: 'divider',
+                bgcolor: 'background.paper',
+                textDecoration: 'none',
+                display: 'flex',
+                flexDirection: 'column',
+                transition: 'all .25s',
+                '&:hover': {
+                    transform: 'translateY(-5px)',
+                    boxShadow: '0 12px 32px rgba(0,0,0,0.12)',
+                    borderColor: 'transparent'
+                }
+            }}
+        >
+            {/* Image */}
+            <Box sx={{ height: 170, overflow: 'hidden', position: 'relative', bgcolor: '#1a1a1a', flexShrink: 0 }}>
+                {!imgError && blog.image ? (
                     <Box
-                      component="img"
-                      className="feat-img"
-                      src={optimizeCloudinaryUrl(featured.image, 900)}
-                      alt={featured.title}
-                      loading="lazy"
-                      sx={{
-                        position: 'absolute',
-                        inset: 0,
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'cover',
-                        transition: 'transform 0.55s ease'
-                      }}
+                        component="img"
+                        src={optimizeCloudinaryUrl(blog.image, 600)}
+                        alt={blog.title}
+                        loading="lazy"
+                        decoding="async"
+                        onError={() => setImgError(true)}
+                        sx={{
+                            width: '100%',
+                            height: '100%',
+                            objectFit: 'cover',
+                            transition: 'transform .4s ease',
+                            '.blog-card:hover &': { transform: 'scale(1.05)' }
+                        }}
                     />
-                  )}
-                  <Box
-                    sx={{
-                      position: 'absolute',
-                      inset: 0,
-                      background:
-                        'linear-gradient(180deg, rgba(16,8,3,0.45) 0%, rgba(16,8,3,0.72) 55%, rgba(16,8,3,0.95) 100%)'
-                    }}
-                  />
-                  <Stack spacing={1.25} sx={{ position: 'relative', zIndex: 1, p: { xs: 2.5, md: 3.5 } }}>
-                    <Stack direction="row" spacing={1} alignItems="center">
-                      <Chip
-                        label="Featured"
-                        size="small"
-                        sx={{ bgcolor: '#E87722', color: '#fff', fontWeight: 700, fontSize: 11, height: 22 }}
-                      />
-                      <Chip
-                        label={featured.category}
-                        size="small"
-                        sx={{ bgcolor: 'rgba(255,255,255,0.16)', color: '#fff', fontWeight: 600, fontSize: 11, height: 22, backdropFilter: 'blur(6px)' }}
-                      />
-                    </Stack>
-                    <Typography
-                      sx={{
-                        fontSize: { xs: 20, md: 25 },
-                        fontWeight: 800,
-                        color: '#fff',
-                        lineHeight: 1.25
-                      }}
+                ) : (
+                    <Box
+                        sx={{
+                            width: '100%',
+                            height: '100%',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            textAlign: 'center',
+                            p: 2,
+                            background: `linear-gradient(135deg, ${blog.categoryColor} 0%, rgba(0,0,0,0.55) 100%)`
+                        }}
                     >
-                      {featured.title}
-                    </Typography>
-                    {featured.excerpt && (
-                      <Typography
+                        <Typography
+                            sx={{
+                                color: '#fff',
+                                fontSize: 15,
+                                fontWeight: 700,
+                                lineHeight: 1.4,
+                                display: '-webkit-box',
+                                WebkitLineClamp: 3,
+                                WebkitBoxOrient: 'vertical',
+                                overflow: 'hidden'
+                            }}
+                        >
+                            {blog.title}
+                        </Typography>
+                    </Box>
+                )}
+                <Box sx={{
+                    position: 'absolute', bottom: 0, left: 0, right: 0, height: '50%',
+                    background: 'linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 100%)'
+                }} />
+                {blog.category && (
+                    <Chip
+                        label={blog.category}
+                        size="small"
                         sx={{
-                          fontSize: 13.5,
-                          color: 'rgba(255,245,232,0.82)',
-                          display: '-webkit-box',
-                          WebkitLineClamp: 2,
-                          WebkitBoxOrient: 'vertical',
-                          overflow: 'hidden'
+                            position: 'absolute', top: 10, left: 10,
+                            bgcolor: blog.categoryColor,
+                            color: '#fff',
+                            fontSize: 10.5,
+                            fontWeight: 700,
+                            height: 22,
+                            '& .MuiChip-label': { px: 1 }
                         }}
-                      >
-                        {featured.excerpt}
-                      </Typography>
-                    )}
-                    <Stack direction="row" alignItems="center" spacing={1.25} sx={{ pt: 0.5, color: '#FDE68A' }}>
-                      <Typography sx={{ fontSize: 12, fontWeight: 600 }}>{featured.date}</Typography>
-                      <Typography sx={{ fontSize: 12 }}>•</Typography>
-                      <Stack direction="row" alignItems="center" spacing={0.4}>
-                        <MdAccessTime size={13} />
-                        <Typography sx={{ fontSize: 12 }}>{featured.readTime}</Typography>
-                      </Stack>
-                    </Stack>
-                  </Stack>
-                </Box>
-              </Grid>
-            )}
-
-            {/* Right Stack of 4 Horizontal Editorial Cards */}
-            <Grid size={{ xs: 12, lg: 6 }}>
-              <Stack spacing={1.75} sx={{ height: '100%', justifyContent: 'space-between' }}>
-                {secondary.map((blog) => (
-                  <Box
-                    key={blog.id}
-                    component={Link}
-                    href={blog.href}
-                    sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 2,
-                      p: 1.5,
-                      borderRadius: 3,
-                      bgcolor: 'background.paper',
-                      border: '1px solid',
-                      borderColor: 'divider',
-                      textDecoration: 'none',
-                      transition: 'all 0.25s ease',
-                      '&:hover': {
-                        transform: 'translateX(4px)',
-                        borderColor: '#E87722',
-                        boxShadow: '0 10px 24px rgba(232,119,34,0.12)'
-                      }
-                    }}
-                  >
-                    <Box
-                      component="img"
-                      src={blog.image ? optimizeCloudinaryUrl(blog.image, 360) : '/images/hero-banner2.webp'}
-                      alt={blog.title}
-                      loading="lazy"
-                      sx={{
-                        width: { xs: 92, sm: 112 },
-                        height: { xs: 70, sm: 76 },
-                        borderRadius: 2,
-                        objectFit: 'cover',
-                        flexShrink: 0
-                      }}
                     />
-                    <Stack spacing={0.5} sx={{ flex: 1, minWidth: 0 }}>
-                      <Typography sx={{ fontSize: 11, fontWeight: 700, color: '#E87722', textTransform: 'uppercase', letterSpacing: 0.6 }}>
-                        {blog.category}
-                      </Typography>
-                      <Typography
+                )}
+            </Box>
+
+            {/* Content */}
+            <Stack spacing={1} sx={{ p: 2, flex: 1 }}>
+                <Typography sx={{
+                    fontSize: 14,
+                    fontWeight: 700,
+                    color: 'text.primary',
+                    lineHeight: 1.45,
+                    display: '-webkit-box',
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: 'vertical',
+                    overflow: 'hidden'
+                }}>
+                    {blog.title}
+                </Typography>
+
+                <Stack direction="row" alignItems="center" spacing={0.75} sx={{ pt: 0.5 }}>
+                    <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>{blog.date}</Typography>
+                    <Box sx={{ width: 3, height: 3, borderRadius: '50%', bgcolor: 'text.disabled' }} />
+                    <MdAccessTime size={12} color="#9e9e9e" />
+                    <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>{blog.readTime}</Typography>
+                </Stack>
+
+                <Box sx={{ mt: 'auto !important', pt: 1 }}>
+                    <Box
                         sx={{
-                          fontSize: 14,
-                          fontWeight: 700,
-                          color: 'text.primary',
-                          lineHeight: 1.35,
-                          display: '-webkit-box',
-                          WebkitLineClamp: 2,
-                          WebkitBoxOrient: 'vertical',
-                          overflow: 'hidden'
+                            display: 'flex',
+                            width: '100%',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: 0.5,
+                            fontSize: 12.5,
+                            fontWeight: 700,
+                            color: ORANGE,
+                            border: '1px solid',
+                            borderColor: ORANGE,
+                            borderRadius: 999,
+                            px: 1.5,
+                            py: 0.75,
+                            transition: 'all .25s',
+                            '& svg': { transition: 'transform 0.3s ease' },
+                            '.blog-card:hover &': {
+                                bgcolor: ORANGE,
+                                color: '#fff',
+                                '& svg': { transform: 'translateX(3px)' }
+                            }
                         }}
-                      >
-                        {blog.title}
-                      </Typography>
-                      <Stack direction="row" alignItems="center" spacing={0.75}>
-                        <Typography sx={{ fontSize: 11.5, color: 'text.secondary' }}>{blog.date}</Typography>
-                        <Typography sx={{ fontSize: 11.5, color: 'text.disabled' }}>•</Typography>
-                        <Typography sx={{ fontSize: 11.5, color: 'text.secondary' }}>{blog.readTime}</Typography>
-                      </Stack>
+                    >
+                        Read More
+                        <IoArrowForward size={13} />
+                    </Box>
+                </Box>
+            </Stack>
+        </Box>
+    );
+}
+
+/* ---------------- SKELETON CARD ---------------- */
+function BlogCardSkeleton() {
+    return (
+        <Box sx={{ width: '100%', height: '100%', borderRadius: 2.5, overflow: 'hidden', border: '1px solid', borderColor: 'divider' }}>
+            <Skeleton variant="rectangular" width="100%" height={170} />
+            <Stack spacing={1} sx={{ p: 2 }}>
+                <Skeleton variant="text" width="90%" />
+                <Skeleton variant="text" width="60%" />
+                <Skeleton variant="text" width="40%" />
+            </Stack>
+        </Box>
+    );
+}
+
+/* ---------------- MAIN COMPONENT ---------------- */
+export default function LatestBlogs() {
+
+    const { data, isPending } = useQuery({
+        queryKey: ['latest-articles'],
+        queryFn: () => api.getLatestArticles(5)
+    });
+
+    const articles = data?.data || [];
+
+    const blogs = articles.map((article) => ({
+        id: article._id,
+        title: article.title,
+        date: formatDate(article.publishedAt || article.createdAt),
+        readTime: estimateReadTime(article.content),
+        category: article.blog?.title || '',
+        categoryColor: '#fb8b05',
+        image: article.image?.url || '',
+        href: `/blogs/${article.handle}`
+    }));
+
+    // Koi bhi published article nahi hai to poora section hi hide kar do
+    if (!isPending && blogs.length === 0) {
+        return null;
+    }
+
+    return (
+        <Container maxWidth="xl" disableGutters>
+            <Stack gap={3}>
+                <Stack alignItems="center" spacing={1}>
+                    <Stack direction="row" alignItems="center" justifyContent="center" spacing={{ xs: 1, sm: 1.5 }}>
+                        <ArrowLine direction="left" />
+                        <Typography
+                            sx={{
+                                fontSize: { xs: 20, sm: 24, md: 26 },
+                                fontWeight: 700,
+                                color: 'text.primary'
+                            }}
+                        >
+                            Latest From Our Blog
+                        </Typography>
+                        <ArrowLine direction="right" />
                     </Stack>
-                    <IoArrowForward size={16} color="#E87722" style={{ flexShrink: 0 }} />
-                  </Box>
-                ))}
-              </Stack>
-            </Grid>
-          </Grid>
-        )}
-      </Stack>
-    </Container>
-  );
+                    <Typography variant="body1" color="text.secondary" textAlign="center">
+                        Insights & Stories On Faith, Rituals And Spiritual Living
+                    </Typography>
+                </Stack>
+
+                <Grid container spacing={2.5} alignItems="stretch">
+                    {isPending
+                        ? Array.from({ length: 5 }).map((_, i) => (
+                            <Grid size={{ lg: 2.4, md: 4, sm: 6, xs: 12 }} key={'blog-skeleton-' + i} sx={{ display: 'flex' }}>
+                                <BlogCardSkeleton />
+                            </Grid>
+                        ))
+                        : blogs.slice(0, 5).map((blog) => (
+                            <Grid size={{ lg: 2.4, md: 4, sm: 6, xs: 12 }} key={'blog-' + blog.id} sx={{ display: 'flex' }}>
+                                <BlogCard blog={blog} />
+                            </Grid>
+                        ))
+                    }
+                </Grid>
+
+                <Box sx={{ textAlign: 'center' }}>
+                    <Button
+                        variant="outlined"
+                        color="secondary"
+                        endIcon={<IoArrowForward />}
+                        component={Link}
+                        href={'/blogs'}
+                        sx={{
+                            '& svg': { transition: 'transform 0.3s ease' },
+                            '&:hover': { svg: { transform: 'translateX(4px)' } }
+                        }}
+                    >
+                        View All
+                    </Button>
+                </Box>
+            </Stack>
+        </Container>
+    );
 }

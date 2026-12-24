@@ -1,228 +1,173 @@
 'use client';
-
 import React from 'react';
-import Link from 'next/link';
 import { Box, Stack, Typography, Button } from '@mui/material';
-import { GiPrayerBeads, GiFireBowl } from 'react-icons/gi';
-import { MdVerified, MdLocationCity, MdInventory2 } from 'react-icons/md';
-import { BsStarFill } from 'react-icons/bs';
-import { IoArrowForward } from 'react-icons/io5';
-import { AnimatedCounter } from './motion-primitives';
 
-export default function WhyChooseUs({ stats = {} }) {
-  const liveItems = [
-    {
-      icon: GiPrayerBeads,
-      value: Number(stats?.totalBookings) || 0,
-      suffix: '+',
-      label: 'Puja Bookings'
-    },
-    {
-      icon: MdVerified,
-      value: Number(stats?.verifiedPandits) || 0,
-      suffix: '+',
-      label: 'Verified Pandits'
-    },
-    {
-      icon: GiFireBowl,
-      value: Number(stats?.masterServices) || 0,
-      suffix: '+',
-      label: 'Authentic Rituals'
-    },
-    {
-      icon: MdInventory2,
-      value: Number(stats?.totalProducts) || 0,
-      suffix: '+',
-      label: 'Spiritual Products'
-    },
-    {
-      icon: MdLocationCity,
-      value: Number(stats?.citiesCovered) || 0,
-      suffix: '+',
-      label: 'Cities Served'
-    }
-  ].filter((item) => item.value > 0);
+// icons
+import { GiPrayerBeads } from 'react-icons/gi';
+import { MdVerified } from 'react-icons/md';
+import { BsPeopleFill, BsStarFill, BsShieldFillCheck } from 'react-icons/bs';
 
-  if (Number(stats?.avgRating) > 0 && liveItems.length >= 4) {
-    liveItems[liveItems.length - 1] = {
-      icon: BsStarFill,
-      value: Number(stats.avgRating),
-      decimals: 1,
-      suffix: '/5',
-      label: `Rating (${Number(stats?.totalReviews || 0)} reviews)`
-    };
-  }
+const STATS = [
+    { icon: GiPrayerBeads, value: '40+', label: 'Pujas Completed' },
+    { icon: MdVerified, value: '20+', label: 'Verified Pandit Ji' },
+    { icon: BsPeopleFill, value: '2K+', label: 'Happy Devotees' },
+    { icon: BsStarFill, value: '4.8/5', label: 'Average Rating' },
+    { icon: BsShieldFillCheck, value: '99%', label: 'Satisfaction Guarantee' },
+];
 
-  return (
-    <Box
-      sx={{
-        borderRadius: 4,
-        px: { xs: 3, md: 5 },
-        py: { xs: 3.5, md: 4.5 },
-        overflow: 'hidden',
-        position: 'relative',
-        background:
-          'linear-gradient(125deg, #241208 0%, #4A1F08 48%, #B45309 100%)',
-        boxShadow: '0 22px 54px rgba(36,18,8,0.28)',
-        border: '1px solid rgba(255,204,128,0.22)'
-      }}
-    >
-      {/* Subtle Sacred Gold Aura */}
-      <Box
-        sx={{
-          position: 'absolute',
-          top: -90,
-          right: -70,
-          width: 280,
-          height: 280,
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(255,193,7,0.26) 0%, transparent 70%)',
-          pointerEvents: 'none'
-        }}
-      />
-      <Box
-        sx={{
-          position: 'absolute',
-          bottom: -80,
-          left: '35%',
-          width: 240,
-          height: 240,
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(232,119,34,0.22) 0%, transparent 70%)',
-          pointerEvents: 'none'
-        }}
-      />
-
-      <Stack
-        direction={{ xs: 'column', lg: 'row' }}
-        alignItems="center"
-        spacing={{ xs: 3, lg: 5 }}
-        sx={{ position: 'relative', zIndex: 1 }}
-      >
-        {/* Left Copy */}
-        <Stack
-          spacing={1.5}
-          alignItems={{ xs: 'center', lg: 'flex-start' }}
-          sx={{ maxWidth: { lg: 300 }, flexShrink: 0, textAlign: { xs: 'center', lg: 'left' } }}
-        >
-          <Typography
-            sx={{
-              fontSize: 11,
-              fontWeight: 700,
-              letterSpacing: 1.8,
-              textTransform: 'uppercase',
-              color: '#FCD34D'
-            }}
-          >
-            Live Platform Metrics
-          </Typography>
-          <Typography
-            sx={{
-              fontSize: { xs: 23, md: 27 },
-              fontWeight: 800,
-              color: '#fff',
-              lineHeight: 1.2
-            }}
-          >
-            Why Devotees Trust Adhyatmah
-          </Typography>
-          <Typography sx={{ fontSize: 13.5, color: 'rgba(255,245,232,0.8)', lineHeight: 1.55 }}>
-            Real numbers synced directly with our live bookings, verified pandit network, and spiritual store.
-          </Typography>
-          <Button
-            component={Link}
-            href="/about"
-            variant="contained"
-            endIcon={<IoArrowForward size={14} />}
-            sx={{
-              mt: 0.5,
-              borderRadius: 999,
-              px: 2.75,
-              py: 0.9,
-              bgcolor: '#fff',
-              color: '#7C2D12',
-              fontWeight: 700,
-              fontSize: 13,
-              textTransform: 'none',
-              boxShadow: 'none',
-              '&:hover': { bgcolor: '#FEF3C7', boxShadow: 'none' }
-            }}
-          >
-            Our Story
-          </Button>
-        </Stack>
-
-        {/* Live Animated Stat Cards */}
+export default function WhyChooseUs() {
+    return (
         <Box
-          sx={{
-            flex: 1,
-            width: '100%',
-            display: 'grid',
-            gridTemplateColumns: {
-              xs: 'repeat(2, 1fr)',
-              sm: 'repeat(3, 1fr)',
-              md: `repeat(${Math.min(liveItems.length || 5, 5)}, 1fr)`
-            },
-            gap: 1.5
-          }}
-        >
-          {liveItems.map(({ icon: Icon, value, decimals = 0, suffix, label }) => (
-            <Stack
-              key={label}
-              alignItems="center"
-              justifyContent="center"
-              spacing={0.85}
-              sx={{
-                p: { xs: 2, md: 2.25 },
+            sx={{
+                bgcolor: '#E87722',
                 borderRadius: 3,
-                bgcolor: 'rgba(255,255,255,0.08)',
-                border: '1px solid rgba(255,220,170,0.18)',
-                backdropFilter: 'blur(8px)',
-                textAlign: 'center',
-                transition: 'transform 0.25s ease, background-color 0.25s ease',
-                '&:hover': {
-                  transform: 'translateY(-3px)',
-                  bgcolor: 'rgba(255,255,255,0.14)'
-                }
-              }}
+                px: { xs: 3, md: 6 },
+                py: { xs: 3, md: 3.5 },
+                overflow: 'hidden',
+                position: 'relative',
+            }}
+        >
+            {/* Decorative circle top-right */}
+            <Box sx={{
+                position: 'absolute', top: -60, right: -60,
+                width: 220, height: 220, borderRadius: '50%',
+                bgcolor: 'rgba(255,255,255,0.05)', pointerEvents: 'none'
+            }} />
+            <Box sx={{
+                position: 'absolute', bottom: -40, right: 80,
+                width: 140, height: 140, borderRadius: '50%',
+                bgcolor: 'rgba(255,255,255,0.04)', pointerEvents: 'none'
+            }} />
+
+            <Stack
+                direction={{ xs: 'column', md: 'row' }}
+                alignItems={{ xs: 'center', md: 'center' }}
+                spacing={{ xs: 3, md: 6 }}
             >
-              <Stack
-                alignItems="center"
-                justifyContent="center"
-                sx={{
-                  width: 44,
-                  height: 44,
-                  borderRadius: '50%',
-                  bgcolor: 'rgba(252,211,77,0.18)'
-                }}
-              >
-                <Icon size={22} color="#FCD34D" />
-              </Stack>
-              <Typography
-                sx={{
-                  fontSize: { xs: 22, md: 28 },
-                  fontWeight: 800,
-                  color: '#fff',
-                  lineHeight: 1.05,
-                  letterSpacing: '-0.02em'
-                }}
-              >
-                <AnimatedCounter value={value} decimals={decimals} suffix={suffix} />
-              </Typography>
-              <Typography
-                sx={{
-                  fontSize: 12,
-                  color: 'rgba(255,245,232,0.82)',
-                  fontWeight: 500,
-                  lineHeight: 1.3
-                }}
-              >
-                {label}
-              </Typography>
+                {/* Left — title + description + button */}
+                <Stack spacing={1.5} alignItems={{ xs: 'center', md: 'flex-start' }} sx={{ maxWidth: { md: 280 }, flexShrink: 0 }}>
+                    <Typography
+                        sx={{
+                            fontSize: { xs: 22, md: 24 },
+                            fontWeight: 800,
+                            color: '#fff',
+                            lineHeight: 1.25,
+                            textAlign: { xs: 'center', md: 'left' }
+                        }}
+                    >
+                        Why Choose<br />Adhyatmah?
+                    </Typography>
+
+                    <Typography
+                        sx={{
+                            fontSize: 13.5,
+                            color: 'rgba(255,255,255,0.82)',
+                            lineHeight: 1.55,
+                            textAlign: { xs: 'center', md: 'left' },
+                            maxWidth: { xs: 280, md: 'none' }
+                        }}
+                    >
+                        A trusted spiritual platform dedicated to your devotion and convenience.
+                    </Typography>
+
+                    <Button
+                        variant="outlined"
+                        href="/about"
+                        sx={{
+                            borderColor: '#fff',
+                            color: '#fff',
+                            borderRadius: 6,
+                            px: 2.5,
+                            py: 0.75,
+                            fontWeight: 700,
+                            fontSize: 12.5,
+                            textTransform: 'none',
+                            alignSelf: { xs: 'center', md: 'flex-start' },
+                            '&:hover': {
+                                bgcolor: 'rgba(255,255,255,0.12)',
+                                borderColor: '#fff'
+                            }
+                        }}
+                    >
+                        Know More About Us
+                    </Button>
+                </Stack>
+
+                {/* Divider — desktop only (unchanged) */}
+                <Box sx={{
+                    display: { xs: 'none', md: 'block' },
+                    width: '1px', alignSelf: 'stretch',
+                    bgcolor: 'rgba(255,255,255,0.2)', flexShrink: 0
+                }} />
+
+                {/* Divider — mobile only, horizontal */}
+                <Box sx={{
+                    display: { xs: 'block', md: 'none' },
+                    width: '70%',
+                    height: '1px',
+                    bgcolor: 'rgba(255,255,255,0.25)'
+                }} />
+
+                {/* Right — stats grid */}
+                <Box
+                    sx={{
+                        flex: 1,
+                        width: '100%',
+                        display: { xs: 'grid', md: 'flex' },
+                        gridTemplateColumns: { xs: 'repeat(2, 1fr)' },
+                        gap: { xs: 1.5, md: 0 },
+                        rowGap: { md: 2.5 },
+                        columnGap: { md: 0 },
+                        flexWrap: { md: 'wrap' }
+                    }}
+                >
+                    {STATS.map(({ icon: Icon, value, label }, i) => {
+                        const isLastOdd = i === STATS.length - 1 && STATS.length % 2 !== 0;
+                        return (
+                            <Stack
+                                key={label}
+                                alignItems="center"
+                                justifyContent="center"
+                                spacing={0.75}
+                                sx={{
+                                    width: { xs: '100%', md: '20%' },
+                                    gridColumn: { xs: isLastOdd ? '1 / -1' : 'auto', md: 'auto' },
+                                    maxWidth: { xs: isLastOdd ? 160 : 'none', md: 'none' },
+                                    mx: { xs: isLastOdd ? 'auto' : 0, md: 0 },
+                                    px: 1,
+                                    py: { xs: 2, md: 0 },
+                                    bgcolor: { xs: 'rgba(255,255,255,0.08)', md: 'transparent' },
+                                    borderRadius: { xs: 3, md: 0 },
+                                    borderRight: {
+                                        md: i !== STATS.length - 1 ? '1px solid rgba(255,255,255,0.2)' : 'none'
+                                    }
+                                }}
+                            >
+                                <Box
+                                    sx={{
+                                        display: { xs: 'flex', md: 'block' },
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        width: { xs: 52, md: 'auto' },
+                                        height: { xs: 52, md: 'auto' },
+                                        borderRadius: { xs: '50%', md: 0 },
+                                        bgcolor: { xs: 'rgba(255,255,255,0.12)', md: 'transparent' }
+                                    }}
+                                >
+                                    <Icon size={36} color="rgba(255,255,255,0.9)" />
+                                </Box>
+                                <Typography sx={{ fontSize: { xs: 19, md: 22 }, fontWeight: 800, color: '#fff', lineHeight: 1 }}>
+                                    {value}
+                                </Typography>
+                                <Typography sx={{ fontSize: 12, color: 'rgba(255,255,255,0.78)', textAlign: 'center', lineHeight: 1.3 }}>
+                                    {label}
+                                </Typography>
+                            </Stack>
+                        );
+                    })}
+                </Box>
+
             </Stack>
-          ))}
         </Box>
-      </Stack>
-    </Box>
-  );
+    );
 }

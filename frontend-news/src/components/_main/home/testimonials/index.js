@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
 import { alpha, Box, Button, Container, Stack, Typography } from '@mui/material';
-import { FaArrowRight, FaQuoteLeft, FaStar } from 'react-icons/fa';
+import { FaArrowRight, FaQuoteLeft } from 'react-icons/fa';
 import TestimonialCarousel from 'src/components/carousels/testimonial';
 import AllReviewsDialog from '@/components/dialog/all-reviews';
 
@@ -124,7 +124,7 @@ const DEFAULT_TESTIMONIALS = [
   }
 ];
 
-export default function Testimonials({ data, stats = {} }) {
+export default function Testimonials({ data }) {
   // Always show real reviews first (if any), then fill in with curated
   // reviews so the marquee never looks sparse or blank.
   const testimonials = data?.length ? [...data, ...DEFAULT_TESTIMONIALS] : DEFAULT_TESTIMONIALS;
@@ -132,9 +132,6 @@ export default function Testimonials({ data, stats = {} }) {
   const [allReviewsOpen, setAllReviewsOpen] = React.useState(false);
 
   if (!testimonials?.length) return null;
-
-  const avgRating = Number(stats?.avgRating) || 0;
-  const totalReviews = Number(stats?.totalReviews) || 0;
 
   return (
     <Box
@@ -201,26 +198,6 @@ export default function Testimonials({ data, stats = {} }) {
 
             <Stack spacing={2.25} alignItems="flex-start" sx={{ position: 'relative', zIndex: 1 }}>
               <FaQuoteLeft size={34} color={alpha('#fff', 0.9)} style={{ opacity: 0.9 }} />
-
-              {avgRating > 0 && totalReviews > 0 && (
-                <Stack
-                  direction="row"
-                  alignItems="center"
-                  spacing={0.75}
-                  sx={{
-                    px: 1.5,
-                    py: 0.5,
-                    borderRadius: 999,
-                    bgcolor: 'rgba(255,255,255,0.18)',
-                    border: '1px solid rgba(255,255,255,0.3)'
-                  }}
-                >
-                  <FaStar size={13} color="#FDE047" />
-                  <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: '#fff' }}>
-                    {avgRating.toFixed(1)}/5 ({totalReviews} verified reviews)
-                  </Typography>
-                </Stack>
-              )}
 
               <Typography variant="h4" sx={{ color: 'common.white', fontWeight: 700 }}>
                 What Our Devotees Say

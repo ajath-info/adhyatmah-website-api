@@ -354,7 +354,7 @@ export default function ShopProductCard({ ...props }) {
               <Skeleton variant="text" width={60} />
             ) : (
               <>
-                <FaRegStar size={11} /> ({Number(product.averageRating || 0).toFixed(1)})
+                <FaRegStar size={11} /> ({product.averageRating?.toFixed(1) || 0})
               </>
             )}
           </Typography>
@@ -373,7 +373,7 @@ export default function ShopProductCard({ ...props }) {
               component="span"
               sx={{
                 fontWeight: 700,
-                color: 'text.primary'
+                color: '#1a1a1a'
               }}
             >
               {loading ? (
@@ -388,7 +388,7 @@ export default function ShopProductCard({ ...props }) {
                 component="span"
                 sx={{
                   fontSize: { md: 12, xs: 11 },
-                  color: 'text.disabled',
+                  color: '#aaa',
                   textDecoration: 'line-through'
                 }}
               >

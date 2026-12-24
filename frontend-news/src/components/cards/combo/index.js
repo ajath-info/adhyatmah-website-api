@@ -30,16 +30,16 @@ function Line({ icon: Icon, text }) {
     return (
         <Stack direction="row" alignItems="center" spacing={1}>
             <Icon size={16} color={ORANGE} style={{ flexShrink: 0 }} />
-            <Typography sx={{ fontSize: 13, color: 'text.secondary', lineHeight: 1.3 }}>{text}</Typography>
+            <Typography sx={{ fontSize: 13, color: '#4a3a2a', lineHeight: 1.3 }}>{text}</Typography>
         </Stack>
     );
 }
 
 function Chip({ children, icon }) {
     return (
-        <Stack direction="row" alignItems="center" spacing={0.6} sx={{ bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(251,139,5,0.16)' : '#fff3e0', border: '1.5px solid', borderColor: (theme) => theme.palette.mode === 'dark' ? 'rgba(251,139,5,0.38)' : '#fbc97a', borderRadius: '20px', px: 1.1, py: 0.4 }}>
+        <Stack direction="row" alignItems="center" spacing={0.6} sx={{ background: '#fff3e0', border: '1.5px solid #fbc97a', borderRadius: '20px', px: 1.1, py: 0.4 }}>
             {icon}
-            <Typography sx={{ fontSize: 11, fontWeight: 600, color: (theme) => theme.palette.mode === 'dark' ? '#FCD34D' : '#b86000', lineHeight: 1 }}>{children}</Typography>
+            <Typography sx={{ fontSize: 11, fontWeight: 600, color: '#b86000', lineHeight: 1 }}>{children}</Typography>
         </Stack>
     );
 }
@@ -56,8 +56,8 @@ export default function ComboCard({ combo, compact = false }) {
     const outOfStock = combo.kit && combo.kit.inStock === false;
 
     return (
-        <Card sx={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', borderRadius: '22px', overflow: 'hidden', background: (theme) => theme.palette.mode === 'dark' ? theme.palette.background.paper : 'rgb(255, 247, 237)', boxShadow: (theme) => theme.palette.mode === 'dark' ? '0 12px 32px rgba(0,0,0,0.4)' : '0 12px 40px rgba(0,0,0,0.1)', border: '1px solid', borderColor: (theme) => theme.palette.mode === 'dark' ? 'rgba(245,193,115,0.16)' : 'rgba(232,119,34,0.12)', transition: 'all .25s ease', '&:hover': { transform: 'translateY(-5px)', boxShadow: (theme) => theme.palette.mode === 'dark' ? '0 18px 40px rgba(0,0,0,0.55)' : '0 16px 40px rgba(232,119,34,0.18)', borderColor: 'rgba(232,119,34,0.45)' } }}>
-            <Box sx={{ position: 'relative', width: '100%', height: 168, overflow: 'hidden', bgcolor: (theme) => theme.palette.mode === 'dark' ? '#241812' : '#f0e0d0', flexShrink: 0 }}>
+        <Card sx={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', borderRadius: '22px', overflow: 'hidden', background: 'rgb(255, 247, 237)', boxShadow: '0 12px 40px rgba(0,0,0,0.13)', border: 'none', transition: 'all .25s ease', '&:hover': { transform: 'translateY(-5px)', boxShadow: '0 16px 40px rgba(0,0,0,0.18)' } }}>
+            <Box sx={{ position: 'relative', width: '100%', height: 168, overflow: 'hidden', background: '#f0e0d0', flexShrink: 0 }}>
                 {imageUrl ? <Image alt={combo.name || 'Puja combo'} src={imageUrl} fill sizes={compact ? '(max-width: 600px) 100vw, (max-width: 900px) 50vw, (max-width: 1200px) 33vw, 20vw' : '(max-width: 600px) 100vw, (max-width: 900px) 50vw, (max-width: 1200px) 33vw, 25vw'} style={{ objectFit: 'cover' }} /> : <Stack alignItems="center" justifyContent="center" sx={{ height: '100%', fontSize: 56 }}>🪔</Stack>}
                 {saving > 0 && (
                     <Box sx={{ position: 'absolute', top: 10, ...(compact ? { left: 10 } : { right: 10 }), background: '#e8380d', color: '#fff', fontSize: 11, fontWeight: 700, px: 1.2, py: 0.5, borderRadius: '20px', border: '1.5px solid rgba(255,255,255,0.85)', boxShadow: '0 3px 8px rgba(232,56,13,0.35)' }}>
@@ -67,7 +67,7 @@ export default function ComboCard({ combo, compact = false }) {
             </Box>
 
             <Stack spacing={1.2} sx={{ px: '12px', pt: '12px', flexGrow: 1 }}>
-                <Typography sx={{ fontSize: 16, fontWeight: 700, color: 'text.primary', lineHeight: 1.3 }}>{combo.name}</Typography>
+                <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#2d1a06', lineHeight: 1.3 }}>{combo.name}</Typography>
                 {!compact && <Stack spacing={0.8}>
                     <Line icon={FaUserTie} text="Verified Pandit Ji" />
                     {combo.puja?.name && <Line icon={GiFireBowl} text={pujaServiceText(combo.puja.name)} />}
@@ -78,12 +78,12 @@ export default function ComboCard({ combo, compact = false }) {
                     {languages && <Chip>{languages}</Chip>}
                 </Stack>
                 {hasPrice && !compact && (
-                    <Stack direction="row" alignItems="center" spacing={0.75} sx={{ mt: 'auto !important', pt: 0.5, flexWrap: 'nowrap', overflow: 'hidden' }}>
-                        <Typography sx={{ fontSize: 18, fontWeight: 800, color: 'text.primary', whiteSpace: 'nowrap' }}>{inr(combo.comboPrice)}</Typography>
+                    <Stack direction="row" alignItems="center" spacing={1} flexWrap="wrap" sx={{ mt: 'auto !important', pt: 0.5 }}>
+                        <Typography sx={{ fontSize: 20, fontWeight: 800, color: '#1a1a1a' }}>{inr(combo.comboPrice)}</Typography>
                         {saving > 0 && (
                             <>
-                                <Typography sx={{ fontSize: 11.5, color: 'text.disabled', textDecoration: 'line-through', whiteSpace: 'nowrap' }}>{inr(combo.originalPrice)}</Typography>
-                                <Box sx={{ bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(46,125,50,0.22)' : '#e3f4e1', color: (theme) => theme.palette.mode === 'dark' ? '#81c784' : '#2e7d32', fontSize: 10.5, fontWeight: 700, px: 0.85, py: 0.25, borderRadius: '8px', whiteSpace: 'nowrap', flexShrink: 0 }}>Save {inr(saving)}</Box>
+                                <Typography sx={{ fontSize: 12.5, color: '#aaa', textDecoration: 'line-through' }}>{inr(combo.originalPrice)}</Typography>
+                                <Box sx={{ background: '#e3f4e1', color: '#2e7d32', fontSize: 11.5, fontWeight: 700, px: 1, py: 0.3, borderRadius: '8px' }}>Save {inr(saving)}</Box>
                             </>
                         )}
                     </Stack>
