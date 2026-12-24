@@ -25,28 +25,35 @@ import MuiDrawer from '@mui/material/Drawer';
 
 // icons
 import { IoIosArrowBack, IoIosArrowForward } from 'react-icons/io';
-import { LuLayoutDashboard } from 'react-icons/lu';
+import {
+  LuBoxes,
+  LuClipboardCheck,
+  LuClipboardList,
+  LuFileText,
+  LuFolder,
+  LuFolderOpen,
+  LuFolderTree,
+  LuFolders,
+  LuLayers,
+  LuLayoutDashboard,
+  LuLock,
+  LuPackage,
+  LuPackagePlus,
+  LuPalette,
+  LuSlidersHorizontal,
+  LuUser,
+  LuUserCog,
+  LuUsers,
+  LuWrench
+} from 'react-icons/lu';
 import { FaRegBuilding } from 'react-icons/fa';
-import { TbCategory2 } from 'react-icons/tb';
-import { BsShop } from 'react-icons/bs';
-import { BsListStars } from 'react-icons/bs';
-import { BsCart3 } from 'react-icons/bs';
-import { LuUsers } from 'react-icons/lu';
-import { LuUserCog } from 'react-icons/lu';
+import { BsBriefcase, BsCalendarCheck, BsCart3, BsCashCoin, BsPersonLinesFill, BsShop } from 'react-icons/bs';
 import { SlEnvolopeLetter } from 'react-icons/sl';
-import { IoSettingsOutline } from 'react-icons/io5';
+import { IoChevronDown, IoSettingsOutline } from 'react-icons/io5';
 import { RiCoupon5Line } from 'react-icons/ri';
-import { MdCurrencyRupee } from 'react-icons/md';
-import { BsCashCoin } from 'react-icons/bs';
-import { HiOutlineShoppingBag } from 'react-icons/hi2';
-import { PiShootingStarBold } from 'react-icons/pi';
-import { IoChevronDown } from 'react-icons/io5';
-import { GoDotFill, GoDot } from 'react-icons/go';
-import { BsCalendarCheck } from 'react-icons/bs';
-import { MdArticle } from "react-icons/md";
-import { BiCategoryAlt } from "react-icons/bi";
-import { BsBriefcase, BsPersonLinesFill } from "react-icons/bs";
-import { MdLanguage } from "react-icons/md";
+import { MdArticle, MdCurrencyRupee, MdLanguage, MdOutlineTempleHindu } from 'react-icons/md';
+import { BiCategoryAlt } from 'react-icons/bi';
+import { FiHome, FiSliders } from 'react-icons/fi';
 
 // components
 import Scrollbar from 'src/components/scrollbar';
@@ -62,28 +69,28 @@ export const navlinks = [
   {
     id: 2,
     title: 'Categories',
-    icon: <TbCategory2 />,
+    icon: <LuFolderTree />,
     isSearch: true,
     children: [
       {
         id: 151,
         title: 'Parent Categories',
         slug: 'categories',
-        icon: <TbCategory2 />,
+        icon: <LuFolder />,
         isSearch: true
       },
       {
         id: 16,
         title: 'Sub Categories',
         slug: 'categories/sub-categories',
-        icon: <TbCategory2 />,
+        icon: <LuFolders />,
         isSearch: true
       },
       {
         id: 17,
         title: 'Child Categories',
         slug: 'categories/child-categories',
-        icon: <TbCategory2 />,
+        icon: <LuFolderOpen />,
         isSearch: true
       }
     ]
@@ -100,14 +107,14 @@ export const navlinks = [
     id: 15,
     title: 'Attributes',
     slug: 'attributes',
-    icon: <PiShootingStarBold />,
+    icon: <LuSlidersHorizontal />,
     isSearch: false
   },
   {
     id: 5,
     title: 'Products',
     slug: 'products',
-    icon: <BsShop />,
+    icon: <LuPackage />,
     isSearch: true
   },
 
@@ -134,34 +141,34 @@ export const navlinks = [
     id: 7,
     title: 'Pandit Services',
     slug: 'services',
-    icon: <BsShop />,
+    icon: <MdOutlineTempleHindu />,
     isSearch: true
   },
   {
     id: 204,
     title: 'Master Services',
     slug: 'master-services',
-    icon: <BsListStars />,
+    icon: <LuClipboardList />,
     isSearch: true
   },
   {
     id: 205,
     title: 'Puja Combos',
-    icon: <BsListStars />,
+    icon: <LuLayers />,
     isSearch: true,
     children: [
       {
         id: 2051,
         title: 'All Combos',
         slug: 'puja-combos',
-        icon: <BsListStars />,
+        icon: <LuBoxes />,
         isSearch: true
       },
       {
         id: 2052,
         title: 'Add New Combo',
         slug: 'puja-combos/add',
-        icon: <BsListStars />,
+        icon: <LuPackagePlus />,
         isSearch: false
       }
     ]
@@ -184,7 +191,7 @@ export const navlinks = [
     id: 210,
     title: 'Shops',
     slug: 'product-shops',
-    icon: <HiOutlineShoppingBag />,
+    icon: <BsShop />,
     isSearch: true
   },
   {
@@ -242,7 +249,7 @@ export const navlinks = [
         id: 202,
         title: "Articles",
         slug: "articles",
-        icon: <MdArticle />,
+        icon: <LuFileText />,
         isSearch: true
       }
     ]
@@ -257,7 +264,7 @@ export const navlinks = [
         id: 206,
         title: "Jobs",
         slug: "careers/jobs",
-        icon: <BsBriefcase />,
+        icon: <LuClipboardCheck />,
         isSearch: true
       },
       {
@@ -280,42 +287,42 @@ export const navlinks = [
         id: 18,
         title: 'Profile',
         slug: 'settings',
-        icon: <TbCategory2 />,
+        icon: <LuUser />,
         isSearch: true
       },
       {
         id: 19,
         title: 'Main',
         slug: 'settings/main',
-        icon: <TbCategory2 />,
+        icon: <FiSliders />,
         isSearch: true
       },
       {
         id: 20,
         title: 'General',
         slug: 'settings/general',
-        icon: <TbCategory2 />,
+        icon: <LuWrench />,
         isSearch: true
       },
       {
         id: 21,
         title: 'Branding',
         slug: 'settings/branding',
-        icon: <TbCategory2 />,
+        icon: <LuPalette />,
         isSearch: true
       },
       {
         id: 22,
         title: 'Home',
         slug: 'settings/home',
-        icon: <TbCategory2 />,
+        icon: <FiHome />,
         isSearch: true
       },
       {
         id: 23,
         title: 'Change Password',
         slug: 'settings/change-password',
-        icon: <TbCategory2 />,
+        icon: <LuLock />,
         isSearch: true
       }
     ]
