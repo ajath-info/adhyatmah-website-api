@@ -2,140 +2,181 @@
 
 import React from 'react';
 import Link from 'next/link';
-
-// mui
 import { Box, Stack, Typography } from '@mui/material';
-
-// icons
-import { GiFireBowl, GiCrystalBall } from 'react-icons/gi';
-import { FaUserTie, FaGift, FaShoppingBag } from 'react-icons/fa';
+import {
+  GiFireBowl,
+  GiCrystalBall,
+  GiPrayerBeads,
+  GiTempleGate,
+  GiCandleLight,
+  GiStarsStack
+} from 'react-icons/gi';
+import { FaUserTie, FaShoppingBag, FaBoxOpen } from 'react-icons/fa';
 import { MdComputer } from 'react-icons/md';
 
-/* ---------------- DATA ---------------- */
-
 const SERVICES = [
-    {
-        icon: GiFireBowl,
-        title: 'Puja Booking',
-        subtitle: 'Book Offline Puja at your place with verified Pandit Ji',
-        cta: 'Book Now',
-        href: '/offline-puja-services'
-    },
-    {
-        icon: FaUserTie,
-        title: 'Pandit Ji Booking',
-        subtitle: 'Choose from verified & experienced Pandit Ji',
-        cta: 'View Pandit Ji',
-        href: '/book-pandit-online'
-    },
-    {
-        icon: MdComputer,
-        title: 'Online Puja',
-        subtitle: 'Attend live puja from the comfort of your home',
-        cta: 'Book Online',
-        href: '/online-puja-services'
-    },
-    {
-        icon: FaShoppingBag,
-        title: 'Spiritual E-Commerce',
-        subtitle: '1000+ authentic spiritual products',
-        cta: 'Shop Now',
-        href: '/products'
-    },
-    {
-        icon: GiCrystalBall,
-        title: 'Panchang & Muhurat',
-        subtitle: 'Plan Every Ritual with the Right Muhurat',
-        cta: 'Consult Now',
-        href: '/panchang-muhurat'
-    }
+  {
+    icon: FaUserTie,
+    title: 'Book Pandit',
+    subtitle: 'Verified Vedic purohits',
+    href: '/book-pandit-online',
+    gradient: 'linear-gradient(135deg, #F97316 0%, #EA580C 100%)'
+  },
+  {
+    icon: GiFireBowl,
+    title: 'Offline Puja',
+    subtitle: 'Sacred rituals at home',
+    href: '/offline-puja-services',
+    gradient: 'linear-gradient(135deg, #D97706 0%, #B45309 100%)'
+  },
+  {
+    icon: MdComputer,
+    title: 'Online Puja',
+    subtitle: 'Live video ceremony',
+    href: '/online-puja-services',
+    gradient: 'linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%)'
+  },
+  {
+    icon: FaBoxOpen,
+    title: 'Puja Combos',
+    subtitle: 'Pandit + full samagri',
+    href: '/puja-combos',
+    gradient: 'linear-gradient(135deg, #E11D48 0%, #BE123C 100%)'
+  },
+  {
+    icon: GiCandleLight,
+    title: 'Instant Puja Kit',
+    subtitle: 'Ready-to-use sacred boxes',
+    href: '/products?category=instant-puja-kit',
+    gradient: 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)'
+  },
+  {
+    icon: GiCrystalBall,
+    title: 'Panchang & Muhurat',
+    subtitle: 'Tithi, Nakshatra & timing',
+    href: '/panchang-muhurat',
+    gradient: 'linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%)'
+  },
+  {
+    icon: GiStarsStack,
+    title: 'Kundali Matching',
+    subtitle: 'Guna milan & astrology',
+    href: '/kundali-matching',
+    gradient: 'linear-gradient(135deg, #9333EA 0%, #6D28D9 100%)'
+  },
+  {
+    icon: GiPrayerBeads,
+    title: 'Rudraksha & Malas',
+    subtitle: 'Lab-tested spiritual beads',
+    href: '/products?category=rudraksha',
+    gradient: 'linear-gradient(135deg, #B45309 0%, #78350F 100%)'
+  },
+  {
+    icon: GiTempleGate,
+    title: 'Festivals & Vrats',
+    subtitle: 'Upcoming sacred dates',
+    href: '/festivals',
+    gradient: 'linear-gradient(135deg, #059669 0%, #047857 100%)'
+  },
+  {
+    icon: FaShoppingBag,
+    title: 'Spiritual Store',
+    subtitle: 'Idols, diyas & samagri',
+    href: '/products',
+    gradient: 'linear-gradient(135deg, #E87722 0%, #C2410C 100%)'
+  }
 ];
 
 export default function ServiceIcons() {
-    return (
+  return (
+    <Box
+      sx={{
+        display: { xs: 'flex', md: 'grid' },
+        gridTemplateColumns: { md: 'repeat(5, 1fr)' },
+        gap: { xs: 1.5, md: 2 },
+        overflowX: { xs: 'auto', md: 'visible' },
+        pb: { xs: 1, md: 0 },
+        scrollSnapType: { xs: 'x mandatory', md: 'none' },
+        '&::-webkit-scrollbar': { display: 'none' },
+        scrollbarWidth: 'none'
+      }}
+    >
+      {SERVICES.map(({ icon: Icon, title, subtitle, href, gradient }) => (
         <Box
-            sx={{
-                border: '1px solid',
-                borderColor: 'divider',
-                borderRadius: 3,
-                bgcolor: 'background.paper',
-                px: { xs: 2.5, md: 4 },
-                py: { xs: 3.5, md: 3.5 }
-            }}
+          key={title}
+          component={Link}
+          href={href}
+          sx={{
+            flex: { xs: '0 0 156px', sm: '0 0 176px', md: 'initial' },
+            scrollSnapAlign: 'start',
+            textDecoration: 'none',
+            p: { xs: 1.75, md: 2.25 },
+            borderRadius: 3.5,
+            bgcolor: 'background.paper',
+            border: '1px solid',
+            borderColor: 'divider',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            textAlign: 'center',
+            gap: 1.25,
+            boxShadow: (t) =>
+              t.palette.mode === 'dark'
+                ? '0 8px 24px rgba(0,0,0,0.32)'
+                : '0 6px 22px rgba(36,21,17,0.05)',
+            transition: 'all 0.28s cubic-bezier(0.22, 1, 0.36, 1)',
+            '&:hover': {
+              transform: 'translateY(-5px)',
+              borderColor: 'rgba(232,119,34,0.55)',
+              boxShadow: (t) =>
+                t.palette.mode === 'dark'
+                  ? '0 16px 36px rgba(232,119,34,0.2)'
+                  : '0 16px 34px rgba(232,119,34,0.16)',
+              '& .service-icon-wrap': {
+                transform: 'scale(1.08) rotate(-2deg)'
+              }
+            }
+          }}
         >
-            <Stack
-                direction={{ xs: 'column', md: 'row' }}
-                flexWrap={{ xs: 'nowrap', md: 'nowrap' }}
-                sx={{ rowGap: { xs: 3, sm: 3.5 } }}
+          <Stack
+            className="service-icon-wrap"
+            alignItems="center"
+            justifyContent="center"
+            sx={{
+              width: 52,
+              height: 52,
+              borderRadius: 2.75,
+              background: gradient,
+              boxShadow: '0 8px 18px rgba(0,0,0,0.15)',
+              transition: 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)'
+            }}
+          >
+            <Icon size={24} color="#fff" />
+          </Stack>
+
+          <Stack spacing={0.25}>
+            <Typography
+              sx={{
+                fontSize: { xs: 13.5, md: 14.5 },
+                fontWeight: 700,
+                color: 'text.primary',
+                lineHeight: 1.25
+              }}
             >
-                {SERVICES.map(({ icon: Icon, title, subtitle, cta, href }, index) => (
-                    <Box
-                        key={title}
-                        sx={{
-                            width: { xs: '100%', md: `${100 / SERVICES.length}%` },
-                            flexShrink: { md: 0 },
-                            borderRight: {
-                                md: index !== SERVICES.length - 1 ? '1px solid' : 'none'
-                            },
-                            borderBottom: {
-                                xs: index !== SERVICES.length - 1 ? '1px solid' : 'none',
-                                md: 'none'
-                            },
-                            borderColor: 'divider',
-                            px: { xs: 0, md: 2.5 },
-                            pb: { xs: index !== SERVICES.length - 1 ? 2.5 : 0, md: 0 }
-                        }}
-                    >
-                        <Stack direction="row" spacing={1.5} alignItems="flex-start">
-                            <Box sx={{ flexShrink: 0, mt: 0.25 }}>
-                                <Icon size={48} color="#E87722" />
-                            </Box>
-
-                            <Stack spacing={0.5} alignItems="flex-start">
-                                <Typography
-                                    sx={{
-                                        fontSize: { xs: 15, md: 16.5 },
-                                        fontWeight: 700,
-                                        color: 'text.primary',
-                                        lineHeight: 1.25
-                                    }}
-                                >
-                                    {title}
-                                </Typography>
-
-                                <Typography
-                                    sx={{
-                                        fontSize: { xs: 12.5, md: 13.5 },
-                                        color: 'text.secondary',
-                                        lineHeight: 1.4
-                                    }}
-                                >
-                                    {subtitle}
-                                </Typography>
-
-                                <Typography
-                                    component={Link}
-                                    href={href}
-                                    sx={{
-                                        fontSize: { xs: 12.5, md: 13.5 },
-                                        fontWeight: 700,
-                                        color: '#E87722',
-                                        textDecoration: 'none',
-                                        display: 'inline-flex',
-                                        alignItems: 'center',
-                                        gap: 0.5,
-                                        mt: 0.5,
-                                        whiteSpace: 'nowrap',
-                                        '&:hover': { textDecoration: 'underline' }
-                                    }}
-                                >
-                                    {cta} →
-                                </Typography>
-                            </Stack>
-                        </Stack>
-                    </Box>
-                ))}
-            </Stack>
+              {title}
+            </Typography>
+            <Typography
+              sx={{
+                fontSize: 12,
+                color: 'text.secondary',
+                lineHeight: 1.35
+              }}
+            >
+              {subtitle}
+            </Typography>
+          </Stack>
         </Box>
-    );
+      ))}
+    </Box>
+  );
 }

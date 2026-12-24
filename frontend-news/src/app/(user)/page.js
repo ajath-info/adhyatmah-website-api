@@ -1,9 +1,8 @@
-import { Stack, Box, Typography } from '@mui/material';
+import { Stack, Box } from '@mui/material';
 
 // Components
 import Hero from 'src/components/_main/home/hero';
 import ServiceIcons from '@/components/_main/home/service-icons';
-import TopBanners from '@/components/_main/home/banners';
 import CategoriesWithProducts from '@/components/_main/home/categories-with-products';
 import Vendors from '@/components/_main/home/shops';
 import PoojaServices from '@/components/_main/home/pooja-services';
@@ -11,24 +10,24 @@ import PujaCombos from '@/components/_main/home/puja-combos';
 import Testimonials from 'src/components/_main/home/testimonials';
 import HowItWorks from '@/components/_main/home/how-it-works';
 import SpiritualEcommerce from '@/components/_main/home/spiritual-ecommerce';
+import StoreShowcase from '@/components/_main/home/store-showcase';
+import FestivalShowcase from '@/components/_main/home/festival-showcase';
+import PersonalizedStrip from '@/components/_main/home/personalized-strip';
 import LatestBlogs from '@/components/_main/home/latest-blogs';
 import FaqSection from '@/components/_main/home/faq-section';
-import AppBanner from '@/components/_main/home/app-banner';
-// Client-component wrapper that lazy-loads the modal with ssr:false —
-// see components/_main/home/subscription/lazy.js
 import SubscriptionModal from '@/components/_main/home/subscription/lazy';
 import WhyUs from '@/components/_main/home/why-us';
-import Categories from '@/components/_main/home/categories';
 import WhyChooseUs from '@/components/_main/home/why-choose-us';
 import FestivalBanner from '@/components/_main/home/festival-banner';
 import HomeSeoContent from '@/components/_main/home/seo-content';
+import HomeFloatingActions from '@/components/_main/home/home-floating-actions';
+import HeroHeadingBand from '@/components/_main/home/hero-heading-band';
+import { ScrollReveal } from '@/components/_main/home/motion-primitives';
 
 const baseUrl = process.env.NEXT_PUBLIC_API_URL;
 
 export const revalidate = 60;
 
-// SEO Fix: Title (<60 chars), Meta Description (<160 chars), self-referencing canonical.
-// This overrides the dynamic title/description from src/app/layout.js for the homepage route only.
 const HOME_TITLE = 'Book Pandit Online for Puja & Rituals | Adhyatmah';
 const HOME_DESCRIPTION =
   'Book verified pandits online for puja, havan, griha pravesh and satyanarayan katha at home across India. Trusted rituals with a confirmed pandit. Book today.';
@@ -46,7 +45,7 @@ export async function generateMetadata() {
       if (seo.metaDescription) description = seo.metaDescription;
     }
   } catch {
-    // Keep the coded fallback when admin settings are unreachable.
+    // Keep coded fallback when admin settings are unreachable.
   }
 
   return {
@@ -86,11 +85,22 @@ const serviceSchema = {
     name: 'Adhyatmah',
   },
   areaServed: 'India',
-  url: 'https://www.adhyatmah.com/shops',
+  url: 'https://www.adhyatmah.com/book-pandit-online',
 };
 
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Adhyatmah',
+  url: 'https://www.adhyatmah.com/',
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: 'https://www.adhyatmah.com/products?search={search_term_string}',
+    'query-input': 'required name=search_term_string',
+  },
+};
 
-// FAQ schema — must mirror the questions actually visible on the page (FaqSection).
+// FAQ schema — mirrors the questions visible in FaqSection.
 const faqSchema = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -131,50 +141,50 @@ export default async function IndexPage() {
   }
 
   const { data } = await response.json();
-  const { banners, categories, vendors, reviews } = data;
+  const {
+    banners,
+    categories,
+    vendors,
+    reviews,
+    stats,
+    upcomingFestivals,
+    todayPanchang,
+    activeCoupons,
+    quickMeta,
+    storeHighlights,
+  } = data;
 
   const categoriesListJson = await categoriesList.json();
 
-  // Master Service catalog is now the single source of truth for the
-  // public service listing shown here - was previously a hardcoded array.
-  // PoojaServices/PoojaCard already slice/render this the same way.
-  let dummyServices = [];
-
+  let poojaServices = [];
   try {
     const masterServicesRes = await fetch(
       `${baseUrl}/api/getHomepagePoojaServicesAll?page=1&limit=8`,
       { next: { revalidate: 60 } }
     );
-
     if (masterServicesRes.ok) {
       const masterServicesJson = await masterServicesRes.json();
-      dummyServices = masterServicesJson?.data || [];
+      poojaServices = masterServicesJson?.data || [];
     }
-  } catch (error) {
-    // Keep the homepage rendering even if this section's data fails to
-    // load - don't break the whole page over one section.
-    dummyServices = [];
+  } catch {
+    poojaServices = [];
   }
 
-  // Featured, active Puja Combos created from Admin -> Puja Combos.
-  // Same 60s revalidate as the other homepage data; failure must not break the page.
   let pujaCombos = [];
-
   try {
     const combosRes = await fetch(`${baseUrl}/api/puja-combos?featured=true&limit=5`, {
       next: { revalidate: 60 },
     });
-
     if (combosRes.ok) {
       const combosJson = await combosRes.json();
       pujaCombos = combosJson?.data || [];
     }
-  } catch (error) {
+  } catch {
     pujaCombos = [];
   }
 
   return (
-    <Stack gap={5}>
+    <Stack gap={{ xs: 4.5, md: 6 }}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
@@ -187,160 +197,121 @@ export default async function IndexPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
+      />
 
-      <Hero data={vendors || []} banners={banners || {}} />
+      {/* Full-width Dynamic Hero + Floating Quick Booking Bar */}
+      <Hero
+        banners={banners || {}}
+        stats={stats || {}}
+        quickMeta={quickMeta || {}}
+        todayPanchang={todayPanchang || null}
+      />
 
-      {/* SEO Fix: Visible, styled H1 for the homepage. Only one H1 allowed on this page. */}
-      <Box sx={{ width: '100%', backgroundColor: '#FBEBDA' }}>
-        <PageContainer>
-          <Stack
-            alignItems="center"
-            spacing={1}
-            sx={{
-              pt: { xs: 3, md: 4 },
-              pb: { xs: 3, md: 4 },
-              textAlign: 'center',
-            }}
-          >
-
-            <Stack
-              direction="row"
-              alignItems="center"
-              spacing={0.75}
-              sx={{
-                px: 2,
-                py: 0.6,
-                borderRadius: 999,
-                background: 'rgba(251, 139, 5, 0.08)',
-                border: '1px solid rgba(251, 139, 5, 0.4)',
-              }}
-            >
-              <Box
-                component="svg"
-                viewBox="0 0 24 24"
-                sx={{ width: 14, height: 14, color: '#FB8B05' }}
-              >
-                <path
-                  fill="currentColor"
-                  d="M12 2c1.2 2 1.6 3.6.8 5.2C11.8 8.6 11 9.6 11 11a3 3 0 1 0 6 0c0-.9-.3-1.6-.7-2.3.9.7 1.7 1.8 1.7 3.3 0 3-2.7 5-5.5 5S7 15 7 12c0-3.6 2.7-6 5-10Z"
-                />
-              </Box>
-              <Typography
-                sx={{
-                  fontSize: 11.5,
-                  fontWeight: 700,
-                  letterSpacing: 1.8,
-                  textTransform: 'uppercase',
-                  color: '#B35C02',
-                }}
-              >
-                Trusted Spiritual Platform
-              </Typography>
-            </Stack>
-
-            <Typography
-              component="h1"
-              sx={{
-                fontSize: { xs: '1.15rem', sm: '1.5rem', md: '1.85rem' },
-                fontWeight: 700,
-                lineHeight: 1.3,
-                maxWidth: 900,
-                whiteSpace: { xs: 'normal', sm: 'nowrap' },
-                color: '#241511',
-              }}
-            >
-              Book Pandit Online{' '}
-              <Box
-                component="span"
-                sx={{
-                  color: '#B35C02',
-                }}
-              >
-                for Puja &amp; Rituals at Home
-              </Box>
-            </Typography>
-
-            <Typography
-              sx={{
-                fontSize: { xs: 13.5, md: 15 },
-                color: 'text.secondary',
-                maxWidth: 560,
-              }}
-            >
-              Connect with verified pandits for havan, griha pravesh, satyanarayan puja and more — right at home.
-            </Typography>
-          </Stack>
-        </PageContainer>
-      </Box>
+      {/* Theme-aware Editorial H1 Band */}
+      <HeroHeadingBand />
 
       <PageContainer>
-        <Stack gap={5}>
-          <ServiceIcons />
+        <Stack gap={{ xs: 5, md: 7 }}>
+          {/* Quick Services Grid */}
+          <ScrollReveal>
+            <ServiceIcons />
+          </ScrollReveal>
 
-          <WhyChooseUs />
-          {/* 
-          <Categories
-            data={categoriesListJson?.data || []}
-            isHome
-          /> */}
+          {/* Personalized Pick + Recently Viewed */}
+          <ScrollReveal>
+            <PersonalizedStrip vendors={vendors || []} services={poojaServices} />
+          </ScrollReveal>
 
-          <Vendors data={vendors || []} />
+          {/* Live Database Stats Strip */}
+          <ScrollReveal>
+            <WhyChooseUs stats={stats || {}} />
+          </ScrollReveal>
 
-          <PoojaServices services={dummyServices} />
+          {/* Live Upcoming Festivals Countdown + Daily Panchang + Active Coupons */}
+          <ScrollReveal>
+            <FestivalShowcase
+              upcomingFestivals={upcomingFestivals || []}
+              todayPanchang={todayPanchang || null}
+              activeCoupons={activeCoupons || []}
+            />
+          </ScrollReveal>
 
-          <PujaCombos combos={pujaCombos} />
+          {/* Verified Pandits Showcase with Compare Drawer */}
+          <ScrollReveal>
+            <Vendors data={vendors || []} />
+          </ScrollReveal>
 
-          <HowItWorks />
+          {/* Puja Services with Category Filter Tabs */}
+          <ScrollReveal>
+            <PoojaServices services={poojaServices} />
+          </ScrollReveal>
 
-          <FestivalBanner
-            image="/images/festival.webp"
-            title="Popular Pujas !"
-            subtitle="Limited Slots Available"
-            buttonText="Book Now"
-            buttonLink="/popular-puja"
-          />
+          {/* Complete Puja Combos */}
+          <ScrollReveal>
+            <PujaCombos combos={pujaCombos} />
+          </ScrollReveal>
 
-          <SpiritualEcommerce categories={categoriesListJson?.data || []} />
+          {/* 6-Step Animated Timeline */}
+          <ScrollReveal>
+            <HowItWorks />
+          </ScrollReveal>
 
-          {/* <WhyChooseUs /> */}
+          {/* Promotional Popular Pujas Banner */}
+          <ScrollReveal>
+            <FestivalBanner
+              image="/images/festival.webp"
+              title="Popular Pujas!"
+              subtitle="Limited Muhurat Slots Available"
+              buttonText="Book Now"
+              buttonLink="/popular-puja"
+            />
+          </ScrollReveal>
 
-          <CategoriesWithProducts
-            data={categories || []}
-            isHome
-          />
+          {/* Spiritual Store Categories */}
+          <ScrollReveal>
+            <SpiritualEcommerce categories={categoriesListJson?.data || []} />
+          </ScrollReveal>
+
+          {/* Best Sellers / New Arrivals / Top Rated Showcase */}
+          <ScrollReveal>
+            <StoreShowcase storeHighlights={storeHighlights || {}} />
+          </ScrollReveal>
+
+          {/* Category-by-Category Product Carousels */}
+          <ScrollReveal>
+            <CategoriesWithProducts data={categories || []} isHome />
+          </ScrollReveal>
+
+          {/* Trust & Security Strip */}
+          <ScrollReveal>
+            <WhyUs />
+          </ScrollReveal>
         </Stack>
       </PageContainer>
 
-      <PageContainer>
-        <WhyUs />
-      </PageContainer>
-
-      {Boolean(reviews?.length) && (
-        <Testimonials data={reviews} />
-      )}
-
+      {/* Devotee Testimonials & Live Rating Summary */}
+      {Boolean(reviews?.length) && <Testimonials data={reviews} stats={stats || {}} />}
 
       <PageContainer>
-        <LatestBlogs />
+        <ScrollReveal>
+          <LatestBlogs />
+        </ScrollReveal>
       </PageContainer>
 
-      {/* SEO: keyword-focused crawlable content (server-rendered).
-          WhyTrust and SeoIntro are now rendered inside this section's
-          accordion area instead of as standalone blocks here. */}
       <HomeSeoContent />
 
       <PageContainer>
-        <FaqSection />
+        <ScrollReveal>
+          <FaqSection />
+        </ScrollReveal>
       </PageContainer>
 
-      {/* AppBanner temporarily disabled — spacer below reserves the gap for it.
-          When re-enabling AppBanner, remove the spacer Box and uncomment this block. */}
-      {/* <PageContainer>
-        <AppBanner />
-      </PageContainer> */}
-      <Box sx={{ height: { xs: 40, md: 64 } }} />
+      <Box sx={{ height: { xs: 76, md: 48 } }} />
 
-
+      <HomeFloatingActions />
       <SubscriptionModal />
     </Stack>
   );

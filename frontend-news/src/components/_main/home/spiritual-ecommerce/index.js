@@ -7,6 +7,7 @@ import { Box, Stack, Typography } from '@mui/material';
 import { GiCandleLight, GiTempleGate, GiPrayerBeads, GiFireBowl, GiBookCover } from 'react-icons/gi';
 import { IoArrowForward } from 'react-icons/io5';
 import Image from '@/components/blur-image';
+import { SectionHeader } from '../motion-primitives';
 
 const ORANGE = '#E87722';
 
@@ -55,12 +56,19 @@ function CategoryItem({ category, FallbackIcon }) {
             <Box
                 sx={{
                     position: 'relative',
-                    width: { xs: 82, sm: 140, md: 170 },
-                    height: { xs: 82, sm: 140, md: 170 },
+                    width: { xs: 88, sm: 140, md: 168 },
+                    height: { xs: 88, sm: 140, md: 168 },
                     borderRadius: '50%',
                     overflow: 'hidden',
                     bgcolor: 'rgba(232,119,34,0.08)',
-                    border: '1px solid rgba(232,119,34,0.15)'
+                    border: '2px solid',
+                    borderColor: (t) => t.palette.mode === 'dark' ? 'rgba(245,193,115,0.28)' : 'rgba(232,119,34,0.22)',
+                    boxShadow: (t) => t.palette.mode === 'dark' ? '0 10px 26px rgba(0,0,0,0.4)' : '0 10px 24px rgba(232,119,34,0.12)',
+                    transition: 'border-color 0.25s ease, box-shadow 0.25s ease',
+                    '&:hover': {
+                        borderColor: ORANGE,
+                        boxShadow: '0 14px 32px rgba(232,119,34,0.26)'
+                    }
                 }}
             >
                 {image ? (
@@ -102,43 +110,17 @@ export default function SpiritualEcommerce({ categories, title = 'Spiritual E-Co
 
     return (
         <Box>
-            {/* Header */}
-            <Stack direction="row" alignItems="center" justifyContent="center" sx={{ position: 'relative', mb: 4 }}>
-                <Stack direction="row" alignItems="center" spacing={{ xs: 1, sm: 1.5 }}>
-                    <ArrowLine direction="left" />
-                    <Typography
-                        sx={{
-                            fontSize: { xs: 20, sm: 24, md: 26 },
-                            fontWeight: 700,
-                            color: 'text.primary'
-                        }}
-                    >
-                        {title}
-                    </Typography>
-                    <ArrowLine direction="right" />
-                </Stack>
-
-                <Typography
-                    component={Link}
-                    href={viewAllHref}
-                    sx={{
-                        position: 'absolute',
-                        right: 0,
-                        top: '50%',
-                        transform: 'translateY(-50%)',
-                        display: { xs: 'none', sm: 'inline-flex' },
-                        alignItems: 'center',
-                        gap: 0.5,
-                        fontSize: 14,
-                        fontWeight: 700,
-                        color: ORANGE,
-                        textDecoration: 'none',
-                        '&:hover': { textDecoration: 'underline' }
-                    }}
-                >
-                    Explore All Products <IoArrowForward size={14} />
-                </Typography>
-            </Stack>
+            <Box sx={{ mb: 3.5 }}>
+                <SectionHeader
+                    eyebrow="Shop by Category"
+                    title={title}
+                    accent="Collections"
+                    subtitle="Explore pure samagri, certified Rudraksha, brass idols, and ready-to-use Puja Kits."
+                    ctaLabel="Explore All Products"
+                    ctaHref={viewAllHref}
+                    align="left"
+                />
+            </Box>
 
             {/* Single row, 5 items — scrollable strip on mobile so items never squish/overlap, unchanged single-row layout on tablet/desktop */}
             <Box

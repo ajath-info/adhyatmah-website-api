@@ -2,18 +2,158 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { toast } from 'react-hot-toast';
+import * as api from 'src/services';
 
 // mui
 import {
   Box, Container, Grid, Stack, Typography,
   TextField, IconButton, InputAdornment, Divider, alpha,
-  Accordion, AccordionSummary, AccordionDetails
+  Accordion, AccordionSummary, AccordionDetails, CircularProgress
 } from '@mui/material';
 import { IoSend } from 'react-icons/io5';
 import { FaFacebookF, FaInstagram, FaXTwitter, FaLinkedinIn } from 'react-icons/fa6';
-import { MdOutlineCall, MdLocationOn, MdKeyboardArrowDown } from 'react-icons/md';
+import { MdOutlineCall, MdLocationOn, MdKeyboardArrowDown, MdLockOutline } from 'react-icons/md';
 import { FiMail } from 'react-icons/fi';
 import { BsWhatsapp } from 'react-icons/bs';
+
+const EMAIL_RE =
+  /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+
+const PAYMENT_BADGES = ['Razorpay', 'UPI', 'Cards', 'Net Banking', 'INR ₹'];
+
+function PaymentSecurityStrip({ centered = false }) {
+  return (
+    <Stack
+      direction="row"
+      flexWrap="wrap"
+      alignItems="center"
+      justifyContent={centered ? 'center' : 'flex-start'}
+      gap={1}
+      sx={{ mt: 3, pl: { md: 8 } }}
+    >
+      <Stack
+        direction="row"
+        alignItems="center"
+        spacing={0.5}
+        sx={{
+          px: 1.25,
+          py: 0.45,
+          borderRadius: 999,
+          border: '1px solid',
+          borderColor: (t) =>
+            t.palette.mode === 'dark' ? 'rgba(46,204,113,0.35)' : 'rgba(22,163,74,0.28)',
+          bgcolor: (t) =>
+            t.palette.mode === 'dark' ? 'rgba(46,204,113,0.12)' : 'rgba(22,163,74,0.08)'
+        }}
+      >
+        <MdLockOutline size={13} color="#16a34a" />
+        <Typography sx={{ fontSize: 11, fontWeight: 700, color: '#16a34a' }}>
+          256-bit SSL Secure
+        </Typography>
+      </Stack>
+
+      {PAYMENT_BADGES.map((badge) => (
+        <Box
+          key={badge}
+          sx={{
+            px: 1.25,
+            py: 0.4,
+            borderRadius: 1.5,
+            fontSize: 11,
+            fontWeight: 700,
+            color: 'text.primary',
+            bgcolor: 'background.paper',
+            border: '1px solid',
+            borderColor: 'divider'
+          }}
+        >
+          {badge}
+        </Box>
+      ))}
+    </Stack>
+  );
+}
+
+function NewsletterInput({ fullWidth = false }) {
+  const [email, setEmail] = React.useState('');
+  const [submitting, setSubmitting] = React.useState(false);
+
+  const handleSubscribe = async (event) => {
+    event?.preventDefault();
+    const clean = email.trim().toLowerCase();
+    if (!EMAIL_RE.test(clean)) {
+      toast.error('Please enter a valid email address.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const res = await api.sendNewsletter({ email: clean });
+      toast.success(res?.message || 'Subscribed to Adhyatmah updates!');
+      try {
+        localStorage.setItem('newsletterSubscribed', 'true');
+      } catch {
+        // ignore
+      }
+      setEmail('');
+    } catch (err) {
+      const status = err?.response?.status;
+      const already = Boolean(err?.response?.data?.alreadySubscribed) || status === 409;
+      if (already) {
+        try {
+          localStorage.setItem('newsletterSubscribed', 'true');
+        } catch {
+          // ignore
+        }
+        toast.success(err?.response?.data?.message || 'You are already subscribed to our newsletter!');
+        setEmail('');
+      } else {
+        toast.error(err?.response?.data?.message || 'Unable to subscribe right now. Please try again.');
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <Box component="form" onSubmit={handleSubscribe} sx={{ width: fullWidth ? '100%' : 'auto' }}>
+      <TextField
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        placeholder="Enter your email"
+        type="email"
+        size="small"
+        fullWidth={fullWidth}
+        disabled={submitting}
+        inputProps={{ 'aria-label': 'Email address for newsletter' }}
+        InputProps={{
+          endAdornment: (
+            <InputAdornment position="end">
+              <IconButton
+                type="submit"
+                size="small"
+                disabled={submitting}
+                aria-label="Subscribe to newsletter"
+                sx={{ color: '#fff', bgcolor: 'primary.main', '&:hover': { bgcolor: 'primary.dark' } }}
+              >
+                {submitting ? <CircularProgress size={14} sx={{ color: '#fff' }} /> : <IoSend size={14} />}
+              </IconButton>
+            </InputAdornment>
+          ),
+          sx: {
+            bgcolor: 'background.paper',
+            borderRadius: 2,
+            fontSize: 13,
+            color: 'text.primary',
+            '& fieldset': { borderColor: 'divider' },
+            '&:hover fieldset': { borderColor: 'primary.main' },
+            '&.Mui-focused fieldset': { borderColor: 'primary.main' }
+          }
+        }}
+      />
+    </Box>
+  );
+}
 
 // components
 import Logo from '@/components/logo';
@@ -72,8 +212,6 @@ const FooterHeading = ({ children }) => (
 );
 
 function DesktopFooter({ branding, isHome }) {
-  const [email, setEmail] = React.useState('');
-
   return (
     <Box
       component="footer"
@@ -106,16 +244,18 @@ function DesktopFooter({ branding, isHome }) {
               {/* Social icons */}
               <Stack direction="row" spacing={1}>
                 {[
-                  { icon: FaFacebookF, href: branding?.socialLinks?.facebook || '/' },
-                  { icon: FaInstagram, href: branding?.socialLinks?.instagram || '/' },
-                  { icon: FaXTwitter, href: branding?.socialLinks?.twitter || '/' },
-                  { icon: FaLinkedinIn, href: branding?.socialLinks?.linkedin || '/' },
-                ].map(({ icon: Icon, href }, i) => (
+                  { icon: FaFacebookF, label: 'Facebook', href: branding?.socialLinks?.facebook || '/' },
+                  { icon: FaInstagram, label: 'Instagram', href: branding?.socialLinks?.instagram || '/' },
+                  { icon: FaXTwitter, label: 'X (Twitter)', href: branding?.socialLinks?.twitter || '/' },
+                  { icon: FaLinkedinIn, label: 'LinkedIn', href: branding?.socialLinks?.linkedin || '/' },
+                ].map(({ icon: Icon, label, href }, i) => (
                   <IconButton
                     key={i}
                     component={Link}
                     href={href}
                     target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
                     sx={{
                       width: 42, height: 42,
                       bgcolor: 'primary.main',
@@ -225,30 +365,7 @@ function DesktopFooter({ branding, isHome }) {
                 Subscribe to get updates on pujas, offers and more.
               </Typography>
 
-              <TextField
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Enter your email"
-                size="small"
-                InputProps={{
-                  endAdornment: (
-                    <InputAdornment position="end">
-                      <IconButton size="small" sx={{ color: '#fff', bgcolor: 'primary.main', '&:hover': { bgcolor: 'primary.dark' } }}>
-                        <IoSend size={14} />
-                      </IconButton>
-                    </InputAdornment>
-                  ),
-                  sx: {
-                    bgcolor: 'background.paper',
-                    borderRadius: 2,
-                    fontSize: 13,
-                    color: 'text.primary',
-                    '& fieldset': { borderColor: 'divider' },
-                    '&:hover fieldset': { borderColor: 'primary.main' },
-                    '&.Mui-focused fieldset': { borderColor: 'primary.main' },
-                  }
-                }}
-              />
+              <NewsletterInput />
 
               {/* App buttons */}
               <Stack direction="row" spacing={1.25} sx={{ pt: 0.5 }}>
@@ -284,9 +401,11 @@ function DesktopFooter({ branding, isHome }) {
 
         </Grid>
 
+        <PaymentSecurityStrip />
+
         {/* Bottom bar */}
-        <Divider sx={{ mt: 5, borderColor: 'divider' }} />
-        <Box sx={{ position: 'relative', py: 2.5 }}>
+        <Divider sx={{ mt: 3, borderColor: 'divider' }} />
+        <Box sx={{ position: 'relative', py: 2.5, pb: isHome ? 4 : 2.5, pl: isHome ? 8 : 0 }}>
           <Typography sx={{ fontSize: 12.5, color: 'text.secondary' }}>
             © 2026 Adhyatmah. All Rights Reserved.
           </Typography>
@@ -326,8 +445,6 @@ function DesktopFooter({ branding, isHome }) {
    MOBILE FOOTER — shown only on xs (desktop footer above is untouched)
    ================================================================== */
 function MobileFooter({ branding, isHome }) {
-  const [email, setEmail] = React.useState('');
-
   return (
     <Box
       component="footer"
@@ -335,7 +452,7 @@ function MobileFooter({ branding, isHome }) {
         bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'background.paper' : '#FDF0E6'),
         display: { xs: 'block', md: 'none' },
         pt: 4,
-        pb: 3,
+        pb: isHome ? 20 : 3,
         mt: isHome ? 0 : 5,
       }}
     >
@@ -349,16 +466,18 @@ function MobileFooter({ branding, isHome }) {
 
           <Stack direction="row" spacing={1.25}>
             {[
-              { icon: FaFacebookF, href: branding?.socialLinks?.facebook || '/' },
-              { icon: FaInstagram, href: branding?.socialLinks?.instagram || '/' },
-              { icon: FaXTwitter, href: branding?.socialLinks?.twitter || '/' },
-              { icon: FaLinkedinIn, href: branding?.socialLinks?.linkedin || '/' },
-            ].map(({ icon: Icon, href }, i) => (
+              { icon: FaFacebookF, label: 'Facebook', href: branding?.socialLinks?.facebook || '/' },
+              { icon: FaInstagram, label: 'Instagram', href: branding?.socialLinks?.instagram || '/' },
+              { icon: FaXTwitter, label: 'X (Twitter)', href: branding?.socialLinks?.twitter || '/' },
+              { icon: FaLinkedinIn, label: 'LinkedIn', href: branding?.socialLinks?.linkedin || '/' },
+            ].map(({ icon: Icon, label, href }, i) => (
               <IconButton
                 key={i}
                 component={Link}
                 href={href}
                 target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
                 sx={{
                   width: 38, height: 38,
                   bgcolor: 'primary.main',
@@ -499,29 +618,7 @@ function MobileFooter({ branding, isHome }) {
             Subscribe to get updates on pujas, offers and more.
           </Typography>
 
-          <TextField
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Enter your email"
-            size="small"
-            fullWidth
-            InputProps={{
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconButton size="small" sx={{ color: '#fff', bgcolor: 'primary.main', '&:hover': { bgcolor: 'primary.dark' } }}>
-                    <IoSend size={14} />
-                  </IconButton>
-                </InputAdornment>
-              ),
-              sx: {
-                bgcolor: 'background.paper',
-                borderRadius: 2,
-                fontSize: 13,
-                color: 'text.primary',
-                '& fieldset': { borderColor: 'divider' },
-              }
-            }}
-          />
+          <NewsletterInput fullWidth />
 
           {/* App buttons */}
           <Stack direction="row" justifyContent="center" spacing={1.25} sx={{ pt: 0.5 }}>
@@ -554,8 +651,10 @@ function MobileFooter({ branding, isHome }) {
           </Stack>
         </Stack>
 
+        <PaymentSecurityStrip centered />
+
         {/* Bottom bar */}
-        <Divider sx={{ mt: 4, mb: 2.5, borderColor: 'divider' }} />
+        <Divider sx={{ mt: 3, mb: 2.5, borderColor: 'divider' }} />
         <Stack spacing={1.5} alignItems="center" sx={{ textAlign: 'center' }}>
           <Stack direction="row" flexWrap="wrap" justifyContent="center" spacing={2} rowGap={1}>
             {[

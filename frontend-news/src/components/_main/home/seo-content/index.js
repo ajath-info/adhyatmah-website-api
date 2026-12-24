@@ -132,12 +132,12 @@ function ExploreRow({ title, isOpen, onToggle, children }) {
       onClick={onToggle}
       sx={{
         cursor: 'pointer',
-        bgcolor: '#fff',
+        bgcolor: 'background.paper',
         borderRadius: 2.5,
         px: { xs: 2, md: 2.5 },
         boxShadow: isOpen ? '0 4px 14px rgba(251,139,5,0.16)' : '0 1px 4px rgba(0,0,0,0.06)',
         border: '1px solid',
-        borderColor: isOpen ? 'rgba(251,139,5,0.35)' : 'rgba(0,0,0,0.06)',
+        borderColor: isOpen ? 'rgba(251,139,5,0.45)' : 'divider',
         transition: 'box-shadow 0.2s ease, border-color 0.2s ease',
         '&:hover .explore-title': { color: ORANGE }
       }}
@@ -149,7 +149,7 @@ function ExploreRow({ title, isOpen, onToggle, children }) {
           sx={{
             fontWeight: 600,
             fontSize: { xs: 13.5, md: 14.5 },
-            color: isOpen ? ORANGE : '#1A1A1A',
+            color: isOpen ? ORANGE : 'text.primary',
             transition: 'color 0.2s ease',
             pr: 1
           }}
@@ -224,7 +224,11 @@ export default function HomeSeoContent() {
         <Box
           sx={{
             width: '100%',
-            bgcolor: '#FBEBDA',
+            bgcolor: (theme) =>
+              theme.palette.mode === 'dark' ? 'rgba(232,119,34,0.08)' : '#FBEBDA',
+            border: '1px solid',
+            borderColor: (theme) =>
+              theme.palette.mode === 'dark' ? 'rgba(245,193,115,0.16)' : 'rgba(232,119,34,0.18)',
             borderRadius: 3,
             px: { xs: 2.5, md: 5 },
             py: { xs: 3.5, md: 5 },
@@ -243,14 +247,14 @@ export default function HomeSeoContent() {
                 >
                   <Stack direction={{ xs: 'column', md: 'row' }} gap={{ xs: 3, md: 4 }} alignItems="stretch">
                     <Stack gap={1.5} sx={{ flex: 1, minWidth: 0 }}>
-                      <Typography sx={{ fontSize: { xs: 12.5, md: 13 }, color: '#5C5C5C', lineHeight: 1.7 }}>
+                      <Typography sx={{ fontSize: { xs: 12.5, md: 13 }, color: 'text.secondary', lineHeight: 1.7 }}>
                         Adhyatmah makes online pandit booking simple. Whether you need a pandit for Griha Pravesh, a
                         Satyanarayan Katha at home, Rudrabhishek or a wedding ceremony, you can book pandit online in
                         minutes and have an experienced purohit reach your doorstep at the right muhurat. Every pandit ji
                         is verified for Vedic training and experience, so your rituals are performed exactly as tradition
                         requires — no phone calls, no searching for a &ldquo;pandit near me&rdquo;, and no uncertainty about pricing.
                       </Typography>
-                      <Typography sx={{ fontSize: { xs: 12.5, md: 13 }, color: '#5C5C5C', lineHeight: 1.7 }}>
+                      <Typography sx={{ fontSize: { xs: 12.5, md: 13 }, color: 'text.secondary', lineHeight: 1.7 }}>
                         From a Hindi speaking pandit to North Indian pandit booking and South Indian pandit booking, we
                         match you with a Hindu priest who follows your family tradition and language. Online puja booking
                         is available for homes, offices, shops and factories, with transparent and affordable pandit
@@ -289,7 +293,7 @@ export default function HomeSeoContent() {
                               flexShrink: 0
                             }}
                           />
-                          <Typography sx={{ fontSize: 12.5, color: '#1A1A1A', lineHeight: 1.5, fontWeight: 500 }}>
+                          <Typography sx={{ fontSize: 12.5, color: 'text.primary', lineHeight: 1.5, fontWeight: 500 }}>
                             {point}
                           </Typography>
                         </Stack>
@@ -321,7 +325,7 @@ export default function HomeSeoContent() {
                     >
                       <BsShieldFillCheck size={19} color={ORANGE} />
                     </Stack>
-                    <Typography sx={{ fontSize: { xs: 12.5, md: 13 }, color: '#5C5C5C', lineHeight: 1.7 }}>
+                    <Typography sx={{ fontSize: { xs: 12.5, md: 13 }, color: 'text.secondary', lineHeight: 1.7 }}>
                       Adhyatmah is committed to making spiritual services simple, reliable, and accessible. We
                       connect devotees with verified pandits who perform authentic Vedic rituals with devotion
                       and care. Along with easy online booking, Adhyatmah also offers puja kits, puja samagri,
@@ -350,7 +354,7 @@ export default function HomeSeoContent() {
                     >
                       <GiPrayerBeads size={20} color={ORANGE} />
                     </Stack>
-                    <Typography sx={{ fontSize: { xs: 12.5, md: 13 }, color: '#5C5C5C', lineHeight: 1.7 }}>
+                    <Typography sx={{ fontSize: { xs: 12.5, md: 13 }, color: 'text.secondary', lineHeight: 1.7 }}>
                       Finding a trusted pandit for your religious ceremonies should be simple and stress-free.
                       Adhyatmah helps you{' '}
                       <Typography
@@ -447,7 +451,7 @@ export default function HomeSeoContent() {
                   onToggle={handleToggle('nearMe')}
                 >
                   <Stack gap={1.75}>
-                    <Typography sx={{ fontSize: { xs: 12.5, md: 13 }, color: '#5C5C5C', lineHeight: 1.7 }}>
+                    <Typography sx={{ fontSize: { xs: 12.5, md: 13 }, color: 'text.secondary', lineHeight: 1.7 }}>
                       Instead of searching for puja services near me or a Hindu priest near me and calling around,
                       Adhyatmah shows you verified pandits available in your area with their experience, language and
                       charges. Book a pandit for home puja near me for any ritual — Griha Pravesh, Satyanarayan Puja,
@@ -467,7 +471,7 @@ export default function HomeSeoContent() {
                   onToggle={handleToggle('cities')}
                 >
                   <Stack gap={1.75}>
-                    <Typography sx={{ fontSize: { xs: 12.5, md: 13 }, color: '#5C5C5C', lineHeight: 1.7 }}>
+                    <Typography sx={{ fontSize: { xs: 12.5, md: 13 }, color: 'text.secondary', lineHeight: 1.7 }}>
                       Adhyatmah connects families with verified pandits for puja at home across India. Book pandit online
                       in Noida, Delhi, Gurgaon, Ghaziabad, Mumbai, Pune, Bangalore, Hyderabad and other major cities —
                       for Griha Pravesh, Satyanarayan Puja, Havan, Vastu Shanti and every other Hindu ritual.
@@ -491,13 +495,13 @@ export default function HomeSeoContent() {
                   sx={{
                     fontSize: { xs: 24, sm: 28, md: 28 },
                     fontWeight: 700,
-                    color: '#1A1A1A',
+                    color: 'text.primary',
                     lineHeight: 1.2
                   }}
                 >
                   Explore More About Adhyatmah
                 </Typography>
-                <Typography sx={{ fontSize: { xs: 13.5, md: 14.5 }, color: '#5C5C5C', lineHeight: 1.7 }}>
+                <Typography sx={{ fontSize: { xs: 13.5, md: 14.5 }, color: 'text.secondary', lineHeight: 1.7 }}>
                   Everything you need to know about booking a verified pandit online — ceremonies we cover, how to
                   find a pandit near you, and the cities where Adhyatmah is available.
                 </Typography>

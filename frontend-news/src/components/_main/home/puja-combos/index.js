@@ -7,6 +7,7 @@ import { GiFireBowl, GiTakeMyMoney } from 'react-icons/gi';
 import { FaUserTie, FaBoxOpen } from 'react-icons/fa';
 import { RiSecurePaymentFill } from 'react-icons/ri';
 import ComboCard from 'src/components/cards/combo';
+import { SectionHeader } from '../motion-primitives';
 
 const ORANGE = '#E87722';
 
@@ -33,29 +34,26 @@ export default function PujaCombosSection({ combos }) {
     return (
         <Container maxWidth="xl" disableGutters>
             <Stack gap={3}>
-                <Stack alignItems="center" spacing={1}>
-                    <Stack direction="row" alignItems="center" justifyContent="center" spacing={{ xs: 1, sm: 1.5 }}>
-                        <ArrowLine direction="left" />
-                        <Typography component="h2" sx={{ fontSize: { xs: 20, sm: 24, md: 26 }, fontWeight: 700, color: 'text.primary' }}>
-                            Complete <Box component="span" sx={{ color: ORANGE }}>Puja Combos</Box>
-                        </Typography>
-                        <ArrowLine direction="right" />
-                    </Stack>
-                    <Typography variant="body1" color="text.secondary" textAlign="center">
-                        Everything You Need For Your Puja, In One Package
-                    </Typography>
-                </Stack>
+                <SectionHeader
+                    eyebrow="All-In-One Packages"
+                    title="Complete"
+                    accent="Puja Combos"
+                    subtitle="Verified Pandit Ji + complete Vedic samagri kit delivered in one seamless booking."
+                    ctaLabel={list.length > 0 ? 'View All Combos' : undefined}
+                    ctaHref={list.length > 0 ? '/puja-combos' : undefined}
+                    align="left"
+                />
 
                 <Grid container spacing={2} justifyContent="center">
                     {HIGHLIGHTS.map(({ icon: Icon, title, sub }) => (
                         <Grid size={{ lg: 2.4, md: 4, sm: 6, xs: 12 }} key={title}>
                             <Stack direction="row" alignItems="center" justifyContent="center" spacing={1.5}>
-                                <Stack alignItems="center" justifyContent="center" sx={{ width: { xs: 56, md: 66 }, height: { xs: 56, md: 66 }, borderRadius: '50%', background: 'linear-gradient(135deg, #fff1e3 0%, #fdd9b5 100%)', border: '1.5px solid #f8c796', boxShadow: '0 6px 16px rgba(232,119,34,0.18)', flexShrink: 0 }}>
-                                    <Icon size={32} color={ORANGE} />
+                                <Stack alignItems="center" justifyContent="center" sx={{ width: { xs: 52, md: 58 }, height: { xs: 52, md: 58 }, borderRadius: '50%', background: (t) => t.palette.mode === 'dark' ? 'rgba(232,119,34,0.18)' : 'linear-gradient(135deg, #fff1e3 0%, #fdd9b5 100%)', border: '1.5px solid', borderColor: (t) => t.palette.mode === 'dark' ? 'rgba(245,158,61,0.4)' : '#f8c796', boxShadow: '0 6px 16px rgba(232,119,34,0.14)', flexShrink: 0 }}>
+                                    <Icon size={26} color={ORANGE} />
                                 </Stack>
                                 <Box>
-                                    <Typography sx={{ fontSize: { xs: 14.5, md: 16 }, fontWeight: 700, lineHeight: 1.25 }}>{title}</Typography>
-                                    <Typography sx={{ fontSize: { xs: 13, md: 14 }, color: 'text.secondary' }}>{sub}</Typography>
+                                    <Typography sx={{ fontSize: { xs: 14, md: 15 }, fontWeight: 700, lineHeight: 1.25, color: 'text.primary' }}>{title}</Typography>
+                                    <Typography sx={{ fontSize: { xs: 12, md: 13 }, color: 'text.secondary' }}>{sub}</Typography>
                                 </Box>
                             </Stack>
                         </Grid>

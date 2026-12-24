@@ -1,85 +1,111 @@
 'use client';
-import React from 'react';
+
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Typography, Grid, Stack, Button, Box, Container } from '@mui/material';
-import { IoArrowForward } from 'react-icons/io5';
+import { Box, Chip, Container, Grid, Stack, Typography } from '@mui/material';
 import PoojaCard from 'src/components/cards/service/PoojaCard';
+import { SectionHeader } from '../motion-primitives';
 
-const ORANGE = '#E87722';
+const CATEGORY_TABS = [
+  { key: 'all', label: 'All Pujas' },
+  { key: 'havan', label: 'Havan & Shanti', re: /havan|shanti|graha|rudra|jaap|dosh|navgraha/i },
+  { key: 'griha', label: 'Griha & Vastu', re: /griha|vastu|bhoomi|office|business|opening|shuddhi/i },
+  { key: 'festival', label: 'Festival & Katha', re: /katha|satyanarayan|diwali|navratri|ganesh|lakshmi|shiv|durga|sunderkand|hanuman|ram/i },
+  { key: 'family', label: 'Kids & Family', re: /naamkaran|namkaran|mundan|annaprashan|vivah|marriage|engagement|birthday|godh|janeu/i }
+];
 
-/* ---------------- DECORATIVE ARROW LINE (matches other home sections) ---------------- */
-function ArrowLine({ direction = 'left' }) {
-    return (
-        <Box
-            component="svg"
-            viewBox="0 0 46 14"
-            sx={{
-                width: { xs: 26, sm: 36, md: 42 },
-                height: 14,
-                display: { xs: 'none', sm: 'block' },
-                transform: direction === 'right' ? 'scaleX(-1)' : 'none'
-            }}
-        >
-            <line x1="0" y1="7" x2="34" y2="7" stroke={ORANGE} strokeWidth="2" />
-            <path d="M28 1.5 L37 7 L28 12.5" fill="none" stroke={ORANGE} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        </Box>
-    );
-}
+export default function PoojaServicesSection({ services = [] }) {
+  const [activeTab, setActiveTab] = useState('all');
 
-export default function PoojaServicesSection({ services }) {
-    return (
-        <Container maxWidth="xl" disableGutters>
-            <Stack gap={3}>
-                <Stack alignItems="center" spacing={1}>
-                    <Stack direction="row" alignItems="center" justifyContent="center" spacing={{ xs: 1, sm: 1.5 }}>
-                        <ArrowLine direction="left" />
-                        <Typography
-                            sx={{
-                                fontSize: { xs: 20, sm: 24, md: 26 },
-                                fontWeight: 700,
-                                color: 'text.primary'
-                            }}
-                        >
-                            Puja Services
-                        </Typography>
-                        <ArrowLine direction="right" />
-                    </Stack>
-                    <Typography variant="body1" color="text.secondary" textAlign="center">
-                        Book Authentic Puja Services For Every Occasion
-                    </Typography>
-                </Stack>
+  const filtered = useMemo(() => {
+    const list = Array.isArray(services) ? services : [];
+    if (activeTab === 'all') return list.slice(0, 8);
+    const tab = CATEGORY_TABS.find((t) => t.key === activeTab);
+    if (!tab?.re) return list.slice(0, 8);
+    const matched = list.filter((svc) => tab.re.test(String(svc?.name || '')));
+    return matched.slice(0, 8);
+  }, [services, activeTab]);
 
-                <Grid container spacing={2}>
-                    {services?.length > 0
-                        ? services.slice(0, 5).map((service, i) => (
-                            <Grid size={{ lg: 2.4, md: 4, sm: 6, xs: 12 }} key={'pooja-' + i}>
-                                <PoojaCard service={service} isLoading={false} compact />
-                            </Grid>
-                        ))
-                        : [...Array(5)].map((_, i) => (
-                            <Grid size={{ lg: 2.4, md: 4, sm: 6, xs: 12 }} key={'pooja-skeleton-' + i}>
-                                <PoojaCard isLoading={true} compact />
-                            </Grid>
-                        ))
-                    }
+  return (
+    <Container maxWidth="xl" disableGutters>
+      <Stack spacing={3}>
+        <SectionHeader
+          eyebrow="Authentic Vedic Rituals"
+          title="Popular"
+          accent="Puja Services"
+          subtitle="Transparent INR pricing with experienced Pandits and optional full samagri kits."
+          ctaLabel="View All Pujas"
+          ctaHref="/offline-puja-services"
+          align="left"
+        />
+
+        {/* Category Filter Tabs */}
+        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+          {CATEGORY_TABS.map((tab) => {
+            const active = activeTab === tab.key;
+            return (
+              <Chip
+                key={tab.key}
+                label={tab.label}
+                clickable
+                onClick={() => setActiveTab(tab.key)}
+                sx={{
+                  fontWeight: 700,
+                  fontSize: 12.5,
+                  bgcolor: active ? '#E87722' : 'background.paper',
+                  color: active ? '#fff' : 'text.primary',
+                  border: '1px solid',
+                  borderColor: active ? '#E87722' : 'divider',
+                  '&:hover': {
+                    bgcolor: active ? '#C5651D' : 'rgba(232,119,34,0.08)'
+                  }
+                }}
+              />
+            );
+          })}
+        </Stack>
+
+        <Grid container spacing={2.25}>
+          {services?.length > 0 ? (
+            filtered.length > 0 ? (
+              filtered.map((service, i) => (
+                <Grid size={{ lg: 3, md: 4, sm: 6, xs: 12 }} key={service?.id || 'pooja-' + i}>
+                  <PoojaCard service={service} isLoading={false} compact />
                 </Grid>
-
-                <Box sx={{ textAlign: 'center' }}>
-                    <Button
-                        variant="outlined"
-                        color="secondary"
-                        endIcon={<IoArrowForward />}
-                        component={Link}
-                        href={'/offline-puja-services'}
-                        sx={{
-                            '& svg': { transition: 'transform 0.3s ease' },
-                            '&:hover': { svg: { transform: 'translateX(4px)' } }
-                        }}
+              ))
+            ) : (
+              <Grid size={{ xs: 12 }}>
+                <Box
+                  sx={{
+                    p: 4,
+                    textAlign: 'center',
+                    borderRadius: 3,
+                    border: '1px dashed',
+                    borderColor: 'divider'
+                  }}
+                >
+                  <Typography sx={{ color: 'text.secondary', fontWeight: 600 }}>
+                    No pujas matched this filter on the homepage preview.{' '}
+                    <Box
+                      component={Link}
+                      href="/offline-puja-services"
+                      sx={{ color: '#E87722', textDecoration: 'none', fontWeight: 700 }}
                     >
-                        View All
-                    </Button>
+                      Browse all pujas →
+                    </Box>
+                  </Typography>
                 </Box>
-            </Stack>
-        </Container>
-    );
+              </Grid>
+            )
+          ) : (
+            [...Array(4)].map((_, i) => (
+              <Grid size={{ lg: 3, md: 4, sm: 6, xs: 12 }} key={'pooja-skeleton-' + i}>
+                <PoojaCard isLoading={true} compact />
+              </Grid>
+            ))
+          )}
+        </Grid>
+      </Stack>
+    </Container>
+  );
 }
