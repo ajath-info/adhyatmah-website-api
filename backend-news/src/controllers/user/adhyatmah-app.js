@@ -102,6 +102,7 @@ const addReferredByForOldUsers = async (req, res) => {
 
 /*  Register a new user (Sign Up) */
 const createCustomer = async (req, res) => {
+  const tempFilePath = req.file?.path;
   try {
     const request = req.body || {};
 
@@ -301,6 +302,12 @@ const createCustomer = async (req, res) => {
       status: 0,
       message: error.message,
     });
+  } finally {
+    if (tempFilePath) {
+      try {
+        fs.unlinkSync(tempFilePath);
+      } catch (_) {}
+    }
   }
 };
 
@@ -4203,8 +4210,15 @@ const updateUserProfile = async (req, res) => {
         };
 
         // Delete temporary file
-        fs.unlinkSync(req.file.path);
+        try {
+          fs.unlinkSync(req.file.path);
+        } catch (_) {}
       } catch (error) {
+        if (req.file?.path) {
+          try {
+            fs.unlinkSync(req.file.path);
+          } catch (_) {}
+        }
         console.error("Error uploading profile image:", error);
         return res.status(500).json({
           error: true,

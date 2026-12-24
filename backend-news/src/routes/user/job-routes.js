@@ -9,7 +9,7 @@ const JobController = require("../../controllers/user/job-controller");
 
 const uploadDir = path.join(process.cwd(), "uploads");
 if (!fs.existsSync(uploadDir)) {
-    fs.mkdirSync(uploadDir, { recursive: true });
+    fs.mkdirSync(uploadDir, { recursive: true, mode: 0o700 });
 }
 
 const storage = multer.diskStorage({
