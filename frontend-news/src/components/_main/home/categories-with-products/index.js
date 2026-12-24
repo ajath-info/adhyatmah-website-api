@@ -35,6 +35,7 @@ export default function CategoriesWithProducts({ data, isHome }) {
   const transformProductData = (products) => {
     return products.map((product) => ({
       _id: product._id,
+      sku: product.sku,
       name: product.name,
       slug: product.slug,
       images: product.images || [],

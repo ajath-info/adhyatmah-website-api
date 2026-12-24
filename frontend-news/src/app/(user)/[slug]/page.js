@@ -72,6 +72,20 @@ async function findVendor(slug) {
   }
 }
 
+// Fallback meta description for pandits with no hand-written entry in
+// src/data/panditSeo.js. Name length varies, so pick the first wording that
+// lands in the 150-160 character range Google shows in full.
+function buildPanditDescription(fullName) {
+  const options = [
+    `Book ${fullName}, a verified pandit in Delhi NCR, for puja, havan, grah shanti, griha pravesh and Hindu rituals. Trusted, experienced and easy online booking.`,
+    `Book ${fullName}, a verified pandit in Delhi NCR, for puja, havan, grah shanti and Hindu rituals. Trusted, experienced and easy to book online.`,
+    `Book ${fullName}, a verified pandit in Delhi NCR, for puja, havan, grah shanti and Hindu rituals. Trusted, experienced and easy online booking with Adhyatmah.`,
+    `Book ${fullName}, a verified pandit in Delhi NCR, for puja, havan and Hindu rituals. Experienced, trusted and easy online booking with Adhyatmah.`,
+    `Book ${fullName}, a verified pandit in Delhi NCR, for puja and Hindu rituals. Experienced, trusted and easy online booking with Adhyatmah today.`
+  ];
+  return options.find((text) => text.length >= 150 && text.length <= 160) || options[options.length - 1];
+}
+
 export async function generateMetadata({ params }) {
 
   // const slug = params.slug;
@@ -98,7 +112,7 @@ export async function generateMetadata({ params }) {
 
     description:
       seoData?.description ||
-      `Book ${fullName} for puja, havan, grah shanti and Hindu rituals.`,
+      buildPanditDescription(fullName),
 
     // The same pandit is also reachable at /shops/[slug] and /vendors/[id].
     // This URL is the one listed in the sitemap, so it is the canonical one.

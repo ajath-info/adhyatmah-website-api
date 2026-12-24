@@ -46,7 +46,7 @@ const OrderSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["pending", "on-the-way", "delivered", "canceled", "returned"],
+      enum: ["pending", "accepted", "on-the-way", "delivered", "canceled", "returned"],
     },
     paymentStatus: {
       type: String,
@@ -109,6 +109,15 @@ const OrderSchema = new mongoose.Schema(
       state: {
         type: String,
         required: [true, "State is required."],
+      },
+      shippingAddress: {
+        firstName: String,
+        lastName: String,
+        address: String,
+        city: String,
+        state: String,
+        zip: String,
+        country: String,
       },
     },
   },

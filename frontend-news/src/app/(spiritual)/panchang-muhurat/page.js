@@ -1,8 +1,3 @@
-// Place at: src/app/(spiritual)/panchang-muhurat/page.js
-// IMPORTANT: delete src/app/(user)/panchang-muhurat/page.js after adding this
-// file — two pages resolving to the same /panchang-muhurat URL will break
-// the Next.js build. Metadata/SEO is unchanged from before.
-
 import React from 'react';
 
 // mui
@@ -15,7 +10,7 @@ import { canonicalMeta } from 'src/utils/seo';
 // SEO
 export const metadata = {
     ...canonicalMeta('/panchang-muhurat'),
-    title: 'Panchang & Muhurat | Adhyatmah',
+    title: "Today's Panchang & Shubh Muhurat | Adhyatmah",
     description:
         "Today's Panchang, Tithi, Nakshatra, Yoga, Karana, sunrise-sunset timings, Rahu Kalam, auspicious Muhurat and festival dates — for your city, on Adhyatmah."
 };

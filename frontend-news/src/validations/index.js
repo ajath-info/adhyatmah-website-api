@@ -619,8 +619,6 @@ const checkoutSchema = (checked) =>
       ? Yup.object().shape({
         firstName: Yup.string().required('First name is required'),
         lastName: Yup.string().required('Last name is required'),
-
-        email: Yup.string().email('Enter a valid email').required('Email is required'),
         address: Yup.string().required('Address is required'),
         city: Yup.string().required('City is required'),
         state: Yup.string().required('State is required'),

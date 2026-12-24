@@ -68,6 +68,7 @@ function CategoryItem({ category, FallbackIcon }) {
                         alt={name}
                         src={image}
                         fill
+                        sizes="(max-width: 600px) 82px, (max-width: 900px) 140px, 170px"
                         style={{ objectFit: 'cover', transition: 'transform .35s ease' }}
                     />
                 ) : (

@@ -8,31 +8,51 @@ import HeaderBreadcrumbs from '@/components/header-breadcrumbs';
 import BlogsListing from 'src/components/_main/blogs';
 import { canonicalMeta } from 'src/utils/seo';
 
+const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+
 // SEO
 export const metadata = {
   ...canonicalMeta('/blogs'),
-    title: 'Blogs | Adhyatmah — Vedic Rituals, Puja Guidance & Spiritual Living',
-    description:
-        'Read articles on Vedic rituals, puja guidance, astrology insights and spiritual living, curated by Adhyatmah.'
+  title: 'Puja Guidance & Vedic Rituals Blog | Adhyatmah',
+  description:
+    'Read Adhyatmah articles on Vedic rituals, puja steps, muhurat and spiritual living. Guidance for families booking a pandit and planning a ceremony at home.'
 };
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 60;
 
-export default function Page() {
-    return (
-        <>
-            <Container maxWidth="xl">
-                <HeaderBreadcrumbs
-                    heading="Blogs"
-                    links={[
-                        { name: 'Home', href: '/' },
-                        { name: 'Blogs' }
-                    ]}
-                />
-            </Container>
+async function getBlogList() {
+  if (!baseUrl) return { data: [], total: 0 };
 
-            <BlogsListing />
-        </>
-    );
+  try {
+    const res = await fetch(`${baseUrl}/api/articles?page=1&limit=12`, {
+      next: { revalidate: 60 }
+    });
+    if (!res.ok) return { data: [], total: 0 };
+
+    const json = await res.json();
+    return { data: json?.data || [], total: json?.total || 0 };
+  } catch (error) {
+    return { data: [], total: 0 };
+  }
+}
+
+export default async function Page() {
+  const { data, total } = await getBlogList();
+
+  return (
+    <>
+      <Container maxWidth="xl">
+        <HeaderBreadcrumbs
+          heading="Blogs"
+          headingComponent="h1"
+          links={[
+            { name: 'Home', href: '/' },
+            { name: 'Blogs' }
+          ]}
+        />
+      </Container>
+
+      <BlogsListing initialArticles={data} initialTotal={total} />
+    </>
+  );
 }

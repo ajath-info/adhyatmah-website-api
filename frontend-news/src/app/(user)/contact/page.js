@@ -11,9 +11,9 @@ import { canonicalMeta } from 'src/utils/seo';
 // SEO
 export const metadata = {
   ...canonicalMeta('/contact'),
-  title: 'Contact Us for Pandit Booking & Puja Services | Adhyatmah',
+  title: 'Contact Adhyatmah for Pandit Booking & Puja',
 
-  description: 'Get in touch with Adhyatmah for pandit booking, puja services, and spiritual guidance. Contact our team for quick support, consultation, and easy service assistance.',
+  description: 'Contact Adhyatmah to book a pandit, ask about a home puja, or get help with an order. Call, WhatsApp or write to the Noida team for dates, samagri and pricing.',
 };
 
 export default function Page() {

@@ -93,37 +93,38 @@ export default async function Listing(props) {
   }
 
   return (
-      <Box>
-        <Box sx={{ bgcolor: 'background.default' }}>
-          <Container maxWidth="xl">
-            <HeaderBreadcrumbs
-              heading={categoryData?.name}
-              links={[
-                {
-                  name: 'Home',
-                  href: '/'
-                },
-                {
-                  name: 'Products',
-                  href: '/products'
-                },
-                {
-                  name: categoryData?.name
-                }
-              ]}
-            />
-            {/* {Boolean(subCategories.length) && <Categories data={subCategories || []} slug={category} />} */}
+    <Box>
+      <Box sx={{ bgcolor: 'background.default' }}>
+        <Container maxWidth="xl">
+          <HeaderBreadcrumbs
+            heading={categoryData?.name}
+            headingComponent="h1"
+            links={[
+              {
+                name: 'Home',
+                href: '/'
+              },
+              {
+                name: 'Products',
+                href: '/products'
+              },
+              {
+                name: categoryData?.name
+              }
+            ]}
+          />
+          {/* {Boolean(subCategories.length) && <Categories data={subCategories || []} slug={category} />} */}
 
-            {Boolean(subCategories.length) && (
-              <Box sx={{ mt: 4 }}>
-                <Categories data={subCategories || []} slug={category} />
-              </Box>
-            )}
+          {Boolean(subCategories.length) && (
+            <Box sx={{ mt: 4 }}>
+              <Categories data={subCategories || []} slug={category} />
+            </Box>
+          )}
 
-            <ProductList category={categoryData} filters={filters} />
-          </Container>
-        </Box>
+          <ProductList category={categoryData} filters={filters} />
+        </Container>
       </Box>
+    </Box>
   );
 }
 

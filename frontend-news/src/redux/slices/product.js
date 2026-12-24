@@ -21,7 +21,11 @@ const slice = createSlice({
   reducers: {
     // CHECKOUT
     getCart(state, action) {
-      const cart = action.payload.cart;
+      // Keep each line amount in step with its quantity (checkout and the order use subtotal)
+      const cart = action.payload.cart.map((product) => ({
+        ...product,
+        subtotal: (product.salePrice || product.price) * product.quantity
+      }));
 
       const subtotal = sum(cart.map((product) => (product.salePrice || product.price) * product.quantity));
       const discount = cart.length === 0 ? 0 : state.checkout.discount;

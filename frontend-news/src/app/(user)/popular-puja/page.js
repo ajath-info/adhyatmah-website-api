@@ -5,10 +5,10 @@ import { canonicalMeta } from 'src/utils/seo';
 
 // SEO
 export const metadata = {
-  ...canonicalMeta('/popular-puja'),
-    title: 'Popular Puja Services | Adhyatmah',
+    ...canonicalMeta('/popular-puja'),
+    title: 'Popular Puja Services at Home in Delhi NCR | Adhyatmah',
     description:
-        'Book our most popular puja services — Rudrabhishek, Satyanarayan, Griha Pravesh, Engagement, Dhanteras and Tilak Puja — performed by verified Pandit Ji.'
+        'Book popular home pujas on Adhyatmah, from Rudrabhishek and Satyanarayan to Griha Pravesh and engagement ceremonies. Verified pandits, prices, online booking.'
 };
 
 const popularServices = [
@@ -72,7 +72,8 @@ export default function PopularPujaPage() {
     return (
         <Container maxWidth="xl" sx={{ pb: { xs: 6, md: 10 } }}>
             <HeaderBreadcrumbs
-                heading="Popular Puja"
+                heading="Popular Pujas You Can Book at Home"
+                headingComponent="h1"
                 links={[
                     { name: 'Home', href: '/' },
                     { name: 'Popular Puja' }

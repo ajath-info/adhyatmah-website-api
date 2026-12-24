@@ -65,7 +65,7 @@ export default function SelectOrderStatus({ data, isVendor }) {
         onClose={() => handleClose(selected)}
         MenuListProps={{ 'aria-labelledby': 'basic-button' }}
       >
-        {['pending', 'on-the-way', 'delivered', 'returned', 'canceled'].map((status) => (
+        {['pending', 'accepted', 'on-the-way', 'delivered', 'returned', 'canceled'].map((status) => (
           <MenuItem sx={{ textTransform: 'capitalize' }} key={status} onClick={() => handleClose(status)}>
             {status}
           </MenuItem>

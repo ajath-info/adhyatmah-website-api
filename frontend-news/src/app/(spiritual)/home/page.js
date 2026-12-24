@@ -1,9 +1,3 @@
-// Place at: src/app/(spiritual)/home/page.js
-// Sits inside the (spiritual) route group, so it automatically gets
-// SpiritualNavbar + SpiritualFooter from src/app/(spiritual)/layout.js.
-// URL resolves to /home. The main site's "/" (src/app/(user)/page.js) is
-// NOT touched.
-
 import React from 'react';
 import fs from 'fs';
 import path from 'path';
@@ -17,7 +11,7 @@ export const metadata = {
     ...canonicalMeta('/home'),
     title: 'Panchang, Festivals, Vrat & Muhurat | Adhyatmah',
     description:
-        "Today's Panchang, Hindu festivals, Vrat & Upvas, auspicious Muhurat, Hindu calendar and planetary transit — all in one place on Adhyatmah."
+        "Today's Panchang, Hindu festivals, Vrat and Upvas dates, auspicious muhurat, Hindu calendar and planetary transits, all in one place on the Adhyatmah website."
 };
 
 // Read public/images/festivals once on the server so the festival cards can

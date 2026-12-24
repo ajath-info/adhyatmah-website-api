@@ -5,7 +5,7 @@ import ForgetPasswordMain from '@/components/_main/auth/forget-password';
 
 // Meta information
 export const metadata = {
-  title: 'Forgot Password | adhyatmah- Reset Your Password and Regain Access',
+  title: 'Forgot Password | Adhyatmah',
   description:
     'Forgot your password? Reset it with adhyatmahfor seamless access to your account. Regain control and enjoy hassle-free browsing, secure transactions, and personalized experiences. Get back on track with adhyatmahnow!',
   applicationName: 'adhyatmah',

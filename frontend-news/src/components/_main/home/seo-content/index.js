@@ -62,6 +62,14 @@ const cities = [
   'Jaipur', 'Lucknow', 'Varanasi', 'Kanpur', 'Indore', 'Ahmedabad'
 ];
 
+// City landing pages that exist — these tags link to them (the rest stay plain text).
+const cityPaths = {
+  Delhi: '/pandit-for-puja-at-home-delhi',
+  Noida: '/pandit-for-puja-at-home-noida',
+  'Greater Noida': '/pandit-for-puja-at-home-greater-noida',
+  Ghaziabad: '/pandit-for-puja-at-home-ghaziabad'
+};
+
 const nearMe = [
   'Pandit near me',
   'Puja services near me',
@@ -76,9 +84,12 @@ const nearMe = [
 ];
 
 // Pill-style keyword tag shared by the "near me" and "city" tag clouds.
-function KeywordTag({ icon: Icon, children }) {
+function KeywordTag({ icon: Icon, children, href }) {
   return (
     <Stack
+      {...(href
+        ? { component: Link, href, onClick: (e) => e.stopPropagation() } // stopPropagation: the card toggles on click
+        : {})}
       direction="row"
       alignItems="center"
       gap={0.6}
@@ -92,7 +103,8 @@ function KeywordTag({ icon: Icon, children }) {
         bgcolor: 'background.paper',
         border: '1px solid rgba(251,139,5,0.35)',
         transition: 'all .18s ease',
-        cursor: 'default',
+        cursor: href ? 'pointer' : 'default',
+        textDecoration: 'none',
         '&:hover': {
           bgcolor: ORANGE,
           color: '#fff',
@@ -462,7 +474,7 @@ export default function HomeSeoContent() {
                     </Typography>
                     <Stack direction="row" flexWrap="wrap" gap={1.25}>
                       {cities.map((c) => (
-                        <KeywordTag icon={MdLocationOn} key={c}>Book pandit online in {c}</KeywordTag>
+                        <KeywordTag icon={MdLocationOn} key={c} href={cityPaths[c]}>Book pandit online in {c}</KeywordTag>
                       ))}
                     </Stack>
                   </Stack>

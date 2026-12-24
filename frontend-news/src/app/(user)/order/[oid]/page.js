@@ -6,6 +6,8 @@ import { notFound } from 'next/navigation';
 // mui
 import { Container, Typography, Box, Grid, Stack } from '@mui/material';
 
+import { FaCheck } from 'react-icons/fa';
+
 // components
 import OrderDetails from '@/components/_main/orders/order-details';
 import TableCard from '@/components/table/order-table';
@@ -14,7 +16,7 @@ import { NOINDEX, isBadSlug } from 'src/utils/seo';
 
 // Meta information
 export const metadata = {
-  title: 'Order Confirmation | adhyatmah- Your Order Has Been Successfully Placed',
+  title: 'Order Confirmation | Adhyatmah',
   description:
     'Congratulations! Your order has been successfully placed on adhyatmah. Thank you for choosing us for your shopping needs. Expect fast processing and delivery. Stay tuned for updates on your order status. Shop more with adhyatmah!',
   applicationName: 'adhyatmah',
@@ -53,24 +55,72 @@ export default async function OrderMain(props) {
     <Box>
       <PurchaseTracker order={data.data} />
       <Container maxWidth="xl">
-        <Stack spacing={1} textAlign="center" mt={8} mb={5} justifyContent="center" alignItems="center">
-          <Typography variant="h3">Thank you for your purchase!</Typography>
-          <Typography variant="subtitle1" color="text.secondary" sx={{ maxWidth: 600 }}>
-            Thank you for choosing us! Your purchase is appreciated. We're committed to providing top-notch products and
-            service. Stay tuned for updates on your order.
-          </Typography>
-          <Typography
-            variant="subtitle1"
-            color="text.primary"
+        {/* Success card with a marigold garland (toran) along the top */}
+        <Box
+          sx={{
+            maxWidth: 720,
+            mx: 'auto',
+            mt: { xs: 3, md: 5 },
+            mb: 4,
+            overflow: 'hidden',
+            textAlign: 'center',
+            bgcolor: 'background.paper',
+            border: '1px solid',
+            borderColor: 'divider',
+            borderRadius: '16px'
+          }}
+        >
+          <Box
+            aria-hidden
             sx={{
-              span: {
-                color: 'error.main'
-              }
+              height: 28,
+              backgroundImage:
+                'radial-gradient(circle at 14px 8px, #FB8C00 9px, transparent 10px), radial-gradient(circle at 42px 14px, #C62828 7px, transparent 8px)',
+              backgroundSize: '56px 28px',
+              backgroundRepeat: 'repeat-x',
+              backgroundPosition: 'center top'
             }}
-          >
-            Order Number: <span>{data.data?.orderNo}</span>
-          </Typography>
-        </Stack>
+          />
+          <Stack alignItems="center" spacing={1.5} px={{ xs: 2, sm: 5 }} pt={2} pb={4}>
+            <Stack
+              alignItems="center"
+              justifyContent="center"
+              sx={{
+                width: 72,
+                height: 72,
+                borderRadius: '50%',
+                bgcolor: 'success.main',
+                color: '#fff',
+                outline: '8px solid rgba(46, 125, 50, 0.14)'
+              }}
+            >
+              <FaCheck size={32} />
+            </Stack>
+            <Typography variant="h3" component="h1" sx={{ pt: 1 }}>
+              Your order is placed
+            </Typography>
+            <Typography variant="body1" color="text.secondary" sx={{ maxWidth: 460 }}>
+              Thank you for shopping with Adhyatmah. We will keep you updated about your order.
+            </Typography>
+            <Box
+              sx={{
+                mt: 1,
+                px: 4,
+                py: 1.25,
+                border: '2px dashed',
+                borderColor: 'primary.main',
+                borderRadius: '10px'
+              }}
+            >
+              <Typography variant="body2" color="text.secondary">
+                Order number
+              </Typography>
+              <Typography variant="h4" component="p" color="primary.main" sx={{ letterSpacing: 2, userSelect: 'all' }}>
+                {data.data?.orderNo}
+              </Typography>
+            </Box>
+          </Stack>
+        </Box>
 
         <Grid container direction={{ xs: 'row', md: 'row-reverse' }} spacing={2}>
           <Grid size={{ md: 4, xs: 12 }}>

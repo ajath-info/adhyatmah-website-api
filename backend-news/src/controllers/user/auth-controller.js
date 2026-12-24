@@ -258,17 +258,13 @@ const forgetPassword = async (req, res) => {
       "forget.html"
     );
     let htmlContent = fs.readFileSync(htmlFilePath, "utf8");
-    htmlContent = htmlContent.replace(
-      /href="javascript:void\(0\);"/g,
-      `href="${resetPasswordLink}"`
-    );
+    htmlContent = htmlContent.replace(/\{\{resetLink\}\}/g, resetPasswordLink);
 
-    await sendEmail(user.email, "Verify your email", htmlContent);
+    await sendEmail(user.email, "Reset your password", htmlContent);
 
     return res.status(200).json({
       success: true,
       message: "Forgot Password Email Sent Successfully.",
-      token,
     });
   } catch (error) {
     return res.status(400).json({ success: false, message: error.message });
@@ -320,7 +316,6 @@ const resetPassword = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: "Password Updated Successfully.",
-      user,
     });
   } catch (error) {
     return res.status(400).json({ success: false, message: error.message });

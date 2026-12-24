@@ -111,6 +111,7 @@ function ImageZoomModal({ open, onClose, src, name }) {
               alt={name || 'Pandit'}
               src={src || DefaultImage}
               fill
+              sizes="380px"
               style={{ objectFit: 'cover' }}
             />
 
@@ -380,6 +381,7 @@ export default function VendorCard({
                 src={vendor?.image?.url || DefaultImage}
                 width={80}
                 height={80}
+                sizes="80px"
                 style={{
                   objectFit: 'cover',
                   transition: 'transform 0.3s ease',

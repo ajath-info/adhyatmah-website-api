@@ -7,7 +7,7 @@ import SignUpMain from '@/components/_main/auth/sign-up';
 
 // Meta information
 export const metadata = {
-  title: 'Create Your adhyatmahAccount | Join Us for Exclusive Deals and Seamless Shopping',
+  title: 'Create Your Account | Adhyatmah',
   description:
     'Register with adhyatmahtoday to unlock a world of exclusive deals, personalized recommendations, and secure transactions. Join our community for a seamless shopping experience. Sign up now and elevate your online shopping journey!',
   applicationName: 'adhyatmah',

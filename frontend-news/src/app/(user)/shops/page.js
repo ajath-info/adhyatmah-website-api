@@ -30,7 +30,7 @@ export const metadata = {
   title: 'Book Pandit Online | Verified Pandit Ji for Puja at Home',
 
   description:
-    'Book pandit online for Griha Pravesh, Satyanarayan Puja, Rudrabhishek and havan at home. Compare verified pandit ji by experience, language and price. Booking in minutes.',
+    'Book pandit online for Griha Pravesh, Satyanarayan Puja, Rudrabhishek and havan at home. Compare verified pandit ji by experience, language and price.',
 
   keywords:
     'book pandit online, pandit online booking, online pandit booking, book pandit ji online, pandit booking online, pandit for griha pravesh, satyanarayan puja pandit, book purohit online, pandit near me'

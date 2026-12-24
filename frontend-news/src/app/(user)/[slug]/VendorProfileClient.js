@@ -572,7 +572,7 @@ export default function VendorDetailPage() {
     );
   }
 
-  const pageHeading = customSeo?.h1 || `${vendor.firstName} ${vendor.lastName}`;
+  const pageHeading = customSeo?.h1 || `${vendor.firstName} ${vendor.lastName}, Pandit in Delhi NCR`;
   const vendorImageSrc = vendor.image?.url || '/images/default-avatar.png';
   const vendorFullName = `${vendor.firstName} ${vendor.lastName}`;
 
@@ -590,6 +590,7 @@ export default function VendorDetailPage() {
       <Stack gap={3}>
         <HeaderBreadcrumbs
           heading={pageHeading}
+          headingComponent="h1"
           links={[
             { name: 'Home', href: '/' },
             { name: 'Pandits', href: '/book-pandit-online' },

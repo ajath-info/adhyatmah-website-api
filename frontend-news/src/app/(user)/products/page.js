@@ -13,9 +13,9 @@ const baseUrl = process.env.NEXT_PUBLIC_API_URL;
 // SEO
 export const metadata = {
   ...canonicalMeta('/products'),
-  title: 'Buy Puja Samagri Online in India | Agarbatti, Diya & Spiritual Items',
+  title: 'Buy Puja Samagri Online in India | Adhyatmah',
 
-  description: 'Shop puja samagri online including agarbatti, diya, camphor, and other spiritual items. Get authentic products for daily rituals and festivals with trusted quality.',
+  description: 'Buy puja samagri online, including agarbatti, diya, camphor, idols and festival kits. Authentic items for daily worship and home ceremonies across India.',
 };
 
 export default async function Listing() {
@@ -33,6 +33,7 @@ export default async function Listing() {
         <Container maxWidth="xl">
           <HeaderBreadcrumbs
             heading="Products"
+            headingComponent="h1"
             links={[
               {
                 name: 'Home',

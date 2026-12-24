@@ -15,6 +15,7 @@ import { MdAccessTime } from 'react-icons/md';
 import { IoArrowForward } from 'react-icons/io5';
 
 import * as api from 'src/services';
+import { optimizeCloudinaryUrl } from 'src/utils/cloudinary-url';
 
 const ORANGE = '#fb8b05';
 
@@ -34,7 +35,7 @@ function estimateReadTime(content) {
     return `${minutes} min read`;
 }
 
-function BlogCard({ article }) {
+function BlogCard({ article, isFirst = false }) {
     const [imgError, setImgError] = React.useState(false);
 
     return (
@@ -65,8 +66,10 @@ function BlogCard({ article }) {
                 {!imgError && article.image?.url ? (
                     <Box
                         component="img"
-                        src={article.image.url}
+                        src={optimizeCloudinaryUrl(article.image.url, 600)}
                         alt={article.title}
+                        {...(!isFirst && { loading: 'lazy' })}
+                        decoding="async"
                         onError={() => setImgError(true)}
                         sx={{
                             width: '100%',
@@ -211,7 +214,7 @@ function BlogCardSkeleton() {
     );
 }
 
-function BlogsListing() {
+function BlogsListing({ initialArticles = [], initialTotal = 0 }) {
     const searchParams = useSearchParams();
     const router = useRouter();
     const pathname = usePathname();
@@ -222,7 +225,8 @@ function BlogsListing() {
 
     const { data, isPending: isLoading } = useQuery({
         queryKey: ['blogs-listing', currentPage],
-        queryFn: () => api.getArticles(`?page=${currentPage}&limit=${limit}`)
+        queryFn: () => api.getArticles(`?page=${currentPage}&limit=${limit}`),
+        initialData: currentPage === 1 ? { data: initialArticles, total: initialTotal } : undefined
     });
 
     const createQueryString = useCallback(
@@ -268,9 +272,9 @@ function BlogsListing() {
                             <BlogCardSkeleton />
                         </Grid>
                     ))
-                    : articles.map((article) => (
+                    : articles.map((article, i) => (
                         <Grid size={{ lg: 3, md: 4, sm: 6, xs: 12 }} key={article._id}>
-                            <BlogCard article={article} />
+                            <BlogCard article={article} isFirst={i === 0} />
                         </Grid>
                     ))
                 }
@@ -297,10 +301,10 @@ function BlogsListing() {
 }
 // Suspense boundary: this component reads useSearchParams(); Next.js requires a
 // <Suspense> wrapper on statically rendered routes (CSR bailout rule).
-export default function BlogsListingSuspenseWrapper(props) {
+export default function BlogsListingSuspenseWrapper({ initialArticles = [], initialTotal = 0 }) {
   return (
     <Suspense fallback={null}>
-      <BlogsListing {...props} />
+      <BlogsListing initialArticles={initialArticles} initialTotal={initialTotal} />
     </Suspense>
   );
 }

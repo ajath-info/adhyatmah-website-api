@@ -109,6 +109,7 @@ export default function OrderList({ isLoading, row, isUser, isVendor }) {
               (row?.status === 'delivered' && 'success') ||
               (row?.status === 'ontheway' && 'warning') ||
               (row?.status === 'pending' && 'info') ||
+              (row?.status === 'accepted' && 'primary') ||
               'error'
             }
           />

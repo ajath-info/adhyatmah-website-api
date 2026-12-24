@@ -538,10 +538,12 @@
 // }
 
 
+import Link from 'next/link';
 import { Stack, Box, Typography, Grid, Container } from '@mui/material';
 import PoojaCard from 'src/components/cards/service/PoojaCard';
 import HeaderBreadcrumbs from '@/components/header-breadcrumbs';
 import { canonicalMeta } from 'src/utils/seo';
+import { CITY_PAGES } from 'src/data/city-landings';
 
 const baseUrl = process.env.NEXT_PUBLIC_API_URL;
 
@@ -549,11 +551,10 @@ const baseUrl = process.env.NEXT_PUBLIC_API_URL;
 export const metadata = {
     ...canonicalMeta('/offline-puja-services'),
 
-    title:
-        'Online Pooja Service Near You | Verified Puja Experts',
+    title: 'Pandit for Puja at Home | Offline Puja Services',
 
     description:
-        'Book pandit online for puja, havan, grah shanti, and rituals near you. Get experienced pandits for home services with easy booking and personalized assistance.',
+        'Book a verified pandit for puja at home, including Griha Pravesh, Satyanarayan, havan and grah shanti. Choose the ritual, date and city, then confirm online.',
 
 };
 
@@ -585,6 +586,7 @@ export default async function ServicesPage() {
             {/* ── BANNER ── */}
             <HeaderBreadcrumbs
                 heading="Puja Services"
+                headingComponent="h1"
                 links={[
                     { name: 'Home', href: '/' },
                     { name: 'Services' }
@@ -602,6 +604,33 @@ export default async function ServicesPage() {
                         </Grid>
                     ))}
                 </Grid>
+
+                <Box>
+                    <Typography component="h2" sx={{ fontSize: { xs: 20, md: 24 }, fontWeight: 700, mb: 1.5 }}>
+                        Areas we serve
+                    </Typography>
+                    <Typography sx={{ fontSize: 15, color: 'text.secondary', mb: 1.5, maxWidth: 720 }}>
+                        Pandits travel for home pujas across Delhi NCR. Choose your city for local booking details.
+                    </Typography>
+                    <Stack direction="row" flexWrap="wrap" gap={1.5}>
+                        {CITY_PAGES.map((city) => (
+                            <Typography
+                                key={city.path}
+                                component={Link}
+                                href={city.path}
+                                sx={{
+                                    fontSize: 14.5,
+                                    fontWeight: 700,
+                                    color: 'primary.main',
+                                    textDecoration: 'none',
+                                    '&:hover': { textDecoration: 'underline' }
+                                }}
+                            >
+                                Pandit for puja at home in {city.name}
+                            </Typography>
+                        ))}
+                    </Stack>
+                </Box>
             </Stack>
 
         </Container>

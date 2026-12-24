@@ -17,6 +17,7 @@ import { BsWhatsapp } from 'react-icons/bs';
 
 // components
 import Logo from '@/components/logo';
+import { CITY_PAGES } from 'src/data/city-landings';
 
 /* ---------- DATA ---------- */
 const SERVICES = [
@@ -26,6 +27,11 @@ const SERVICES = [
   { label: 'Puja Samagri', href: '/products' },
   { label: 'Panchang & Muhurat', href: '/panchang-muhurat' },
 ];
+
+const AREAS = CITY_PAGES.map((city) => ({
+  label: city.name,
+  href: city.path
+}));
 
 const QUICK_LINKS = [
   { label: 'About Us', href: '/about' },
@@ -138,6 +144,14 @@ function DesktopFooter({ branding, isHome }) {
             <Stack spacing={1.75}>
               <FooterHeading>Quick Links</FooterHeading>
               {QUICK_LINKS.map((item) => <FooterLink key={item.label} {...item} />)}
+            </Stack>
+          </Grid>
+
+          {/* Col — Areas we serve */}
+          <Grid item sx={{ width: 'fit-content', flexShrink: 0 }}>
+            <Stack spacing={1.75}>
+              <FooterHeading>Areas we serve</FooterHeading>
+              {AREAS.map((item) => <FooterLink key={item.label} {...item} />)}
             </Stack>
           </Grid>
 
@@ -390,6 +404,23 @@ function MobileFooter({ branding, isHome }) {
             <AccordionDetails>
               <Stack spacing={1.5}>
                 {QUICK_LINKS.map((item) => <FooterLink key={item.label} {...item} />)}
+              </Stack>
+            </AccordionDetails>
+          </Accordion>
+
+          <Accordion
+            disableGutters
+            elevation={0}
+            sx={{ bgcolor: 'transparent', '&:before': { display: 'none' }, borderBottom: '1px solid', borderColor: 'divider' }}
+          >
+            <AccordionSummary expandIcon={<MdKeyboardArrowDown size={20} />}>
+              <Typography sx={{ fontSize: 14, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                Areas we serve
+              </Typography>
+            </AccordionSummary>
+            <AccordionDetails>
+              <Stack spacing={1.5}>
+                {AREAS.map((item) => <FooterLink key={item.label} {...item} />)}
               </Stack>
             </AccordionDetails>
           </Accordion>

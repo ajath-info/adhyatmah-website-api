@@ -13,7 +13,7 @@ import { Box, Card, Typography, Stack, IconButton, useMediaQuery, Tooltip, Skele
 // components
 import { useDispatch } from 'src/redux';
 import { setWishlist } from 'src/redux/slices/wishlist';
-import { addCart } from 'src/redux/slices/product';
+import { addCart, increaseQuantity } from 'src/redux/slices/product';
 import { fbEvent, FB_CURRENCY } from 'src/utils/fbpixel';
 import { addCompareProduct, removeCompareProduct } from '../../redux/slices/compare';
 
@@ -148,8 +148,35 @@ export default function ShopProductCard({ ...props }) {
       return;
     }
 
-    const alreadyInCart = checkout?.cart?.some((item) => item.sku === product.sku);
-    if (alreadyInCart) {
+    // Never compare a missing SKU: undefined === undefined would block every other product
+    const cartSku = product.sku || product._id;
+    const cartItem = checkout?.cart?.find((item) => item.pid === product._id);
+    if (cartItem) {
+      // Digital products can only be bought once
+      if (product.deliveryType === 'digital') {
+        toast.error('Product is already in cart');
+        return;
+      }
+      if (cartItem.quantity >= product.stockQuantity) {
+        toast.error('No more stock available');
+        return;
+      }
+      // Same product again: raise its quantity by 1
+      dispatch(increaseQuantity(cartItem.sku));
+      api.syncAddToCart(product._id, 1).catch(() => { });
+      fbEvent('AddToCart', {
+        content_ids: [product._id],
+        content_name: product.name,
+        content_type: 'product',
+        contents: [{ id: product._id, quantity: 1 }],
+        value: Number(salePrice) || 0,
+        currency: FB_CURRENCY
+      });
+      toast.success('Added to cart');
+      return;
+    }
+    // A different product with the same SKU would get merged into that item, so keep it blocked
+    if (checkout?.cart?.some((item) => item.sku === cartSku)) {
       toast.error('Product is already in cart');
       return;
     }
@@ -159,7 +186,7 @@ export default function ShopProductCard({ ...props }) {
       addCart({
         pid: product._id,
         name: product.name,
-        sku: product.sku,
+        sku: cartSku,
         slug: product.slug,
         stockQuantity: product.stockQuantity,
         type: product.type,
@@ -173,7 +200,7 @@ export default function ShopProductCard({ ...props }) {
       })
     );
     // Best-effort sync to the account cart so the same item shows up on the app too
-    api.syncAddToCart(product._id, 1).catch(() => {});
+    api.syncAddToCart(product._id, 1).catch(() => { });
     // Meta Pixel: AddToCart
     fbEvent('AddToCart', {
       content_ids: [product._id],
@@ -221,6 +248,7 @@ export default function ShopProductCard({ ...props }) {
           sx={{
             bgcolor: isLoading || loading ? 'transparent' : 'common.white',
             position: 'relative',
+            display: 'block', // <a> is inline by default -> collapses to 0x0 so fill image is invisible
             cursor: 'pointer',
             aspectRatio: '4 / 3',
             '&:after': { content: `""`, display: 'block', paddingBottom: '75%' },

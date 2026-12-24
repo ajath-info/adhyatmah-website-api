@@ -8,7 +8,7 @@ import OTPMain from 'src/components/_main/auth/otp';
 
 // Meta information
 export const metadata = {
-  title: 'Verify Your Email with adhyatmah| Confirm Your Account for Secure Shopping',
+  title: 'Verify Your Email | Adhyatmah',
   description:
     'Complete the email verification process at adhyatmahto ensure a secure and personalized shopping experience. Confirm your account and gain access to exclusive features. Shop confidently with a verified email. Verify now!',
   applicationName: 'adhyatmah',

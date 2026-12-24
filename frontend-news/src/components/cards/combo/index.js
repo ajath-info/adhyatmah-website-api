@@ -58,7 +58,7 @@ export default function ComboCard({ combo, compact = false }) {
     return (
         <Card sx={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', borderRadius: '22px', overflow: 'hidden', background: 'rgb(255, 247, 237)', boxShadow: '0 12px 40px rgba(0,0,0,0.13)', border: 'none', transition: 'all .25s ease', '&:hover': { transform: 'translateY(-5px)', boxShadow: '0 16px 40px rgba(0,0,0,0.18)' } }}>
             <Box sx={{ position: 'relative', width: '100%', height: 168, overflow: 'hidden', background: '#f0e0d0', flexShrink: 0 }}>
-                {imageUrl ? <Image alt={combo.name || 'Puja combo'} src={imageUrl} fill style={{ objectFit: 'cover' }} /> : <Stack alignItems="center" justifyContent="center" sx={{ height: '100%', fontSize: 56 }}>🪔</Stack>}
+                {imageUrl ? <Image alt={combo.name || 'Puja combo'} src={imageUrl} fill sizes={compact ? '(max-width: 600px) 100vw, (max-width: 900px) 50vw, (max-width: 1200px) 33vw, 20vw' : '(max-width: 600px) 100vw, (max-width: 900px) 50vw, (max-width: 1200px) 33vw, 25vw'} style={{ objectFit: 'cover' }} /> : <Stack alignItems="center" justifyContent="center" sx={{ height: '100%', fontSize: 56 }}>🪔</Stack>}
                 {saving > 0 && (
                     <Box sx={{ position: 'absolute', top: 10, ...(compact ? { left: 10 } : { right: 10 }), background: '#e8380d', color: '#fff', fontSize: 11, fontWeight: 700, px: 1.2, py: 0.5, borderRadius: '20px', border: '1.5px solid rgba(255,255,255,0.85)', boxShadow: '0 3px 8px rgba(232,56,13,0.35)' }}>
                         {percent > 0 ? `${percent}% OFF` : `SAVE ${inr(saving)}`}

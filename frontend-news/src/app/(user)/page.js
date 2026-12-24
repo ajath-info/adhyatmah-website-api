@@ -29,13 +29,29 @@ export const revalidate = 60;
 
 // SEO Fix: Title (<60 chars), Meta Description (<160 chars), self-referencing canonical.
 // This overrides the dynamic title/description from src/app/layout.js for the homepage route only.
+const HOME_TITLE = 'Book Pandit Online for Puja & Rituals | Adhyatmah';
+const HOME_DESCRIPTION =
+  'Book verified pandits online for puja, havan, griha pravesh and satyanarayan katha at home across India. Trusted rituals with a confirmed pandit. Book today.';
+
 export async function generateMetadata() {
+  let title = HOME_TITLE;
+  let description = HOME_DESCRIPTION;
+
+  try {
+    const res = await fetch(`${baseUrl}/api/settings/main`, { next: { revalidate: 60 } });
+    if (res.ok) {
+      const { data } = await res.json();
+      const seo = data?.seo || {};
+      if (seo.metaTitle) title = seo.metaTitle;
+      if (seo.metaDescription) description = seo.metaDescription;
+    }
+  } catch {
+    // Keep the coded fallback when admin settings are unreachable.
+  }
+
   return {
-    // title: 'Book Pandit Online | Adhyatmah',
-    title: 'Book Pandit Online for Puja & Rituals | Adhyatmah',
-    description:
-      // 'Book verified pandits for puja, havan, griha pravesh and Hindu rituals across India with Adhyatmah.',
-      'Book verified pandits online for puja, havan, griha pravesh and satyanarayan katha across India. Trusted, authentic rituals at home.',
+    title,
+    description,
     alternates: {
       canonical: 'https://www.adhyatmah.com/',
     },
@@ -277,7 +293,7 @@ export default async function IndexPage() {
           <HowItWorks />
 
           <FestivalBanner
-            image="/images/festival.png"
+            image="/images/festival.webp"
             title="Popular Pujas !"
             subtitle="Limited Slots Available"
             buttonText="Book Now"

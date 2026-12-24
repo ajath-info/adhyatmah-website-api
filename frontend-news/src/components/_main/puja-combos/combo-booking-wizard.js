@@ -465,7 +465,7 @@ function PanditStep({ mode, setMode, panditId, setPanditId, pandits, loading, av
                                 const on = panditId === p.id;
                                 return (
                                     <Grid size={{ lg: 3, md: 4, sm: 6, xs: 12 }} key={p.id}>
-                                        <Box onClick={() => p.available && setPanditId(p.id)} sx={{ position: 'relative', borderRadius: '14px', overflow: 'hidden', cursor: p.available ? 'pointer' : 'not-allowed', opacity: p.available ? 1 : 0.55, border: `1.5px solid ${on ? '#2e7d32' : BORDER}`, background: '#fff', boxShadow: on ? '0 10px 26px rgba(46,125,50,0.25)' : 'none', transition: 'all .2s ease', '&:hover': p.available ? { transform: 'translateY(-4px)', borderColor: on ? '#2e7d32' : ORANGE } : {} }}>
+                                        <Box onClick={() => p.available && setPanditId(on ? '' : p.id)} sx={{ position: 'relative', borderRadius: '14px', overflow: 'hidden', cursor: p.available ? 'pointer' : 'not-allowed', opacity: p.available ? 1 : 0.55, border: `1.5px solid ${on ? '#2e7d32' : BORDER}`, background: '#fff', boxShadow: on ? '0 10px 26px rgba(46,125,50,0.25)' : 'none', transition: 'all .2s ease', '&:hover': p.available ? { transform: 'translateY(-4px)', borderColor: on ? '#2e7d32' : ORANGE } : {} }}>
                                             <Box sx={{ position: 'relative', height: 150, background: '#f0e0d0' }}>
                                                 {p.image ? <Image alt={p.name} src={p.image} fill style={{ objectFit: 'cover' }} /> : <Stack alignItems="center" justifyContent="center" sx={{ height: '100%' }}><FaUserTie size={44} color={ORANGE} /></Stack>}
                                                 <Box sx={{ position: 'absolute', top: 8, right: 8, width: 22, height: 22, borderRadius: '50%', border: `2px solid ${on ? '#2e7d32' : ORANGE}`, background: on ? '#2e7d32' : '#fff', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13 }}>{on ? '✓' : ''}</Box>
@@ -525,7 +525,7 @@ function PanditStep({ mode, setMode, panditId, setPanditId, pandits, loading, av
                             </Typography>
                             <Stack direction="row" spacing={1.2} sx={{ mt: 2.2 }}>
                                 {profile.available && (
-                                    <Button fullWidth onClick={() => { setPanditId(profile.id); setProfileId(''); }} sx={{ borderRadius: '50px', textTransform: 'none', fontWeight: 700, border: `1.5px solid ${ORANGE}`, color: ORANGE }}>Select Pandit</Button>
+                                    <Button fullWidth onClick={() => { setPanditId(panditId === profile.id ? '' : profile.id); setProfileId(''); }} sx={{ borderRadius: '50px', textTransform: 'none', fontWeight: 700, border: `1.5px solid ${panditId === profile.id ? '#c62828' : ORANGE}`, color: panditId === profile.id ? '#c62828' : ORANGE }}>{panditId === profile.id ? 'Unselect Pandit' : 'Select Pandit'}</Button>
                                 )}
                                 <Button fullWidth component={Link} href={`/vendors/${profile.id}`} variant="contained" sx={{ borderRadius: '50px', textTransform: 'none', fontWeight: 700, boxShadow: 'none', background: ORANGE, color: '#fff', '&:hover': { background: '#e07b00', boxShadow: 'none' } }}>See Full Profile</Button>
                             </Stack>

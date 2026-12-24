@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { Typography, Grid, Stack, Button, Box, Chip, Container, Skeleton } from '@mui/material';
 import { IoArrowForward } from 'react-icons/io5';
+import { optimizeCloudinaryUrl } from 'src/utils/cloudinary-url';
 import { MdAccessTime } from 'react-icons/md';
 
 import * as api from 'src/services';
@@ -79,8 +80,10 @@ function BlogCard({ blog }) {
                 {!imgError && blog.image ? (
                     <Box
                         component="img"
-                        src={blog.image}
+                        src={optimizeCloudinaryUrl(blog.image, 600)}
                         alt={blog.title}
+                        loading="lazy"
+                        decoding="async"
                         onError={() => setImgError(true)}
                         sx={{
                             width: '100%',

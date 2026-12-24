@@ -25,7 +25,8 @@ export default function ComingSoon({
     title = 'Something Special Is Brewing',
     description = "We're crafting this experience with the same care we bring to every puja. It'll be live soon — stay connected.",
     topics = [],
-    eyebrow = 'Coming Soon'
+    eyebrow = 'Coming Soon',
+    titleComponent = 'h2'
 }) {
     const [email, setEmail] = React.useState('');
     const [submitted, setSubmitted] = React.useState(false);
@@ -82,6 +83,7 @@ export default function ComingSoon({
                 />
 
                 <Typography
+                    component={titleComponent}
                     variant="h3"
                     sx={{
                         color: 'text.primary',

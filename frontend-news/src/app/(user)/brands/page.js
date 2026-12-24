@@ -9,9 +9,9 @@ import { canonicalMeta } from 'src/utils/seo';
 // SEO
 export const metadata = {
   ...canonicalMeta('/brands'),
-  title: 'Top Puja Product Brands in India | Agarbatti, Diya & Spiritual Essentials Online',
+  title: 'Puja Product Brands in India | Adhyatmah',
 
-  description: 'Explore trusted puja product brands offering agarbatti, diya, camphor, and spiritual items. Shop authentic products for daily rituals and festivals with reliable quality online.',
+  description: 'Shop trusted puja product brands for agarbatti, diya, camphor and spiritual essentials. Compare authentic labels for daily worship, festivals and ceremonies.',
 };
 
 
@@ -19,7 +19,7 @@ export default function BrandPage() {
   return (
     <Container maxWidth="xl">
       <Stack gap={3}>
-        <HeaderBreadcrumbs heading="All Brands" links={[{ name: 'Home', href: '/' }, { name: 'Brands' }]} />
+        <HeaderBreadcrumbs heading="Brands" headingComponent="h1" links={[{ name: 'Home', href: '/' }, { name: 'Brands' }]} />
         <BrandsMain />
       </Stack>
     </Container>

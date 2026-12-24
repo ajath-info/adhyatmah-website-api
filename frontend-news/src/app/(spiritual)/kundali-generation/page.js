@@ -12,7 +12,7 @@ export const metadata = {
     ...canonicalMeta('/kundali-generation'),
     title: 'Kundali Generation | Adhyatmah',
     description:
-        'Generate your free Kundali (birth chart) online — Nakshatra, Rashi, Lagna, Rasi & Navamsa charts, Mangal Dosha and Kaal Sarp Dosha, based on your date, time and place of birth, on Adhyatmah.'
+        'Generate your free Kundali (birth chart) online: Lagna, Rashi, Nakshatra, Navamsa, Mangal Dosha and Kaal Sarp Dosha from your birth date, time and place.'
 };
 
 // OPTIONAL

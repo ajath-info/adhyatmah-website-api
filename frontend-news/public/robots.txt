@@ -22,9 +22,6 @@ Disallow: /booking-payment-callback
 Disallow: /booking-success
 Disallow: /delete-account
 
-# Deliberately NOT blocking the ?category= / ?brand= / ?sort= filter
-# permutations of the product listings. Those URLs now carry a canonical tag
-# pointing at the plain listing, and Google can only act on a canonical it is
-# allowed to fetch — blocking them here would freeze them as duplicates.
-
+# robots.txt is allowed to declare more than one Sitemap line.
+Sitemap: https://www.adhyatmah.com/sitemap-index.xml
 Sitemap: https://www.adhyatmah.com/sitemap.xml

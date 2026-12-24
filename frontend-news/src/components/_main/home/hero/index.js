@@ -58,21 +58,21 @@ const QUICK_CARDS = [
    they don't sit on top of (and hide) the text baked into the image. Regular
    slides (no baked-in text) keep the overlay + cards as before. */
 const HARDCODED_SLIDES = [
+  // {
+  //   image: { _id: 'hero-slide-4', url: '/images/hero-banner5.png' },
+  //   link: null,
+  //   promo: true
+  // },
   {
-    image: { _id: 'hero-slide-4', url: '/images/hero-banner5.png' },
-    link: null,
-    promo: true
-  },
-  {
-    image: { _id: 'hero-slide-1', url: '/images/hero-banner1.png' },
+    image: { _id: 'hero-slide-1', url: '/images/hero-banner1.webp' },
     link: null
   },
   {
-    image: { _id: 'hero-slide-2', url: '/images/hero-banner2.png' },
+    image: { _id: 'hero-slide-2', url: '/images/hero-banner2.webp' },
     link: null
   },
   {
-    image: { _id: 'hero-slide-3', url: '/images/hero-banner3.png' },
+    image: { _id: 'hero-slide-3', url: '/images/hero-banner3.webp' },
     link: null
   }
 ];

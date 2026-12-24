@@ -10,7 +10,7 @@ import AccountChangePassword from '@/components/forms/settings/change-password-f
 
 // Meta information
 export const metadata = {
-  title: 'Change Password | adhyatmah- Update Your Account Passwoåård Securely',
+  title: 'Change Password | Adhyatmah',
   applicationName: 'adhyatmah',
   authors: 'adhyatmah'
 };

@@ -1,42 +1,3 @@
-// // Place at: src/app/(spiritual)/vrat-upvas/page.js
-// // Sits inside the (spiritual) route group, so it automatically gets
-// // SpiritualNavbar + SpiritualFooter from src/app/(spiritual)/layout.js —
-// // no extra layout wiring needed. URL resolves to /vrat-upvas.
-
-// import React from 'react';
-
-// // mui
-// import { Container } from '@mui/material';
-
-// // component
-// import VratUpvas from 'src/components/_main/vrat-upvas';
-// import { canonicalMeta } from 'src/utils/seo';
-
-// // SEO
-// export const metadata = {
-//     ...canonicalMeta('/vrat-upvas'),
-//     title: 'Vrat & Upvas 2026 — Dates, Rituals & Benefits | Adhyatmah',
-//     description:
-//         'Explore all Hindu Vrat and Upvas — Ekadashi, Pradosh, Sankashti Chaturthi, Somvar Vrat and more — with dates, significance, rituals and benefits.'
-// };
-
-// export const dynamic = 'force-dynamic';
-// export const revalidate = 0;
-
-// export default function Page() {
-//     return (
-//         <Container maxWidth="xl" sx={{ py: { xs: 2, md: 3 } }}>
-//             <VratUpvas />
-//         </Container>
-//     );
-// }
-
-
-// Place at: src/app/(spiritual)/vrat-upvas/page.js
-// Sits inside the (spiritual) route group, so it automatically gets
-// SpiritualNavbar + SpiritualFooter from src/app/(spiritual)/layout.js —
-// no extra layout wiring needed. URL resolves to /vrat-upvas.
-
 import React from 'react';
 import fs from 'fs';
 import path from 'path';
@@ -64,7 +25,7 @@ export const metadata = {
     ...canonicalMeta('/vrat-upvas'),
     title: 'Vrat & Upvas 2026 — Dates, Rituals & Benefits | Adhyatmah',
     description:
-        'Explore all Hindu Vrat and Upvas — Ekadashi, Pradosh, Sankashti Chaturthi, Somvar Vrat and more — with dates, significance, rituals and benefits.'
+        'Explore Hindu Vrat and Upvas: Ekadashi, Pradosh, Sankashti Chaturthi and Somvar Vrat, with dates, significance, rituals, fasting rules, benefits and more.'
 };
 
 export const dynamic = 'force-dynamic';

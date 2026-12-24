@@ -25,6 +25,7 @@ export default function PujaCombosPage() {
         <Container maxWidth="xl" sx={{ pb: { xs: 5, md: 7 } }}>
             <HeaderBreadcrumbs
                 heading="Puja Combos"
+                headingComponent="h1"
                 links={[{ name: 'Home', href: '/' }, { name: 'Puja Combos' }]}
                 sx={{ mb: 3 }}
             />

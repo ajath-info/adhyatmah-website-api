@@ -1,5 +1,5 @@
 // next
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 
 // mui
 import { Box, Container } from '@mui/material';
@@ -9,7 +9,8 @@ import HeaderBreadcrumbs from '@/components/header-breadcrumbs';
 import ProductList from 'src/components/_main/products';
 
 import Categories from '@/components/_main/home/categories';
-import { CANONICAL_ORIGIN, isBadSlug } from 'src/utils/seo';
+import { CANONICAL_ORIGIN, NOINDEX, isBadSlug } from 'src/utils/seo';
+import { getListingProductInfo, decideListing } from 'src/utils/listing-redirects';
 export const revalidate = 60;
 const baseUrl = process.env.NEXT_PUBLIC_API_URL;
 
@@ -60,7 +61,12 @@ export async function generateMetadata({ params }) {
   const currentCategory = await fetchSubCategory(subCategory);
   if (!currentCategory) return {};
 
+  // Empty listing = thin page -> keep it out of the index (page still loads).
+  const info = await getListingProductInfo('subcategory', subCategory);
+  const noindex = decideListing(info, (currentCategory.childCategories || []).length > 0).action === 'noindex';
+
   return {
+    ...(noindex ? NOINDEX : {}),
     title: currentCategory.metaTitle || currentCategory.name,
     description: currentCategory.metaDescription || currentCategory.description,
     // Self-referencing canonical: this listing is also reachable with filter
@@ -88,6 +94,19 @@ export default async function Listing(props) {
 
   const childCategories = subCategoryData?.childCategories || [];
 
+  // One URL per listing: wrong parent in the path -> the real parent's URL.
+  const realParent = subCategoryData?.parentCategory?.slug;
+  if (realParent && realParent !== category) {
+    permanentRedirect(`/products/${realParent}/${subCategory}`);
+  }
+
+  // Single-product listing duplicates /product/<slug> -> 301 to the product.
+  const decision = decideListing(
+    await getListingProductInfo('subcategory', subCategory),
+    childCategories.length > 0
+  );
+  if (decision.action === 'redirect') permanentRedirect(decision.to);
+
   let filters = [];
   try {
     const res2 = await fetch(`${baseUrl}/api/products/filters`, { next: { revalidate: 60 } });
@@ -101,40 +120,41 @@ export default async function Listing(props) {
   }
 
   return (
-      <Box>
-        <Box sx={{ bgcolor: 'background.default' }}>
-          <Container maxWidth="xl">
-            <Box sx={{ mb: 4 }}>
-              <HeaderBreadcrumbs
-                heading={subCategoryData?.name}
-                links={[
-                  {
-                    name: 'Home',
-                    href: '/'
-                  },
-                  {
-                    name: 'Products',
-                    href: '/products'
-                  },
-                  {
-                    name: subCategoryData?.parentCategory?.name,
-                    href: `/products/${category}`
-                  },
-                  {
-                    name: subCategoryData?.name
-                  }
-                ]}
-              />
-            </Box>
+    <Box>
+      <Box sx={{ bgcolor: 'background.default' }}>
+        <Container maxWidth="xl">
+          <Box sx={{ mb: 4 }}>
+            <HeaderBreadcrumbs
+              heading={subCategoryData?.name}
+              headingComponent="h1"
+              links={[
+                {
+                  name: 'Home',
+                  href: '/'
+                },
+                {
+                  name: 'Products',
+                  href: '/products'
+                },
+                {
+                  name: subCategoryData?.parentCategory?.name,
+                  href: `/products/${category}`
+                },
+                {
+                  name: subCategoryData?.name
+                }
+              ]}
+            />
+          </Box>
 
-            {Boolean(childCategories.length) && (
-              <Categories data={childCategories || []} slug={category + '/' + subCategory} />
-            )}
+          {Boolean(childCategories.length) && (
+            <Categories data={childCategories || []} slug={category + '/' + subCategory} />
+          )}
 
-            <ProductList subCategory={subCategoryData} filters={filters} />
-          </Container>
-        </Box>
+          <ProductList subCategory={subCategoryData} filters={filters} />
+        </Container>
       </Box>
+    </Box>
   );
 }
 

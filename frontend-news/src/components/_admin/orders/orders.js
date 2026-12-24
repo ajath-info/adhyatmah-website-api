@@ -81,6 +81,10 @@ const SHOP_STATUS_FILTERS = {
       slug: 'pending'
     },
     {
+      name: 'Accepted',
+      slug: 'accepted'
+    },
+    {
       name: 'On the way',
       slug: 'on-the-way'
     },

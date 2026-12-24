@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useRouter } from '@bprogress/next';
 import { useDispatch, useSelector } from 'react-redux';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
 import { sum } from 'lodash';
 import { useFormik, Form, FormikProvider } from 'formik';
@@ -81,8 +81,19 @@ const CheckoutMain = ({ isActiveStripe, isActivePaypal, paypalClientId, isActive
 
   const { mutate, isPending: isLoading } = useMutation({
     mutationKey: ['order'],
-    mutationFn: api.placeOrder,
-    onSuccess: (data) => {
+    // Send the shipping address only when "Ship to a different address" is ticked
+    mutationFn: (data) => api.placeOrder(checked ? data : { ...data, user: { ...data.user, shippingAddress: {} } }),
+    onSuccess: (data, variables) => {
+      // Remember this billing address for the next order (the order is already placed, so ignore errors)
+      const { address, city, state, zip, country } = variables.user;
+      api.updateProfile({ address, city, state, zip, country }).catch(() => {});
+      // Also remove the ordered items from the account cart, or the cart page brings them back.
+      // One at a time: parallel saves of the same user can fail.
+      (async () => {
+        for (const item of variables.items) {
+          await api.syncRemoveCart(item.pid).catch(() => {});
+        }
+      })();
       setHasPlacedOrder(true); // ✅ Prevent redirect to home
 
       toast.success('Order placed successfully!');
@@ -109,22 +120,21 @@ const CheckoutMain = ({ isActiveStripe, isActivePaypal, paypalClientId, isActive
       address: userData?.address || '',
       city: userData?.city || '',
       state: userData?.state || '',
-      country: userData?.country || '',
+      country: 'India',
       zip: userData?.zip || '',
       note: '',
-      shippingAddress: checked
-        ? {
-            firstName: '',
-            lastName: '',
-            phone: '',
-            email: '',
-            address: '',
-            city: '',
-            state: '',
-            country: '',
-            zip: ''
-          }
-        : {}
+      // Always the same shape: if this changed with the checkbox, Formik would reset the whole form
+      shippingAddress: {
+        firstName: '',
+        lastName: '',
+        phone: '',
+        email: '',
+        address: '',
+        city: '',
+        state: '',
+        country: 'India',
+        zip: ''
+      }
     },
     enableReinitialize: true,
     validationSchema: newAddressSchema,
@@ -162,6 +172,26 @@ const CheckoutMain = ({ isActiveStripe, isActivePaypal, paypalClientId, isActive
   });
 
   const { errors, values, touched, handleSubmit, getFieldProps, isValid, setFieldValue } = formik;
+
+  // Fill in the address saved on the account. The login data can be old, so read it fresh.
+  const { data: profile } = useQuery({
+    queryKey: ['checkout-profile'],
+    queryFn: api.getProfile,
+    gcTime: 0,
+    refetchOnWindowFocus: false
+  });
+
+  useEffect(() => {
+    const saved = profile?.data;
+    if (!saved) return;
+    ['address', 'city', 'state', 'zip'].forEach((field) => {
+      // Never overwrite something the user has already changed
+      if (saved[field] && formik.values[field] === formik.initialValues[field]) {
+        setFieldValue(field, saved[field]);
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile]);
 
   const handleStripePayment = useCallback(
     async (data) => {

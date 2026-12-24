@@ -3,8 +3,6 @@ import React from 'react';
 import PropTypes from 'prop-types';
 // mui
 import { Stack, TextField, Card, CardHeader, Typography } from '@mui/material';
-// countries
-import countries from 'src/data/countries.json';
 
 export default function ShipmentCheckoutForm({ getFieldProps, touched, errors }) {
   return (
@@ -89,20 +87,12 @@ export default function ShipmentCheckoutForm({ getFieldProps, touched, errors })
             Country
           </Typography>
           <TextField
-            select
             fullWidth
-            placeholder="Country"
             {...getFieldProps('shippingAddress.country')}
-            SelectProps={{ native: true }}
+            InputProps={{ readOnly: true }}
             error={Boolean(touched?.shippingAddress?.country && errors?.shippingAddress?.country)}
             helperText={touched?.shippingAddress?.country && errors?.shippingAddress?.country}
-          >
-            {countries.map((option) => (
-              <option key={option.code} value={option.label}>
-                {option.label}
-              </option>
-            ))}
-          </TextField>
+          />
         </Stack>
       </Stack>
     </Card>

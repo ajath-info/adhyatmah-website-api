@@ -19,6 +19,7 @@ Details.propTypes = {
 export default function Details({ ...props }) {
   const { data, isLoading } = props;
   const user = data?.user;
+  const shipping = user?.shippingAddress?.address ? user.shippingAddress : null;
   const fCurrency = useCurrencyFormat('custom', data?.currency);
   return (
     <RootStyled gap={2}>
@@ -35,7 +36,7 @@ export default function Details({ ...props }) {
                 <Fab className="detail-card-btn" variant="contained" color="primary">
                   <IoPersonSharp size={25} />
                 </Fab>
-                <Typography variant="h6">Customor Details</Typography>
+                <Typography variant="h6">{shipping ? 'Billing Details' : 'Customer Details'}</Typography>
               </>
             )}
           </Stack>
@@ -66,50 +67,47 @@ export default function Details({ ...props }) {
           </Stack>
         </CardContent>
       </Card>
-      <Card className="detail-card">
-        <CardContent className="detail-card-content">
-          <Stack spacing={2} direction="row" justifyContent="flex-start" alignItems="center">
-            {isLoading ? (
-              <>
-                <Skeleton variant="rectangular" width={50} height={50} />
-                <Skeleton variant="text" width={150} />
-              </>
-            ) : (
-              <>
-                <Fab className="detail-card-btn" variant="contained" color="primary">
-                  <IoPersonSharp size={25} />
-                </Fab>
-                <Typography variant="h6">Customor Details</Typography>
-              </>
-            )}
-          </Stack>
-          <Stack spacing={isLoading ? 0 : 1} mt={3}>
-            {isLoading ? (
-              <>
-                <Skeleton variant="text" width={200} />
-                <Skeleton variant="text" width={200} />
-                <Skeleton variant="text" width={200} />
-                <Skeleton variant="text" width={200} />
-              </>
-            ) : (
-              <>
-                <Typography variant="body2">
-                  <strong>Name</strong>: {user?.firstName && user?.lastName ? `${user.firstName} ${user.lastName}` : user?.firstName || user?.lastName || 'N/A'}
-                </Typography>
-                <Typography variant="body2">
-                  <strong>Phone</strong>: {user?.phone}
-                </Typography>
-                <Typography className="email-haeding" variant="body2">
-                  <strong>Email</strong>: {user?.email}
-                </Typography>
-                <Typography variant="body2">
-                  <strong>Address</strong>: {user?.address} {user?.zip}, {user?.city} {user?.state}, {user?.country}
-                </Typography>
-              </>
-            )}
-          </Stack>
-        </CardContent>
-      </Card>
+      {/* Only when the order has a separate shipping address */}
+      {shipping && (
+        <Card className="detail-card">
+          <CardContent className="detail-card-content">
+            <Stack spacing={2} direction="row" justifyContent="flex-start" alignItems="center">
+              {isLoading ? (
+                <>
+                  <Skeleton variant="rectangular" width={50} height={50} />
+                  <Skeleton variant="text" width={150} />
+                </>
+              ) : (
+                <>
+                  <Fab className="detail-card-btn" variant="contained" color="primary">
+                    <IoPersonSharp size={25} />
+                  </Fab>
+                  <Typography variant="h6">Shipping Address</Typography>
+                </>
+              )}
+            </Stack>
+            <Stack spacing={isLoading ? 0 : 1} mt={3}>
+              {isLoading ? (
+                <>
+                  <Skeleton variant="text" width={200} />
+                  <Skeleton variant="text" width={200} />
+                  <Skeleton variant="text" width={200} />
+                  <Skeleton variant="text" width={200} />
+                </>
+              ) : (
+                <>
+                  <Typography variant="body2">
+                    <strong>Name</strong>: {shipping.firstName} {shipping.lastName}
+                  </Typography>
+                  <Typography variant="body2">
+                    <strong>Address</strong>: {shipping.address} {shipping.zip}, {shipping.city} {shipping.state}, {shipping.country}
+                  </Typography>
+                </>
+              )}
+            </Stack>
+          </CardContent>
+        </Card>
+      )}
 
       <Card className="detail-card">
         <CardContent className="detail-card-content">

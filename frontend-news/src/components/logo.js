@@ -20,6 +20,7 @@ const Logo = ({ branding, width = 150, height = 60 }) => {
           }
           alt="Logo"
           fill
+          sizes="150px"
           style={{ objectFit: 'contain' }}
           draggable="false"
         />

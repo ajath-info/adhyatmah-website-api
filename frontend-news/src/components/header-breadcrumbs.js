@@ -101,7 +101,18 @@ MBreadcrumbs.propTypes = {
 };
 
 export default function HeaderBreadcrumbs({ ...props }) {
-  const { links, action, icon, heading, moreLink = '' || [], sx, admin, ...other } = props;
+  const {
+    links,
+    action,
+    icon,
+    heading,
+    headingComponent = 'h3',
+    headingWrap = false,
+    moreLink = '' || [],
+    sx,
+    admin,
+    ...other
+  } = props;
   const theme = useTheme();
 
   return (
@@ -177,9 +188,17 @@ export default function HeaderBreadcrumbs({ ...props }) {
             width: { sm: '50%', xs: '100%' }
           }}
         >
-          <Typography variant="h3" gutterBottom sx={{ textTransform: 'capitalize', width: '80vw' }} noWrap>
-            {heading}
-          </Typography>
+          {heading ? (
+            <Typography
+              variant="h3"
+              component={headingComponent}
+              gutterBottom
+              sx={{ textTransform: 'capitalize', width: headingWrap ? '100%' : '80vw' }}
+              noWrap={!headingWrap}
+            >
+              {heading}
+            </Typography>
+          ) : null}
 
           <MBreadcrumbs icon={icon} admin={admin} links={links} {...other} />
         </Box>

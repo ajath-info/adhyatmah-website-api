@@ -1,5 +1,5 @@
 // next
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 
 // mui
 import { Box, Container } from '@mui/material';
@@ -7,7 +7,8 @@ import { Box, Container } from '@mui/material';
 // components
 import HeaderBreadcrumbs from '@/components/header-breadcrumbs';
 import ProductList from 'src/components/_main/products';
-import { CANONICAL_ORIGIN, isBadSlug } from 'src/utils/seo';
+import { CANONICAL_ORIGIN, NOINDEX, isBadSlug } from 'src/utils/seo';
+import { getListingProductInfo, decideListing } from 'src/utils/listing-redirects';
 // Static generation with ISR
 export const revalidate = 60;
 
@@ -65,7 +66,12 @@ export async function generateMetadata({ params }) {
   const child = await fetchChildCategory(childCategory);
   if (!child) return {};
 
+  // Empty listing = thin page -> keep it out of the index (page still loads).
+  const info = await getListingProductInfo('childcategory', childCategory);
+  const noindex = decideListing(info, false).action === 'noindex';
+
   return {
+    ...(noindex ? NOINDEX : {}),
     title: child.metaTitle,
     description: child.metaDescription,
     alternates: {
@@ -90,6 +96,17 @@ export default async function Listing(props) {
   // escaped as a 500 rather than rendering a 404.
   if (!childCategoryData) notFound();
 
+  // One URL per listing: wrong parent in the path -> the real path.
+  const realSub = childCategoryData.subCategory?.slug;
+  const realParent = childCategoryData.subCategory?.parentCategory?.slug;
+  if (realSub && realParent && (realSub !== subCategory || realParent !== category)) {
+    permanentRedirect(`/products/${realParent}/${realSub}/${childCategory}`);
+  }
+
+  // Single-product listing duplicates /product/<slug> -> 301 to the product.
+  const decision = decideListing(await getListingProductInfo('childcategory', childCategory), false);
+  if (decision.action === 'redirect') permanentRedirect(decision.to);
+
   let filters = [];
   try {
     const res2 = await fetch(`${baseUrl}/api/products/filters`, { next: { revalidate: 60 } });
@@ -104,38 +121,39 @@ export default async function Listing(props) {
   }
 
   return (
-      <Box>
-        <Box sx={{ bgcolor: 'background.default' }}>
-          <Container maxWidth="xl">
-            <HeaderBreadcrumbs
-              heading={childCategoryData?.name}
-              links={[
-                {
-                  name: 'Home',
-                  href: '/'
-                },
-                {
-                  name: 'Products',
-                  href: '/products'
-                },
-                {
-                  name: childCategoryData.subCategory?.parentCategory.name,
-                  href: `/products/${category}`
-                },
-                {
-                  name: childCategoryData.subCategory?.name,
-                  href: `/products/${category}/${subCategory}`
-                },
-                {
-                  name: childCategoryData?.name
-                }
-              ]}
-            />
+    <Box>
+      <Box sx={{ bgcolor: 'background.default' }}>
+        <Container maxWidth="xl">
+          <HeaderBreadcrumbs
+            heading={childCategoryData?.name}
+            headingComponent="h1"
+            links={[
+              {
+                name: 'Home',
+                href: '/'
+              },
+              {
+                name: 'Products',
+                href: '/products'
+              },
+              {
+                name: childCategoryData.subCategory?.parentCategory.name,
+                href: `/products/${category}`
+              },
+              {
+                name: childCategoryData.subCategory?.name,
+                href: `/products/${category}/${subCategory}`
+              },
+              {
+                name: childCategoryData?.name
+              }
+            ]}
+          />
 
-            <ProductList childCategory={childCategoryData} filters={filters} />
-          </Container>
-        </Box>
+          <ProductList childCategory={childCategoryData} filters={filters} />
+        </Container>
       </Box>
+    </Box>
   );
 }
 

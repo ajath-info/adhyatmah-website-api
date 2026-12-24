@@ -7,26 +7,37 @@ import { IoIosArrowDown } from 'react-icons/io';
 import * as api from 'src/services';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+
+const STATUS_OPTIONS = [
+  { value: 'pending', label: 'Pending' },
+  { value: 'accept', label: 'Accepted' },
+  { value: 'ongoing', label: 'Ongoing' },
+  { value: 'upcoming', label: 'Upcoming' },
+  { value: 'completed', label: 'Completed' },
+  { value: 'cancelled', label: 'Cancelled' }
+];
+
 BookingStatus.propTypes = { data: PropTypes.object };
 
 export default function BookingStatus({ data }) {
   const queryClient = useQueryClient();
 
   const { mutate, isPending: isLoading } = useMutation({
-    mutationFn: (payload) => api.updateBookingStatus(payload),
+    mutationFn: (payload) => api.updateBookingByAdmin(payload),
     onSuccess: (res) => {
       toast.success(res?.message || 'Status updated');
       queryClient.invalidateQueries({ queryKey: ['admin-bookings'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-all-bookings'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-user-bookings'] });
       queryClient.invalidateQueries({ queryKey: ['booking-detail', data?._id || data?.id] });
       queryClient.invalidateQueries({ queryKey: ['booking-detail-admin', data?._id || data?.id] });
     },
-    onError: () => {
-      toast.error('Something went wrong!');
+    onError: (error) => {
+      toast.error(error?.response?.data?.message || 'Something went wrong!');
     }
   });
 
   const [anchorEl, setAnchorEl] = React.useState(null);
-  const [selected, setSelected] = React.useState(null);
   const open = Boolean(anchorEl);
 
   const handleClick = (event) => {
@@ -34,9 +45,8 @@ export default function BookingStatus({ data }) {
   };
 
   const handleClose = (status) => {
-    setSelected(status);
-    if (status !== selected && status) {
-      mutate({ bookingId: data?._id || data?.id, status });
+    if (status !== data?.status) {
+      mutate({ id: data?._id || data?.id, status });
     }
     setAnchorEl(null);
   };
@@ -55,7 +65,7 @@ export default function BookingStatus({ data }) {
         loading={isLoading || !data}
         loadingPosition="end"
       >
-        {selected || data?.status || 'Loading'}
+        {data?.status?.replace('_', ' ') || 'Loading'}
       </Button>
       <Menu
         id="status-menu"
@@ -64,9 +74,9 @@ export default function BookingStatus({ data }) {
         onClose={() => setAnchorEl(null)}
         MenuListProps={{ 'aria-labelledby': 'status-button' }}
       >
-        {['pending', 'accepted', 'ongoing', 'upcoming', 'completed', 'cancelled'].map((status) => (
-          <MenuItem sx={{ textTransform: 'capitalize' }} key={status} onClick={() => handleClose(status)}>
-            {status}
+        {STATUS_OPTIONS.map(({ value, label }) => (
+          <MenuItem key={value} selected={value === data?.status} onClick={() => handleClose(value)}>
+            {label}
           </MenuItem>
         ))}
       </Menu>

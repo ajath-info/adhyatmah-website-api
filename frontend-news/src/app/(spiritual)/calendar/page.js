@@ -26,7 +26,7 @@ export const metadata = {
     ...canonicalMeta('/calendar'),
     title: 'Hindu Calendar | Adhyatmah',
     description:
-        'Monthly Hindu Panchang calendar — Tithi, Nakshatra, Yoga, Karana, Muhurat and festivals for every day, at a glance.'
+        'Monthly Hindu calendar with daily Panchang: Tithi, Nakshatra, Yoga, Karana, shubh muhurat and festival dates for every day of the month, on Adhyatmah.'
 };
 
 // OPTIONAL

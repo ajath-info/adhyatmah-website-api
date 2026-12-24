@@ -98,6 +98,7 @@ export default function OrderRowas({ ...props }) {
               (row?.status === 'delivered' && 'success') ||
               (row?.status === 'ontheway' && 'warning') ||
               (row?.status === 'pending' && 'info') ||
+              (row?.status === 'accepted' && 'primary') ||
               'error'
             }
           />

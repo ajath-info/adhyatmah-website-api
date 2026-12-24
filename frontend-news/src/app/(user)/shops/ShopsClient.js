@@ -48,6 +48,7 @@ export default function ShopsClient() {
 
         <HeaderBreadcrumbs
           heading="Pandits"
+          headingComponent="p"
           links={[
             {
               name: 'Home',
@@ -105,6 +106,7 @@ export default function ShopsClient() {
 
               <Typography
                 variant="h3"
+                component="p"
                 color="error.main"
                 mb={3}
                 textAlign="center"

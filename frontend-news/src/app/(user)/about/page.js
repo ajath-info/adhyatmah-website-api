@@ -12,9 +12,9 @@ import { canonicalMeta } from 'src/utils/seo';
 // SEO
 export const metadata = {
   ...canonicalMeta('/about'),
-  title: 'About Adhyatmah | Spiritual Guidance, Vedic Rituals & Astrology Services',
+  title: 'About Adhyatmah | Vedic Rituals & Puja Services',
 
-  description: 'Learn more about Adhyatmah and our approach to spiritual guidance, Vedic rituals, astrology consultations, and authentic puja services designed to support peace, clarity, and positive living.',
+  description: 'Adhyatmah connects families with verified pandits for Vedic rituals at home and authentic puja samagri. Learn how bookings, samagri and ceremonies are handled.',
 };
 
 
@@ -29,7 +29,8 @@ export default function Page() {
     <Container maxWidth="xl">
 
       <HeaderBreadcrumbs
-        heading="About Us"
+        heading="About Adhyatmah"
+        headingComponent="h1"
         links={[
           {
             name: 'Home',

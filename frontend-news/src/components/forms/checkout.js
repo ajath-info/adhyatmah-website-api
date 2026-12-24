@@ -3,8 +3,6 @@ import React from 'react';
 import PropTypes from 'prop-types';
 // mui
 import { Stack, TextField, Card, CardHeader, Typography, FormControlLabel, Checkbox } from '@mui/material';
-// countries
-import countries from 'src/data/countries.json';
 import PhoneInputField from '../phone-input-field';
 
 export default function CheckoutGuestForm({
@@ -122,20 +120,12 @@ export default function CheckoutGuestForm({
             Country
           </Typography>
           <TextField
-            select
             fullWidth
-            placeholder="Country"
             {...getFieldProps('country')}
-            SelectProps={{ native: true }}
+            InputProps={{ readOnly: true }}
             error={Boolean(touched.country && errors.country)}
             helperText={touched.country && errors.country}
-          >
-            {countries.map((option) => (
-              <option key={option.code} value={option.label}>
-                {option.label}
-              </option>
-            ))}
-          </TextField>
+          />
         </Stack>
         <Stack spacing={0.5} width={1}>
           <Typography variant="overline" color="text.primary" htmlFor="note" component={'label'}>

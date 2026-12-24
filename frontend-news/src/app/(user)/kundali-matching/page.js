@@ -13,7 +13,7 @@ export const metadata = {
     ...canonicalMeta('/kundali-matching'),
     title: 'Kundali Matching | Adhyatmah — Coming Soon',
     description:
-        'Kundali Matching (Guna Milan) with 36-point Ashtakoot score, Manglik and Nadi Dosha check is coming soon to Adhyatmah.'
+        'Kundali Matching (Guna Milan) with 36-point Ashtakoot score, plus Manglik and Nadi Dosha checks, is coming soon to Adhyatmah. Check back for marriage matching.'
 };
 
 // OPTIONAL

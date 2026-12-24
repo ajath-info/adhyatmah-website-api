@@ -8,7 +8,7 @@ import GeneralProfileMain from '@/components/_main/profile/profile';
 
 // Meta information
 export const metadata = {
-  title: 'adhyatmah- Your Gateway to Seamless Shopping and Secure Transactions',
+  title: 'My Profile | Adhyatmah',
   applicationName: 'adhyatmah',
   authors: 'adhyatmah'
 };

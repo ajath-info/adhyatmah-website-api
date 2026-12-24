@@ -52,6 +52,7 @@ export default function OrderCard({ ...props }) {
                 (item?.status === 'delivered' && 'success') ||
                   (item?.status === 'ontheway' && 'warning') ||
                   (item?.status === 'pending' && 'info') ||
+                  (item?.status === 'accepted' && 'primary') ||
                   'error'
               ].main
         }`
@@ -99,6 +100,7 @@ export default function OrderCard({ ...props }) {
                   (item?.status === 'delivered' && 'success') ||
                   (item?.status === 'ontheway' && 'warning') ||
                   (item?.status === 'pending' && 'info') ||
+                  (item?.status === 'accepted' && 'primary') ||
                   'error'
                 }
               />

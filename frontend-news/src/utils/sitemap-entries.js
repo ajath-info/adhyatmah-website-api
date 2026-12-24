@@ -1,5 +1,7 @@
 import { CANONICAL_ORIGIN } from 'src/utils/seo';
 import { REDIRECTED_PATHS } from 'src/config/legacy-redirects';
+import { CITY_PAGES } from 'src/data/city-landings';
+import { getListingProductInfo, decideListing } from 'src/utils/listing-redirects';
 
 // Dynamic sitemap, generated from the live API.
 //
@@ -53,10 +55,11 @@ const STATIC_ROUTES = [
   url('/products', 0.9, 'daily'),
   url('/services', 0.9, 'weekly'),
   url('/offline-puja-services', 0.85, 'weekly'),
-  url('/online-puja-services', 0.7, 'monthly'),
+  // /online-puja-services is "Coming Soon" and noindexed - re-add this line when it goes live.
   url('/popular-puja', 0.85, 'weekly'),
   url('/brands', 0.8, 'weekly'),
   url('/blogs', 0.8, 'daily'),
+  ...CITY_PAGES.map((city) => url(city.path, 0.8, 'monthly')),
   url('/panchang-muhurat', 0.7, 'weekly'),
   url('/about', 0.6, 'monthly'),
   url('/contact', 0.6, 'monthly'),
@@ -127,12 +130,15 @@ export async function buildSitemapEntries() {
   // Level 2. /api/sub-categories-slugs already carries the parent, so the
   // two-segment path can be built without an extra request.
   const subCategoryPaths = [];
+  // Listings that may turn out to be duplicates/empty (see utils/listing-redirects.js).
+  const listingChecks = [];
   for (const sub of subCategories?.data || []) {
     const parentSlug = sub?.parentCategory?.slug;
     if (!sub?.slug || !parentSlug) continue;
     const path = `/products/${parentSlug}/${sub.slug}`;
     subCategoryPaths.push({ slug: sub.slug, path });
     entries.push(url(path, 0.7, 'weekly'));
+    listingChecks.push({ kind: 'subcategory', slug: sub.slug, urlStr: `${CANONICAL_ORIGIN}${path}`, isHub: false });
   }
 
   // Level 3. /api/child-categories-slugs returns only {_id, slug} with no link
@@ -143,11 +149,29 @@ export async function buildSitemapEntries() {
     const detail = await getJson(`/api/sub-categories/${slug}`);
     return (detail?.data?.childCategories || [])
       .filter((child) => child?.slug)
-      .map((child) => `${path}/${child.slug}`);
+      .map((child) => ({ slug: child.slug, path: `${path}/${child.slug}`, parentSlug: slug }));
   });
 
-  for (const childPath of childPathGroups.flat()) {
-    entries.push(url(childPath, 0.65, 'weekly'));
+  const hubSubs = new Set();
+  for (const child of childPathGroups.flat()) {
+    entries.push(url(child.path, 0.65, 'weekly'));
+    listingChecks.push({ kind: 'childcategory', slug: child.slug, urlStr: `${CANONICAL_ORIGIN}${child.path}`, isHub: false });
+    hubSubs.add(child.parentSlug);
+  }
+  // A sub-category that has child categories is a hub page - never drop it.
+  for (const check of listingChecks) {
+    if (check.kind === 'subcategory' && hubSubs.has(check.slug)) check.isHub = true;
+  }
+
+  // Drop listings that now 301 to /product/<slug> (single product) or are empty
+  // (noindex). Same decision function as the pages, so sitemap == page behaviour.
+  const dropped = new Set();
+  await inBatches(listingChecks.filter((c) => !c.isHub), 10, async (check) => {
+    const info = await getListingProductInfo(check.kind, check.slug);
+    if (decideListing(info, false).action !== 'keep') dropped.add(check.urlStr);
+  });
+  for (let i = entries.length - 1; i >= 0; i--) {
+    if (dropped.has(entries[i].url)) entries.splice(i, 1);
   }
 
   // Blog posts.

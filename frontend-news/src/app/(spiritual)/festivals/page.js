@@ -1,42 +1,3 @@
-// // Place at: src/app/(spiritual)/festivals/page.js
-// // Sits inside the (spiritual) route group, so it automatically gets
-// // SpiritualNavbar + SpiritualFooter from src/app/(spiritual)/layout.js —
-// // no extra layout wiring needed. URL resolves to /festivals.
-
-// import React from 'react';
-
-// // mui
-// import { Container } from '@mui/material';
-
-// // component
-// import Festivals from 'src/components/_main/festivals';
-// import { canonicalMeta } from 'src/utils/seo';
-
-// // SEO
-// export const metadata = {
-//     ...canonicalMeta('/festivals'),
-//     title: 'Hindu Festivals 2026 & Muhurat | Adhyatmah',
-//     description:
-//         'Full 2026 Hindu festival calendar — Diwali, Holi, Navratri, Raksha Bandhan, Janmashtami and more, with dates, significance and a link to check the exact Muhurat for your city.'
-// };
-
-// export const dynamic = 'force-dynamic';
-// export const revalidate = 0;
-
-// export default function Page() {
-//     return (
-//         <Container maxWidth="xl" sx={{ py: { xs: 2, md: 3 } }}>
-//             <Festivals />
-//         </Container>
-//     );
-// }
-
-
-// Place at: src/app/(spiritual)/festivals/page.js
-// Sits inside the (spiritual) route group, so it automatically gets
-// SpiritualNavbar + SpiritualFooter from src/app/(spiritual)/layout.js —
-// no extra layout wiring needed. URL resolves to /festivals.
-
 import React from 'react';
 import fs from 'fs';
 import path from 'path';
@@ -67,7 +28,7 @@ export const metadata = {
     ...canonicalMeta('/festivals'),
     title: 'Hindu Festivals 2026 & Muhurat | Adhyatmah',
     description:
-        'Full 2026 Hindu festival calendar — Diwali, Holi, Navratri, Raksha Bandhan, Janmashtami and more, with dates, significance and a link to check the exact Muhurat for your city.'
+        'Full Hindu festival calendar with dates, significance and puja vidhi for Diwali, Holi, Navratri, Raksha Bandhan and more, plus the exact muhurat for your city.'
 };
 
 export const dynamic = 'force-dynamic';

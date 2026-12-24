@@ -9,7 +9,7 @@ import InvoiceHistory from '@/components/_main/profile/invoice-history';
 
 // Meta information
 export const metadata = {
-  title: 'Invoice | adhyatmah- Your Order Details and Payment Confirmation',
+  title: 'My Orders & Invoices | Adhyatmah',
   applicationName: 'adhyatmah',
   authors: 'adhyatmah'
 };

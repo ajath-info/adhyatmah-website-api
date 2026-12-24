@@ -69,7 +69,14 @@ import { getPanchang, getPanchangCities } from '@/services/panchang-service';
 // Hero banner slides — auto-rotating, like the old site's moving banner.
 // Add more image paths here any time (drop the file in /public/images and
 // add its path) — the carousel below adapts automatically.
-const HERO_BANNERS = ['/images/panchang-hero-banner.png', '/images/panchang-hero-banner-2.png', '/images/panchang-hero-banner-3.png'];
+const HERO_BANNERS = ['/images/panchang-hero-banner.webp', '/images/panchang-hero-banner-2.webp', '/images/panchang-hero-banner-3.webp'];
+// Alt text for each banner above, in the same order (SEO: images must not be
+// left without descriptive alt). Keep this list the same length as HERO_BANNERS.
+const HERO_BANNER_ALTS = [
+    "Today's Panchang and Hindu calendar",
+    'Shubh muhurat for puja and ceremonies',
+    'Tithi, nakshatra and rahu kaal today'
+];
 const HERO_BANNER_INTERVAL_MS = 6000;
 
 const PANCHANG_THEME = {
@@ -1096,6 +1103,20 @@ export default function PanchangMuhurat() {
     // the start; purely visual, no data dependency
     const [bannerIndex, setBannerIndex] = useState(0);
     const [brokenSlides, setBrokenSlides] = useState(() => new Set());
+    // Speed: don't download every banner up-front. Slide 0 loads immediately (it is the LCP
+    // image); the next slide is mounted one step ahead so the crossfade still has an image
+    // ready, and the remaining slides are only fetched when they are about to be shown.
+    const [mountedSlides, setMountedSlides] = useState(() => new Set([0]));
+    useEffect(() => {
+        const nextIdx = (bannerIndex + 1) % HERO_BANNERS.length;
+        // current slide mounts right away (e.g. after a dot click); the next one waits a few
+        // seconds so it never competes with the first banner / page content for bandwidth
+        setMountedSlides((prev) => (prev.has(bannerIndex) ? prev : new Set(prev).add(bannerIndex)));
+        const preloadTimer = setTimeout(() => {
+            setMountedSlides((prev) => (prev.has(nextIdx) ? prev : new Set(prev).add(nextIdx)));
+        }, 3000);
+        return () => clearTimeout(preloadTimer);
+    }, [bannerIndex]);
     useEffect(() => {
         if (HERO_BANNERS.length <= 1) return undefined;
         const slideTimer = setInterval(() => {
@@ -1274,12 +1295,16 @@ export default function PanchangMuhurat() {
                     auto-skipped in rotation instead of showing a blank
                     frame) and crossfades between them. */}
                 <Box sx={{ position: 'absolute', inset: 0, overflow: 'hidden', borderRadius: 4, zIndex: 0 }}>
-                    {HERO_BANNERS.map((src, i) => (
+                    {HERO_BANNERS.map((src, i) => mountedSlides.has(i) && (
                         <Box
                             key={src}
                             component="img"
                             src={src}
-                            alt=""
+                            srcSet={`${src.replace('.webp', '-800.webp')} 800w, ${src} 1600w`}
+                            sizes="(max-width: 600px) 100vw, 1536px"
+                            alt={HERO_BANNER_ALTS[i] || ''}
+                            {...(i === 0 ? { fetchPriority: 'high' } : { loading: 'lazy' })}
+                            decoding="async"
                             onError={() =>
                                 setBrokenSlides((prev) => (prev.has(i) ? prev : new Set(prev).add(i)))
                             }
@@ -1335,7 +1360,7 @@ export default function PanchangMuhurat() {
                 </Box>
 
                 <Grid container spacing={3} alignItems="center" sx={{ position: 'relative', zIndex: 1 }}>
-                    <Grid item xs={12} md={7}>
+                    <Grid size={{ xs: 12, md: 7 }}>
                         <Stack direction="row" spacing={1.25} flexWrap="wrap" useFlexGap alignItems="center" sx={{ mb: 2 }}>
                             <Chip
                                 size="small"
@@ -1353,6 +1378,7 @@ export default function PanchangMuhurat() {
                             </Typography>
                         </Stack>
                         <Typography
+                            component="h1"
                             variant="h3"
                             sx={{
                                 color: PANCHANG_THEME.navy,
@@ -1362,10 +1388,10 @@ export default function PanchangMuhurat() {
                                 mb: 1.5
                             }}
                         >
-                            Aligned with the Sky, Today.
+                            Today&apos;s Panchang &amp; Shubh Muhurat
                         </Typography>
                         <Typography sx={{ color: PANCHANG_THEME.muted, maxWidth: 480, mb: 3 }}>
-                            Know your daily Panchang, auspicious timings and planetary positions.
+                            Aligned with the sky, today. Know your daily Panchang, auspicious timings and planetary positions.
                             Plan your day in harmony with the cosmic energies.
                         </Typography>
 
@@ -1507,7 +1533,7 @@ export default function PanchangMuhurat() {
                     {/* right column intentionally left empty — the banner photo
                         (moon, om, orbit icons, meditating figure) shows through
                         here; see backgroundImage on the hero Box above */}
-                    <Grid item xs={12} md={5} sx={{ display: { xs: 'none', md: 'block' } }} />
+                    <Grid size={{ xs: 12, md: 5 }} sx={{ display: { xs: 'none', md: 'block' } }} />
                 </Grid>
 
                 {/* floating "most auspicious time" card — overlaps the bottom-right
@@ -1567,7 +1593,7 @@ export default function PanchangMuhurat() {
             {loading ? (
                 <Grid container spacing={2}>
                     {Array.from({ length: 8 }).map((_, i) => (
-                        <Grid item xs={6} sm={3} md={1.5} key={i}>
+                        <Grid size={{ xs: 6, sm: 3, md: 1.5 }} key={i}>
                             <Skeleton variant="rounded" height={110} sx={{ borderRadius: 3 }} />
                         </Grid>
                     ))}
@@ -1867,7 +1893,7 @@ export default function PanchangMuhurat() {
                             </SectionHeading>
                             <Grid container spacing={2}>
                                 {panchang.dishaShoola && (
-                                    <Grid item xs={12} md={panchang.taraBala?.length || panchang.chandraBala?.length ? 4 : 12}>
+                                    <Grid size={{ xs: 12, md: panchang.taraBala?.length || panchang.chandraBala?.length ? 4 : 12 }}>
                                         <Card
                                             elevation={0}
                                             sx={{
@@ -1889,7 +1915,7 @@ export default function PanchangMuhurat() {
                                     </Grid>
                                 )}
                                 {(panchang.taraBala?.length > 0 || panchang.chandraBala?.length > 0) && (
-                                    <Grid item xs={12} md={panchang.dishaShoola ? 8 : 12}>
+                                    <Grid size={{ xs: 12, md: panchang.dishaShoola ? 8 : 12 }}>
                                         <Card
                                             elevation={0}
                                             sx={{
@@ -2175,7 +2201,7 @@ export default function PanchangMuhurat() {
                             p: { xs: 2.5, md: 3 },
                             borderRadius: 4,
                             border: `1px solid ${PANCHANG_THEME.panelBorder}`,
-                            backgroundImage: 'linear-gradient(var(--pm-img-tint), var(--pm-img-tint)), url(/images/newsletter-bg.png)',
+                            backgroundImage: 'linear-gradient(var(--pm-img-tint), var(--pm-img-tint)), url(/images/newsletter-bg.webp)',
                             backgroundSize: 'cover',
                             backgroundPosition: 'center',
                             backgroundRepeat: 'no-repeat',
@@ -2183,7 +2209,7 @@ export default function PanchangMuhurat() {
                             overflow: 'hidden'
                         }}
                     >
-                        <Grid item xs={12} md={5} sx={{ position: 'relative', zIndex: 1 }}>
+                        <Grid size={{ xs: 12, md: 5 }} sx={{ position: 'relative', zIndex: 1 }}>
                             <Typography sx={{ color: PANCHANG_THEME.navy, fontWeight: 700, fontSize: { xs: 16, md: 18 }, mb: 0.5 }}>
                                 Stay Updated with Cosmic Insights
                             </Typography>
@@ -2191,7 +2217,7 @@ export default function PanchangMuhurat() {
                                 Subscribe and never miss important updates, festivals and exclusive offers.
                             </Typography>
                         </Grid>
-                        <Grid item xs={12} md={4} sx={{ position: 'relative', zIndex: 1 }}>
+                        <Grid size={{ xs: 12, md: 4 }} sx={{ position: 'relative', zIndex: 1 }}>
                             <Stack direction="row" spacing={1}>
                                 <TextField
                                     size="small"
@@ -2224,7 +2250,7 @@ export default function PanchangMuhurat() {
                                 </Button>
                             </Stack>
                         </Grid>
-                        <Grid item xs={12} md={3} sx={{ position: 'relative', zIndex: 1 }}>
+                        <Grid size={{ xs: 12, md: 3 }} sx={{ position: 'relative', zIndex: 1 }}>
                             <Stack spacing={0.75}>
                                 {['Weekly Horoscope', 'Festival Alerts', 'Special Offers'].map((item) => (
                                     <Stack key={item} direction="row" spacing={1} alignItems="center">

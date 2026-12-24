@@ -27,7 +27,7 @@ export default function OrderDetail(props) {
     <Box>
       <HeaderBreadcrumbs
         admin
-        heading="Order details"
+        heading={order?.orderNo ? `Order #${order.orderNo}` : 'Order details'}
         links={[
           { name: 'Dashboard', href: '/admin/dashboard' },
           { name: 'Orders', href: '/admin/orders' },
@@ -60,5 +60,3 @@ export default function OrderDetail(props) {
     </Box>
   );
 }
-
-
