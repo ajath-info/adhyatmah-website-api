@@ -49,17 +49,17 @@ const IndiaGeoMap = lazy(() => import('./india-map'));
 const EnterpriseDataTables = lazy(() => import('./data-table'));
 
 const TABS = [
-  { key: 'overview', label: 'Overview', icon: <FiGrid size={15} /> },
-  { key: 'bookings', label: 'Bookings', icon: <FiCalendar size={15} /> },
-  { key: 'orders', label: 'Orders', icon: <FiShoppingBag size={15} /> },
-  { key: 'revenue', label: 'Revenue', icon: <MdCurrencyRupee size={15} /> },
-  { key: 'users', label: 'Users', icon: <FiUsers size={15} /> },
-  { key: 'pandits', label: 'Pandits', icon: <FiUserCheck size={15} /> },
-  { key: 'products', label: 'Products', icon: <FiBox size={15} /> },
-  { key: 'payments', label: 'Payments', icon: <FiCreditCard size={15} /> },
-  { key: 'geo', label: 'India Map', icon: <FiMap size={15} /> },
-  { key: 'realtime', label: 'Real-Time', icon: <FiActivity size={15} /> },
-  { key: 'tables', label: 'Data Tables', icon: <FiGrid size={15} /> },
+  { key: 'overview', label: 'Overview', icon: <FiGrid size={15} />, color: '#FB8B05' },
+  { key: 'bookings', label: 'Bookings', icon: <FiCalendar size={15} />, color: '#2563EB' },
+  { key: 'orders', label: 'Orders', icon: <FiShoppingBag size={15} />, color: '#059669' },
+  { key: 'revenue', label: 'Revenue', icon: <MdCurrencyRupee size={15} />, color: '#7C3AED' },
+  { key: 'users', label: 'Users', icon: <FiUsers size={15} />, color: '#0284C7' },
+  { key: 'pandits', label: 'Pandits', icon: <FiUserCheck size={15} />, color: '#D97706' },
+  { key: 'products', label: 'Products', icon: <FiBox size={15} />, color: '#DB2777' },
+  { key: 'payments', label: 'Payments', icon: <FiCreditCard size={15} />, color: '#4F46E5' },
+  { key: 'geo', label: 'India Map', icon: <FiMap size={15} />, color: '#0D9488' },
+  { key: 'realtime', label: 'Real-Time', icon: <FiActivity size={15} />, color: '#E11D48' },
+  { key: 'tables', label: 'Data Tables', icon: <FiGrid size={15} />, color: '#3B82F6' },
 ];
 
 const TabSkeleton = () => (
@@ -195,79 +195,162 @@ export default function EnterpriseAdminDashboard() {
         }}
       />
 
-      {/* Enterprise Header */}
-      <Stack
-        direction={{ xs: 'column', sm: 'row' }}
-        alignItems={{ xs: 'flex-start', sm: 'center' }}
-        justifyContent="space-between"
-        spacing={1.5}
-        sx={{ mb: 2 }}
+      {/* Vibrant Enterprise Hero Header */}
+      <Box
+        sx={{
+          position: 'relative',
+          overflow: 'hidden',
+          mb: 2.25,
+          p: { xs: 2.25, sm: 2.75 },
+          borderRadius: 3.5,
+          color: '#fff',
+          background: (t) =>
+            t.palette.mode === 'dark'
+              ? 'linear-gradient(125deg, #9A3412 0%, #C2410C 32%, #6D28D9 78%, #1E3A8A 100%)'
+              : 'linear-gradient(125deg, #FF7A00 0%, #FB8B05 34%, #EC4899 72%, #7C3AED 100%)',
+          boxShadow: (t) =>
+            t.palette.mode === 'dark'
+              ? '0 14px 36px rgba(109,40,217,0.32)'
+              : '0 14px 34px rgba(251,139,5,0.28)',
+          '&::before': {
+            content: '""',
+            position: 'absolute',
+            top: -60,
+            right: -40,
+            width: 240,
+            height: 240,
+            borderRadius: '50%',
+            background: 'radial-gradient(circle, rgba(255,255,255,0.24) 0%, transparent 70%)',
+            pointerEvents: 'none',
+          },
+          '&::after': {
+            content: '""',
+            position: 'absolute',
+            bottom: -70,
+            left: '28%',
+            width: 220,
+            height: 220,
+            borderRadius: '50%',
+            background: 'radial-gradient(circle, rgba(254,240,138,0.22) 0%, transparent 70%)',
+            pointerEvents: 'none',
+          },
+          '@keyframes livePulse': {
+            '0%, 100%': { opacity: 1, transform: 'scale(1)' },
+            '50%': { opacity: 0.45, transform: 'scale(1.35)' },
+          },
+        }}
       >
-        <Box>
-          <Stack direction="row" spacing={1} alignItems="center">
-            <Typography variant="h4" fontWeight={800} sx={{ letterSpacing: '-0.02em' }}>
-              Analytics Command Center
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          alignItems={{ xs: 'flex-start', sm: 'center' }}
+          justifyContent="space-between"
+          spacing={1.5}
+          sx={{ position: 'relative', zIndex: 1 }}
+        >
+          <Box>
+            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+              <Typography
+                variant="h4"
+                fontWeight={800}
+                sx={{ letterSpacing: '-0.02em', color: '#fff', textShadow: '0 2px 10px rgba(0,0,0,0.12)' }}
+              >
+                Analytics Command Center
+              </Typography>
+              <Chip
+                size="small"
+                clickable
+                onClick={() => setAutoRefresh((v) => !v)}
+                label={
+                  <Stack direction="row" spacing={0.6} alignItems="center">
+                    <Box
+                      sx={{
+                        width: 7,
+                        height: 7,
+                        borderRadius: '50%',
+                        bgcolor: autoRefresh ? '#34D399' : '#CBD5E1',
+                        ...(autoRefresh ? { animation: 'livePulse 1.6s ease-in-out infinite' } : {}),
+                      }}
+                    />
+                    <span>{autoRefresh ? 'LIVE' : 'PAUSED'}</span>
+                  </Stack>
+                }
+                sx={{
+                  height: 24,
+                  fontWeight: 700,
+                  fontSize: 10.5,
+                  bgcolor: 'rgba(255,255,255,0.2)',
+                  color: '#fff',
+                  backdropFilter: 'blur(8px)',
+                  border: '1px solid rgba(255,255,255,0.3)',
+                  '&:hover': { bgcolor: 'rgba(255,255,255,0.28)' },
+                }}
+              />
+            </Stack>
+            <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.9)', mt: 0.35 }}>
+              Real-time Adhyatmah intelligence across Puja Bookings, E-Commerce Orders, Pandits, Users & Payments
             </Typography>
-            <Chip
-              size="small"
-              label={autoRefresh ? 'LIVE' : 'PAUSED'}
-              clickable
-              onClick={() => setAutoRefresh((v) => !v)}
-              sx={{
-                height: 22,
-                fontWeight: 700,
-                fontSize: 10.5,
-                bgcolor: autoRefresh ? alpha('#10B981', 0.14) : alpha('#64748B', 0.14),
-                color: autoRefresh ? '#059669' : 'text.secondary',
-              }}
-            />
-          </Stack>
-          <Typography variant="body2" color="text.secondary">
-            Real-time Adhyatmah intelligence across Puja Bookings, E-Commerce Orders, Pandits, Users & Payments
-          </Typography>
-        </Box>
+          </Box>
 
-        <Stack direction="row" spacing={1} alignItems="center" className="no-print">
-          <Tooltip title="Refresh live data">
-            <IconButton
-              onClick={handleRefresh}
-              sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2 }}
+          <Stack direction="row" spacing={1} alignItems="center" className="no-print">
+            <Tooltip title="Refresh live data">
+              <IconButton
+                onClick={handleRefresh}
+                sx={{
+                  color: '#fff',
+                  bgcolor: 'rgba(255,255,255,0.16)',
+                  border: '1px solid rgba(255,255,255,0.32)',
+                  borderRadius: 2,
+                  backdropFilter: 'blur(8px)',
+                  '&:hover': { bgcolor: 'rgba(255,255,255,0.26)' },
+                }}
+              >
+                <FiRefreshCw size={16} />
+              </IconButton>
+            </Tooltip>
+            <Button
+              variant="outlined"
+              size="small"
+              startIcon={<FiPrinter size={14} />}
+              onClick={printDashboard}
+              sx={{
+                borderRadius: 2,
+                textTransform: 'none',
+                fontWeight: 600,
+                color: '#fff',
+                borderColor: 'rgba(255,255,255,0.45)',
+                bgcolor: 'rgba(255,255,255,0.12)',
+                backdropFilter: 'blur(8px)',
+                '&:hover': { borderColor: '#fff', bgcolor: 'rgba(255,255,255,0.24)' },
+              }}
             >
-              <FiRefreshCw size={16} />
-            </IconButton>
-          </Tooltip>
-          <Button
-            variant="outlined"
-            size="small"
-            startIcon={<FiPrinter size={14} />}
-            onClick={printDashboard}
-            sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
-          >
-            PDF / Print
-          </Button>
-          <Button
-            variant="contained"
-            size="small"
-            disabled={exporting}
-            startIcon={<FiDownload size={14} />}
-            onClick={(e) => setExportAnchor(e.currentTarget)}
-            sx={{
-              borderRadius: 2,
-              textTransform: 'none',
-              fontWeight: 700,
-              bgcolor: '#FB8B05',
-              '&:hover': { bgcolor: '#e07b00' },
-            }}
-          >
-            {exporting ? 'Exporting...' : 'Export'}
-          </Button>
-          <Menu anchorEl={exportAnchor} open={Boolean(exportAnchor)} onClose={() => setExportAnchor(null)}>
-            <MenuItem onClick={handleExportWorkbook}>Full Dashboard Excel (.xlsx)</MenuItem>
-            <MenuItem onClick={handleExportCsv}>KPI Summary CSV (.csv)</MenuItem>
-            <MenuItem onClick={() => { setExportAnchor(null); printDashboard(); }}>Print / Save as PDF</MenuItem>
-          </Menu>
+              PDF / Print
+            </Button>
+            <Button
+              variant="contained"
+              size="small"
+              disabled={exporting}
+              startIcon={<FiDownload size={14} />}
+              onClick={(e) => setExportAnchor(e.currentTarget)}
+              sx={{
+                borderRadius: 2,
+                textTransform: 'none',
+                fontWeight: 700,
+                bgcolor: '#FFFFFF',
+                color: '#EA580C',
+                boxShadow: '0 6px 16px rgba(0,0,0,0.18)',
+                '&:hover': { bgcolor: '#FFF7ED' },
+              }}
+            >
+              {exporting ? 'Exporting...' : 'Export'}
+            </Button>
+            <Menu anchorEl={exportAnchor} open={Boolean(exportAnchor)} onClose={() => setExportAnchor(null)}>
+              <MenuItem onClick={handleExportWorkbook}>Full Dashboard Excel (.xlsx)</MenuItem>
+              <MenuItem onClick={handleExportCsv}>KPI Summary CSV (.csv)</MenuItem>
+              <MenuItem onClick={() => { setExportAnchor(null); printDashboard(); }}>Print / Save as PDF</MenuItem>
+            </Menu>
+          </Stack>
         </Stack>
-      </Stack>
+      </Box>
 
       {/* Sticky Global Filter Bar */}
       <GlobalFilterBar
@@ -377,7 +460,32 @@ export default function EnterpriseAdminDashboard() {
           }}
         >
           {TABS.map((t) => (
-            <Tab key={t.key} value={t.key} label={t.label} icon={t.icon} iconPosition="start" />
+            <Tab
+              key={t.key}
+              value={t.key}
+              label={t.label}
+              icon={t.icon}
+              iconPosition="start"
+              sx={{
+                '& .MuiTab-iconWrapper, & > svg, & > *:first-of-type': {
+                  color: t.color,
+                },
+                '&:hover': {
+                  color: `${t.color} !important`,
+                  bgcolor: (th) => `${alpha(t.color, th.palette.mode === 'dark' ? 0.16 : 0.09)} !important`,
+                  '&::after': {
+                    backgroundColor: `${alpha(t.color, 0.42)} !important`,
+                  },
+                },
+                '&.Mui-selected': {
+                  color: `${t.color} !important`,
+                  bgcolor: (th) => `${alpha(t.color, th.palette.mode === 'dark' ? 0.16 : 0.1)} !important`,
+                  '&::after': {
+                    backgroundColor: `${t.color} !important`,
+                  },
+                },
+              }}
+            />
           ))}
         </Tabs>
       </Box>

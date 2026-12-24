@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import { Box, Button, Grid, Stack, Typography, useTheme } from '@mui/material';
+import { Box, Button, Grid, Stack, Typography, alpha, useTheme } from '@mui/material';
 import {
   FiActivity,
   FiAward,
@@ -41,10 +41,11 @@ export default function OverviewTab({ data, isLoading, isError, onRetry, onNavig
 
   const revOptions = buildChartOptions(theme, {
     chart: { type: 'area' },
-    colors: ['#FB8B05', '#1C6BD2', '#10B981'],
+    colors: ['#FB8B05', '#2563EB', '#10B981'],
+    stroke: { curve: 'smooth', width: 3 },
     fill: {
       type: 'gradient',
-      gradient: { shadeIntensity: 1, opacityFrom: 0.32, opacityTo: 0.04, stops: [0, 95] },
+      gradient: { shadeIntensity: 1, opacityFrom: 0.44, opacityTo: 0.05, stops: [0, 95] },
     },
     xaxis: { categories: trend.map((t) => t.label) },
     yaxis: { labels: { formatter: (v) => fmtCompactInr(v) } },
@@ -91,22 +92,51 @@ export default function OverviewTab({ data, isLoading, isError, onRetry, onNavig
 
   const funnelOpts = buildChartOptions(theme, {
     chart: { type: 'bar' },
-    colors: ['#FB8B05'],
-    plotOptions: { bar: { horizontal: true, borderRadius: 6, barHeight: '60%', isFunnel: true } },
+    colors: ['#7C3AED', '#2563EB', '#0EA5E9', '#FB8B05', '#10B981'],
+    plotOptions: {
+      bar: {
+        horizontal: true,
+        distributed: true,
+        borderRadius: 8,
+        barHeight: '62%',
+        isFunnel: true,
+      },
+    },
     xaxis: { categories: funnel.map((f) => f.stage) },
-    dataLabels: { enabled: true, style: { colors: ['#fff'], fontSize: '12px' } },
+    dataLabels: { enabled: true, style: { colors: ['#fff'], fontSize: '12px', fontWeight: 700 } },
     legend: { show: false },
   });
 
-  const renderGroup = (heading, items) => (
+  const renderGroup = (heading, accentColor, items) => (
     <Box key={heading}>
-      <Typography
-        variant="overline"
-        color="text.secondary"
-        sx={{ fontWeight: 700, letterSpacing: '0.08em', display: 'block', mb: 1.25 }}
-      >
-        {heading}
-      </Typography>
+      <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1.4 }}>
+        <Box
+          sx={{
+            width: 4,
+            height: 18,
+            borderRadius: 2,
+            background: `linear-gradient(180deg, ${accentColor} 0%, ${alpha(accentColor, 0.45)} 100%)`,
+          }}
+        />
+        <Typography
+          variant="overline"
+          sx={{
+            fontWeight: 800,
+            letterSpacing: '0.09em',
+            color: accentColor,
+            lineHeight: 1,
+          }}
+        >
+          {heading}
+        </Typography>
+        <Box
+          sx={{
+            flex: 1,
+            height: 1,
+            background: `linear-gradient(90deg, ${alpha(accentColor, 0.35)} 0%, transparent 100%)`,
+          }}
+        />
+      </Stack>
       <Grid container spacing={2}>
         {items.map((item) => (
           <Grid key={item.title} size={{ xs: 12, sm: 6, md: 4, lg: item.lg || 2.4 }}>
@@ -118,55 +148,55 @@ export default function OverviewTab({ data, isLoading, isError, onRetry, onNavig
   );
 
   return (
-    <Stack spacing={3}>
+    <Stack spacing={3.25}>
       {/* Revenue KPIs */}
-      {renderGroup('Revenue Pulse', [
-        { title: "Today's Revenue", ...k.todayRevenue, format: 'currency', color: '#FB8B05', icon: <MdCurrencyRupee size={17} /> },
+      {renderGroup('Revenue Pulse', '#FB8B05', [
+        { title: "Today's Revenue", ...k.todayRevenue, format: 'currency', color: '#FB8B05', icon: <MdCurrencyRupee size={18} /> },
         { title: 'Yesterday Revenue', ...k.yesterdayRevenue, format: 'currency', color: '#F59E0B', icon: <FiClock size={17} /> },
-        { title: 'Weekly Revenue', ...k.weeklyRevenue, format: 'currency', color: '#1C6BD2', icon: <FiTrendingUp size={17} /> },
+        { title: 'Weekly Revenue', ...k.weeklyRevenue, format: 'currency', color: '#2563EB', icon: <FiTrendingUp size={17} /> },
         { title: 'Monthly Revenue', ...k.monthlyRevenue, format: 'currency', color: '#10B981', icon: <FiActivity size={17} /> },
-        { title: 'Yearly Revenue', ...k.yearlyRevenue, format: 'currency', color: '#8B5CF6', icon: <FiAward size={17} /> },
+        { title: 'Yearly Revenue', ...k.yearlyRevenue, format: 'currency', color: '#7C3AED', icon: <FiAward size={17} /> },
       ])}
 
       {/* Bookings & Orders KPIs */}
-      {renderGroup('Bookings & Orders', [
+      {renderGroup('Bookings & Orders', '#2563EB', [
         { title: "Today's Bookings", ...k.todayBookings, color: '#FB8B05', icon: <FiCalendar size={17} />, onClick: () => onNavigateTab('bookings') },
         { title: 'Pending Bookings', ...k.pendingBookings, color: '#F59E0B', icon: <FiClock size={17} />, onClick: () => onNavigateTab('tables') },
         { title: 'Confirmed Bookings', ...k.confirmedBookings, color: '#0EA5E9', icon: <FiCheckCircle size={17} />, onClick: () => onNavigateTab('bookings') },
         { title: 'Completed Bookings', ...k.completedBookings, color: '#10B981', icon: <FiCheckCircle size={17} />, onClick: () => onNavigateTab('bookings') },
         { title: 'Cancelled Bookings', ...k.cancelledBookings, color: '#F43F5E', icon: <FiXCircle size={17} />, onClick: () => onNavigateTab('bookings') },
-        { title: "Today's Orders", ...k.todayOrders, color: '#1C6BD2', icon: <FiShoppingCart size={17} />, onClick: () => onNavigateTab('orders') },
-        { title: 'Pending Orders', ...k.pendingOrders, color: '#F59E0B', icon: <FiClock size={17} />, onClick: () => onNavigateTab('tables') },
-        { title: 'Completed Orders', ...k.completedOrders, color: '#10B981', icon: <FiCheckCircle size={17} />, onClick: () => onNavigateTab('orders') },
-        { title: 'Cancelled / Returned', ...k.cancelledOrders, color: '#F43F5E', icon: <FiRotateCcw size={17} />, onClick: () => onNavigateTab('orders') },
-        { title: 'Period Revenue', ...k.periodRevenue, format: 'currency', color: '#8B5CF6', icon: <FiTrendingUp size={17} />, onClick: () => onNavigateTab('revenue') },
+        { title: "Today's Orders", ...k.todayOrders, color: '#2563EB', icon: <FiShoppingCart size={17} />, onClick: () => onNavigateTab('orders') },
+        { title: 'Pending Orders', ...k.pendingOrders, color: '#D97706', icon: <FiClock size={17} />, onClick: () => onNavigateTab('tables') },
+        { title: 'Completed Orders', ...k.completedOrders, color: '#059669', icon: <FiCheckCircle size={17} />, onClick: () => onNavigateTab('orders') },
+        { title: 'Cancelled / Returned', ...k.cancelledOrders, color: '#E11D48', icon: <FiRotateCcw size={17} />, onClick: () => onNavigateTab('orders') },
+        { title: 'Period Revenue', ...k.periodRevenue, format: 'currency', color: '#7C3AED', icon: <FiTrendingUp size={17} />, onClick: () => onNavigateTab('revenue') },
       ])}
 
       {/* People & Catalog KPIs */}
-      {renderGroup('Community & Catalog', [
-        { title: 'Active Users', ...k.activeUsers, color: '#1C6BD2', icon: <FiUsers size={17} />, onClick: () => onNavigateTab('users') },
-        { title: 'New Users', ...k.newUsers, color: '#0EA5E9', icon: <FiUserPlus size={17} />, onClick: () => onNavigateTab('users') },
+      {renderGroup('Community & Catalog', '#10B981', [
+        { title: 'Active Users', ...k.activeUsers, color: '#2563EB', icon: <FiUsers size={17} />, onClick: () => onNavigateTab('users') },
+        { title: 'New Users', ...k.newUsers, color: '#0284C7', icon: <FiUserPlus size={17} />, onClick: () => onNavigateTab('users') },
         { title: 'Active Pandits', ...k.activePandits, color: '#FB8B05', icon: <FiUserCheck size={17} />, onClick: () => onNavigateTab('pandits') },
         { title: 'Verified Pandits', ...k.verifiedPandits, color: '#10B981', icon: <FiShield size={17} />, onClick: () => onNavigateTab('pandits') },
-        { title: 'Active Vendors', ...k.activeVendors, color: '#8B5CF6', icon: <FiShoppingBag size={17} />, onClick: () => onNavigateTab('pandits') },
-        { title: 'Products', ...k.products, color: '#EC4899', icon: <FiBox size={17} />, lg: 4, onClick: () => onNavigateTab('products') },
-        { title: 'Categories', ...k.categories, color: '#14B8A6', icon: <FiGrid size={17} />, lg: 4, onClick: () => onNavigateTab('products') },
-        { title: 'Brands', ...k.brands, color: '#64748B', icon: <FiLayers size={17} />, lg: 4, onClick: () => onNavigateTab('products') },
+        { title: 'Active Vendors', ...k.activeVendors, color: '#7C3AED', icon: <FiShoppingBag size={17} />, onClick: () => onNavigateTab('pandits') },
+        { title: 'Products', ...k.products, color: '#DB2777', icon: <FiBox size={17} />, lg: 4, onClick: () => onNavigateTab('products') },
+        { title: 'Categories', ...k.categories, color: '#0D9488', icon: <FiGrid size={17} />, lg: 4, onClick: () => onNavigateTab('products') },
+        { title: 'Brands', ...k.brands, color: '#4F46E5', icon: <FiLayers size={17} />, lg: 4, onClick: () => onNavigateTab('products') },
       ])}
 
       {/* Financial Health & Conversion KPIs */}
-      {renderGroup('Unit Economics, Payments & Conversion', [
-        { title: 'Avg Order Value', ...k.averageOrderValue, format: 'currency', color: '#1C6BD2', icon: <FiShoppingCart size={17} /> },
+      {renderGroup('Unit Economics, Payments & Conversion', '#7C3AED', [
+        { title: 'Avg Order Value', ...k.averageOrderValue, format: 'currency', color: '#2563EB', icon: <FiShoppingCart size={17} /> },
         { title: 'Avg Booking Value', ...k.averageBookingValue, format: 'currency', color: '#FB8B05', icon: <FiCalendar size={17} /> },
         { title: 'Avg Rating', ...k.averageRating, format: 'rating', color: '#F59E0B', icon: <FiStar size={17} />, note: `${k.averageRating?.count || 0} reviews` },
         { title: 'Commission Earned', ...k.commissionEarned, format: 'currency', color: '#10B981', icon: <FiPercent size={17} /> },
-        { title: 'Platform Revenue', ...k.platformRevenue, format: 'currency', color: '#8B5CF6', icon: <FiTrendingUp size={17} /> },
-        { title: 'Refund / Returned', ...k.refundAmount, format: 'currency', color: '#F43F5E', icon: <FiRotateCcw size={17} /> },
-        { title: 'Successful Payments', ...k.successfulPayments, color: '#10B981', icon: <FiCreditCard size={17} />, onClick: () => onNavigateTab('payments') },
+        { title: 'Platform Revenue', ...k.platformRevenue, format: 'currency', color: '#7C3AED', icon: <FiTrendingUp size={17} /> },
+        { title: 'Refund / Returned', ...k.refundAmount, format: 'currency', color: '#E11D48', icon: <FiRotateCcw size={17} /> },
+        { title: 'Successful Payments', ...k.successfulPayments, color: '#059669', icon: <FiCreditCard size={17} />, onClick: () => onNavigateTab('payments') },
         { title: 'Failed / Cancelled', ...k.failedPayments, color: '#F43F5E', icon: <FiXCircle size={17} />, onClick: () => onNavigateTab('payments') },
         { title: 'Repeat Customers', ...k.repeatCustomersPct, format: 'percent', color: '#0EA5E9', icon: <FiRepeat size={17} /> },
-        { title: 'Conversion Rate', ...k.conversionRate, format: 'percent', color: '#10B981', icon: <FiTrendingUp size={17} /> },
-        { title: 'Abandoned Checkout', ...k.abandonedCheckoutPct, format: 'percent', color: '#F59E0B', icon: <FiShoppingCart size={17} /> },
+        { title: 'Conversion Rate', ...k.conversionRate, format: 'percent', color: '#0D9488', icon: <FiTrendingUp size={17} /> },
+        { title: 'Abandoned Checkout', ...k.abandonedCheckoutPct, format: 'percent', color: '#D97706', icon: <FiShoppingCart size={17} /> },
         { title: 'Wallet Balance', ...k.walletBalance, color: '#64748B', icon: <FiCreditCard size={17} />, lg: 4 },
         { title: 'Pending Withdrawals', ...k.pendingWithdrawals, color: '#64748B', icon: <FiClock size={17} />, lg: 4 },
         { title: 'Completed Withdrawals', ...k.completedWithdrawals, color: '#64748B', icon: <FiCheckCircle size={17} />, lg: 4 },
@@ -178,13 +208,18 @@ export default function OverviewTab({ data, isLoading, isError, onRetry, onNavig
           <ChartCard
             title="Combined Revenue Trend"
             subtitle={`Orders + Puja Bookings · ${data?.range?.label || 'Selected Period'}`}
+            accentColor="#FB8B05"
             isLoading={isLoading}
             isError={isError}
             onRetry={onRetry}
             isEmpty={!trend.length}
             height={340}
             action={
-              <Button size="small" onClick={() => onNavigateTab('revenue')} sx={{ textTransform: 'none' }}>
+              <Button
+                size="small"
+                onClick={() => onNavigateTab('revenue')}
+                sx={{ textTransform: 'none', fontWeight: 700, color: '#FB8B05' }}
+              >
                 Full Revenue Report →
               </Button>
             }
@@ -206,6 +241,7 @@ export default function OverviewTab({ data, isLoading, isError, onRetry, onNavig
           <ChartCard
             title="Booking Funnel"
             subtitle="Progression from creation to completion"
+            accentColor="#7C3AED"
             isLoading={isLoading}
             isEmpty={!funnel.some((f) => f.count > 0)}
             height={340}
@@ -218,6 +254,7 @@ export default function OverviewTab({ data, isLoading, isError, onRetry, onNavig
           <ChartCard
             title="Orders by Status"
             subtitle="Live breakdown (fixed status keys)"
+            accentColor="#2563EB"
             isLoading={isLoading}
             isEmpty={!orderStatuses.some((s) => s.count > 0)}
             height={310}
@@ -230,6 +267,7 @@ export default function OverviewTab({ data, isLoading, isError, onRetry, onNavig
           <ChartCard
             title="Bookings by Status"
             subtitle="Puja & combo requests"
+            accentColor="#10B981"
             isLoading={isLoading}
             isEmpty={!bookingStatuses.some((s) => s.count > 0)}
             height={310}
@@ -242,15 +280,16 @@ export default function OverviewTab({ data, isLoading, isError, onRetry, onNavig
           <ChartCard
             title="Explore More Analytics"
             subtitle="Deep-dive reports powered by live MongoDB data"
+            accentColor="#DB2777"
             height={310}
           >
-            <Stack spacing={1.25} sx={{ mt: 0.5 }}>
+            <Stack spacing={1.1} sx={{ mt: 0.5 }}>
               {[
-                { tab: 'geo', icon: <FiMapPin size={16} />, label: 'Interactive India Geo Map', desc: 'Revenue, bookings & users by state' },
-                { tab: 'bookings', icon: <FiCalendar size={16} />, label: 'Booking Heatmap & Peak Hours', desc: '7×24 demand, languages & pandits' },
-                { tab: 'products', icon: <FiBox size={16} />, label: 'Inventory & Product Value', desc: 'Low stock, out of stock & top sellers' },
-                { tab: 'realtime', icon: <FiActivity size={16} />, label: 'Live Operations Feed', desc: 'Latest orders, bookings, reviews & carts' },
-                { tab: 'tables', icon: <FiGrid size={16} />, label: 'Enterprise Export Tables', desc: 'Search, sort, bulk export CSV/Excel' },
+                { tab: 'geo', color: '#0D9488', icon: <FiMapPin size={15} />, label: 'Interactive India Geo Map', desc: 'Revenue, bookings & users by state' },
+                { tab: 'bookings', color: '#2563EB', icon: <FiCalendar size={15} />, label: 'Booking Heatmap & Peak Hours', desc: '7×24 demand, languages & pandits' },
+                { tab: 'products', color: '#DB2777', icon: <FiBox size={15} />, label: 'Inventory & Product Value', desc: 'Low stock, out of stock & top sellers' },
+                { tab: 'realtime', color: '#E11D48', icon: <FiActivity size={15} />, label: 'Live Operations Feed', desc: 'Latest orders, bookings, reviews & carts' },
+                { tab: 'tables', color: '#7C3AED', icon: <FiGrid size={15} />, label: 'Enterprise Export Tables', desc: 'Search, sort, bulk export CSV/Excel' },
               ].map((link) => (
                 <Button
                   key={link.tab}
@@ -260,15 +299,37 @@ export default function OverviewTab({ data, isLoading, isError, onRetry, onNavig
                   sx={{
                     justifyContent: 'flex-start',
                     textAlign: 'left',
-                    py: 1.1,
-                    px: 1.5,
-                    borderRadius: 2,
+                    py: 1,
+                    px: 1.4,
+                    borderRadius: 2.25,
                     textTransform: 'none',
-                    borderColor: 'divider',
+                    borderColor: alpha(link.color, 0.25),
+                    bgcolor: (t) => alpha(link.color, t.palette.mode === 'dark' ? 0.1 : 0.045),
+                    transition: 'all 160ms ease',
+                    '&:hover': {
+                      transform: 'translateX(3px)',
+                      borderColor: link.color,
+                      bgcolor: (t) => alpha(link.color, t.palette.mode === 'dark' ? 0.18 : 0.1),
+                    },
                   }}
                 >
                   <Stack direction="row" spacing={1.25} alignItems="center">
-                    <Box sx={{ color: '#FB8B05', display: 'flex' }}>{link.icon}</Box>
+                    <Box
+                      sx={{
+                        width: 32,
+                        height: 32,
+                        borderRadius: 1.75,
+                        flexShrink: 0,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: '#fff',
+                        background: `linear-gradient(135deg, ${link.color} 0%, ${alpha(link.color, 0.78)} 100%)`,
+                        boxShadow: `0 4px 10px ${alpha(link.color, 0.32)}`,
+                      }}
+                    >
+                      {link.icon}
+                    </Box>
                     <Box>
                       <Typography variant="body2" fontWeight={700} color="text.primary">
                         {link.label}

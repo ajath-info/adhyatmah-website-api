@@ -71,14 +71,16 @@ export default function KpiCard({
 
   const sparkOptions = {
     chart: { type: 'area', sparkline: { enabled: true }, animations: { enabled: true, speed: 400 } },
-    stroke: { curve: 'smooth', width: 2 },
+    stroke: { curve: 'smooth', width: 2.2 },
     colors: [color],
     fill: {
       type: 'gradient',
-      gradient: { shadeIntensity: 1, opacityFrom: 0.36, opacityTo: 0.02, stops: [0, 100] },
+      gradient: { shadeIntensity: 1, opacityFrom: 0.48, opacityTo: 0.04, stops: [0, 100] },
     },
     tooltip: { enabled: false },
   };
+
+  const accent = unsupported ? '#64748B' : color;
 
   return (
     <Card
@@ -87,17 +89,27 @@ export default function KpiCard({
       sx={{
         position: 'relative',
         overflow: 'hidden',
-        p: compact ? 1.75 : 2.15,
+        p: compact ? 1.85 : 2.2,
         height: '100%',
         borderRadius: 3,
         cursor: onClick ? 'pointer' : 'default',
         border: '1px solid',
-        borderColor: (t) => alpha(t.palette.divider, t.palette.mode === 'dark' ? 0.25 : 0.45),
-        bgcolor: 'background.paper',
+        borderColor: (t) =>
+          unsupported
+            ? alpha(t.palette.divider, 0.35)
+            : alpha(accent, t.palette.mode === 'dark' ? 0.32 : 0.24),
+        background: (t) =>
+          unsupported
+            ? t.palette.mode === 'dark'
+              ? alpha('#1E293B', 0.6)
+              : '#F8FAFC'
+            : t.palette.mode === 'dark'
+              ? `linear-gradient(145deg, ${alpha(accent, 0.22)} 0%, ${alpha('#161C24', 0.96)} 58%, ${alpha(accent, 0.09)} 100%)`
+              : `linear-gradient(145deg, ${alpha(accent, 0.12)} 0%, #FFFFFF 58%, ${alpha(accent, 0.05)} 100%)`,
         boxShadow: (t) =>
           t.palette.mode === 'dark'
-            ? '0 4px 20px rgba(0,0,0,0.28)'
-            : '0 2px 12px rgba(15,23,42,0.04)',
+            ? `0 6px 22px ${alpha('#000000', 0.32)}`
+            : `0 4px 18px ${alpha(accent, 0.1)}`,
         transition: 'transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease',
         '&:before': {
           content: '""',
@@ -105,25 +117,37 @@ export default function KpiCard({
           top: 0,
           left: 0,
           right: 0,
-          height: 3,
-          bgcolor: unsupported ? 'text.disabled' : color,
-          opacity: unsupported ? 0.3 : 0.85,
+          height: 4,
+          background: unsupported
+            ? alpha('#64748B', 0.35)
+            : `linear-gradient(90deg, ${accent} 0%, ${alpha(accent, 0.55)} 100%)`,
+        },
+        '&:after': {
+          content: '""',
+          position: 'absolute',
+          top: -28,
+          right: -28,
+          width: 92,
+          height: 92,
+          borderRadius: '50%',
+          background: unsupported ? 'none' : `radial-gradient(circle, ${alpha(accent, 0.16)} 0%, transparent 70%)`,
+          pointerEvents: 'none',
         },
         '&:hover': {
-          transform: 'translateY(-3px)',
-          borderColor: alpha(color, 0.55),
+          transform: 'translateY(-4px)',
+          borderColor: alpha(accent, 0.65),
           boxShadow: (t) =>
             t.palette.mode === 'dark'
-              ? `0 10px 26px ${alpha(color, 0.16)}`
-              : `0 10px 26px ${alpha(color, 0.12)}`,
+              ? `0 12px 28px ${alpha(accent, 0.28)}`
+              : `0 12px 28px ${alpha(accent, 0.22)}`,
         },
       }}
     >
-      <Stack spacing={compact ? 1 : 1.25} sx={{ height: '100%', justifyContent: 'space-between' }}>
+      <Stack spacing={compact ? 1 : 1.25} sx={{ position: 'relative', zIndex: 1, height: '100%', justifyContent: 'space-between' }}>
         <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
           <Typography
             variant="caption"
-            fontWeight={600}
+            fontWeight={700}
             color="text.secondary"
             sx={{ textTransform: 'uppercase', letterSpacing: '0.04em', lineHeight: 1.2 }}
           >
@@ -131,15 +155,18 @@ export default function KpiCard({
           </Typography>
           <Box
             sx={{
-              width: compact ? 32 : 36,
-              height: compact ? 32 : 36,
-              borderRadius: 2,
+              width: compact ? 34 : 38,
+              height: compact ? 34 : 38,
+              borderRadius: 2.25,
               flexShrink: 0,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              bgcolor: alpha(unsupported ? '#64748B' : color, 0.12),
-              color: unsupported ? 'text.disabled' : color,
+              background: unsupported
+                ? alpha('#64748B', 0.18)
+                : `linear-gradient(135deg, ${accent} 0%, ${alpha(accent, 0.78)} 100%)`,
+              color: unsupported ? 'text.disabled' : '#FFFFFF',
+              boxShadow: unsupported ? 'none' : `0 6px 14px ${alpha(accent, 0.35)}`,
             }}
           >
             {icon}

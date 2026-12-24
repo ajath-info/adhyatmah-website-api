@@ -22,12 +22,12 @@ import ChartCard from './chart-card';
 import { fmtCompactInr, fmtInr, fmtNum } from './utils';
 
 const METRICS = [
-  { key: 'totalRevenue', label: 'Revenue', format: 'currency' },
-  { key: 'bookings', label: 'Bookings', format: 'number' },
-  { key: 'orders', label: 'Orders', format: 'number' },
-  { key: 'users', label: 'Users', format: 'number' },
-  { key: 'pandits', label: 'Pandits', format: 'number' },
-  { key: 'vendors', label: 'Vendors', format: 'number' },
+  { key: 'totalRevenue', label: 'Revenue', format: 'currency', color: '#FB8B05', scale: ['#FEF3C7', '#FDBA74', '#FB8B05', '#EA580C'] },
+  { key: 'bookings', label: 'Bookings', format: 'number', color: '#2563EB', scale: ['#E0F2FE', '#7DD3FC', '#0EA5E9', '#2563EB'] },
+  { key: 'orders', label: 'Orders', format: 'number', color: '#059669', scale: ['#D1FAE5', '#6EE7B7', '#10B981', '#059669'] },
+  { key: 'users', label: 'Users', format: 'number', color: '#7C3AED', scale: ['#EDE9FE', '#C4B5FD', '#8B5CF6', '#7C3AED'] },
+  { key: 'pandits', label: 'Pandits', format: 'number', color: '#D97706', scale: ['#FEF3C7', '#FCD34D', '#F59E0B', '#D97706'] },
+  { key: 'vendors', label: 'Vendors', format: 'number', color: '#DB2777', scale: ['#FCE7F3', '#F9A8D4', '#EC4899', '#DB2777'] },
 ];
 
 const normalizeKey = (name) =>
@@ -58,13 +58,13 @@ export default function IndiaGeoMap({ states = [], isLoading, isError, onRetry, 
   const getFill = (name) => {
     const row = stateLookup.get(normalizeKey(name));
     const val = Number(row?.[metric] || 0);
-    if (selectedState && normalizeKey(selectedState) === normalizeKey(name)) return '#1C6BD2';
+    if (selectedState && normalizeKey(selectedState) === normalizeKey(name)) return isDark ? '#38BDF8' : '#1E1B4B';
     if (val <= 0) return isDark ? '#273444' : '#E2E8F0';
     const ratio = Math.min(1, Math.sqrt(val / maxVal));
-    if (ratio < 0.2) return isDark ? '#7C2D12' : '#FFEDD5';
-    if (ratio < 0.45) return isDark ? '#B45309' : '#FDBA74';
-    if (ratio < 0.72) return '#FB8B05';
-    return '#EA580C';
+    if (ratio < 0.25) return isDark ? alpha(metricDef.scale[2], 0.38) : metricDef.scale[0];
+    if (ratio < 0.5) return isDark ? alpha(metricDef.scale[2], 0.62) : metricDef.scale[1];
+    if (ratio < 0.75) return metricDef.scale[2];
+    return metricDef.scale[3];
   };
 
   const formatMetric = (v) => (metricDef.format === 'currency' ? fmtInr(v) : fmtNum(v));
@@ -79,6 +79,7 @@ export default function IndiaGeoMap({ states = [], isLoading, isError, onRetry, 
         <ChartCard
           title="Interactive India Map"
           subtitle="Click any state to filter the entire dashboard"
+          accentColor={metricDef.color}
           isLoading={isLoading}
           isError={isError}
           onRetry={onRetry}
@@ -95,8 +96,9 @@ export default function IndiaGeoMap({ states = [], isLoading, isError, onRetry, 
                   sx={{
                     fontSize: 11,
                     fontWeight: metric === m.key ? 700 : 500,
-                    bgcolor: metric === m.key ? '#FB8B05' : alpha(theme.palette.text.primary, 0.06),
-                    color: metric === m.key ? '#fff' : 'text.primary',
+                    bgcolor: metric === m.key ? m.color : alpha(m.color, 0.1),
+                    color: metric === m.key ? '#fff' : m.color,
+                    '&:hover': { bgcolor: metric === m.key ? m.color : alpha(m.color, 0.2) },
                   }}
                 />
               ))}
@@ -170,7 +172,7 @@ export default function IndiaGeoMap({ states = [], isLoading, isError, onRetry, 
               <Typography variant="caption" color="text.secondary">
                 Low
               </Typography>
-              {['#FFEDD5', '#FDBA74', '#FB8B05', '#EA580C'].map((c) => (
+              {metricDef.scale.map((c) => (
                 <Box key={c} sx={{ width: 22, height: 8, borderRadius: 1, bgcolor: c }} />
               ))}
               <Typography variant="caption" color="text.secondary">
@@ -191,6 +193,7 @@ export default function IndiaGeoMap({ states = [], isLoading, isError, onRetry, 
         <ChartCard
           title={`State Ranking (${metricDef.label})`}
           subtitle="Click a row to cross-filter dashboard"
+          accentColor={metricDef.color}
           isLoading={isLoading}
           isEmpty={!sorted.length}
           height={460}
@@ -233,8 +236,8 @@ export default function IndiaGeoMap({ states = [], isLoading, isError, onRetry, 
                             mt: 0.5,
                             height: 4,
                             borderRadius: 2,
-                            bgcolor: alpha('#FB8B05', 0.14),
-                            '& .MuiLinearProgress-bar': { bgcolor: active ? '#1C6BD2' : '#FB8B05' },
+                            bgcolor: alpha(metricDef.color, 0.14),
+                            '& .MuiLinearProgress-bar': { bgcolor: active ? (isDark ? '#38BDF8' : '#1E1B4B') : metricDef.color },
                           }}
                         />
                       </TableCell>
