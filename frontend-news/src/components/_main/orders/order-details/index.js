@@ -20,7 +20,7 @@ export default function Details({ ...props }) {
   const { data, isLoading } = props;
   const user = data?.user;
   const shipping = user?.shippingAddress?.address ? user.shippingAddress : null;
-  const fCurrency = useCurrencyFormat('custom', data?.currency);
+  const fCurrency = useCurrencyFormat('custom', 'INR');
   return (
     <RootStyled gap={2}>
       <Card className="detail-card">
@@ -149,7 +149,7 @@ export default function Details({ ...props }) {
                   <strong>Status</strong>: {data?.status}
                 </Typography>
                 <Typography variant="body2" textTransform="capitalize">
-                  <strong>Shipping Fee</strong>: {fCurrency(data?.shipping * data?.conversionRate)}
+                  <strong>Shipping Fee</strong>: {fCurrency(data?.shipping * (Number(data?.conversionRate) || 1))}
                 </Typography>
                 <Typography variant="body2">
                   <strong>Order Date</strong>:{' '}

@@ -4,14 +4,13 @@ import numeral from 'numeral';
 // ----------------------------------------------------------------------
 
 const locale = 'en-IN';
-export function fCurrency(number, cur) {
-  const code = !cur || String(cur).toUpperCase() === 'USD' ? 'INR' : cur;
+export function fCurrency(number) {
   const currency = new Intl.NumberFormat(locale, {
     style: 'currency',
-    currency: code
+    currency: 'INR'
   });
 
-  return currency.format(Number(number || 0)).replace(/\$/g, '₹');
+  return currency.format(Number(number || 0));
 }
 
 export function fPercent(number) {

@@ -29,8 +29,8 @@ TableCard.propTypes = {
 export default function TableCard({ ...props }) {
   const { data, isLoading } = props;
   const items = data?.items || [];
-  const fCurrency = useCurrencyFormat('custom', data?.currency);
-  const conversionRate = data?.conversionRate;
+  const fCurrency = useCurrencyFormat('custom', 'INR');
+  const conversionRate = Number(data?.conversionRate) || 1;
 
   const groupedItems = Object.values(
     (items || []).reduce((acc, item) => {
@@ -68,7 +68,7 @@ export default function TableCard({ ...props }) {
               data={grp}
               isLoading={isLoading}
               conversionRate={conversionRate}
-              currency={data?.currency}
+              currency="INR"
             />
 
             {/* Courier Info */}

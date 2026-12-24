@@ -83,7 +83,7 @@ export default function RazorpayCheckout({
       const options = {
         key: orderData.keyId,
         amount: orderData.amount,
-        currency: orderData.currency,
+        currency: 'INR',
         name: 'Adhyatmah',
         description: `Payment for ${orderData.serviceName}`,
         order_id: orderData.orderId,

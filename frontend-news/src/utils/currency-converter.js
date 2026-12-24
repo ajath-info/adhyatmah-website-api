@@ -45,15 +45,14 @@ export const formatCurrency = (amount, currency = 'INR', locale = 'en-IN') => {
   }
 
   try {
-    const code = !currency || String(currency).toUpperCase() === 'USD' ? 'INR' : currency;
     const formatter = new Intl.NumberFormat(locale, {
       style: 'currency',
-      currency: code,
+      currency: 'INR',
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     });
-    
-    return formatter.format(amount).replace(/\$/g, '₹');
+
+    return formatter.format(amount);
   } catch (error) {
     // Fallback formatting if Intl.NumberFormat fails
     return `₹${amount.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

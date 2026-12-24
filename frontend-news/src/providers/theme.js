@@ -60,9 +60,9 @@ export default function MuiThemeProvider({
       initializeSettings({
         cloudName,
         uploadPreset: preset,
-        baseCurrency,
-        rate: isInitialized ? rate : 1,
-        currency: isInitialized ? currency : baseCurrency
+        baseCurrency: 'INR',
+        rate: 1,
+        currency: 'INR'
       })
     );
 

@@ -41,10 +41,9 @@ TableDetails.propTypes = {
       price: PropTypes.number
     })
   ).isRequired,
-  currency: PropTypes.string,
   conversionRate: PropTypes.number,
   isLoading: PropTypes.bool.isRequired,
-  currency: PropTypes.string.isRequired
+  currency: PropTypes.string
 };
 
 const ThumbImgStyle = styled(Box)(({ theme }) => ({
@@ -57,8 +56,9 @@ const ThumbImgStyle = styled(Box)(({ theme }) => ({
   overflow: 'hidden'
 }));
 export default function TableDetails({ ...props }) {
-  const { data, isLoading, conversionRate, currency } = props;
-  const fCurrency = useCurrencyFormat('custom', currency);
+  const { data, isLoading, conversionRate } = props;
+  const rate = Number(conversionRate) || 1;
+  const fCurrency = useCurrencyFormat('custom', 'INR');
 
   const sortedProducts = (data || []).sort((a, b) =>
     a.deliveryType === 'physical' && b.deliveryType !== 'physical'
@@ -166,7 +166,7 @@ export default function TableDetails({ ...props }) {
                   {isLoading ? (
                     <Skeleton variant="text" width={100} />
                   ) : (
-                    fCurrency((row?.salePrice || row?.price) * conversionRate)
+                    fCurrency((row?.salePrice || row?.price) * rate)
                   )}
                 </TableCell>
               </TableRow>

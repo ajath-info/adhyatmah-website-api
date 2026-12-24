@@ -44,8 +44,6 @@ const createOrder = async (req, res) => {
     const {
       items,
       user,
-      currency,
-      conversionRate,
       paymentMethod,
       paymentId,
       couponCode,
@@ -56,6 +54,8 @@ const createOrder = async (req, res) => {
       trackingId,
       trackingLink,
     } = req.body;
+    const currency = "INR";
+    const conversionRate = 1;
 
     const existingUser = await User.findOne({ email: user.email });
 

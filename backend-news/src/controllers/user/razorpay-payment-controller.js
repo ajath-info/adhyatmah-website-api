@@ -20,7 +20,8 @@ const createBookingPayment = async (req, res) => {
       });
     }
 
-    const { bookingId, currency = 'INR' } = req.body;
+    const { bookingId } = req.body;
+    const currency = 'INR';
 
     // Validate required fields
     if (!bookingId) {

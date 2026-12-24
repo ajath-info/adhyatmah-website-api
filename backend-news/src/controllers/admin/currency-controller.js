@@ -67,11 +67,34 @@ const getCurrency = async (req, res) => {
 /*  Create New Currency */
 const createCurrency = async (req, res) => {
   try {
-    if (req.body.base === true) {
-      await Currency.updateMany({}, { base: false });
+    const requestedCode = String(req.body?.code || "").trim().toUpperCase();
+    if (requestedCode !== "INR") {
+      return res.status(400).json({
+        success: false,
+        message: "Only INR (₹) currency is supported on this platform.",
+      });
     }
 
-    const newCurrency = await Currency.create(req.body);
+    const existingInr = await Currency.findOne({ code: "INR" });
+    if (existingInr) {
+      return res.status(400).json({
+        success: false,
+        message: "INR (₹) currency already exists.",
+      });
+    }
+
+    const newCurrency = await Currency.create({
+      ...req.body,
+      code: "INR",
+      name: "Indian Rupee",
+      country: "India",
+      base: true,
+      rate: 1,
+      rateType: "default",
+      status: "active",
+    });
+
+    await Currency.updateMany({ _id: { $ne: newCurrency._id } }, { base: false });
 
     res.status(201).json({
       success: true,
@@ -85,13 +108,38 @@ const createCurrency = async (req, res) => {
 /*  Update Currency */
 const updateCurrency = async (req, res) => {
   try {
-    if (req.body.base === true) {
-      await Currency.updateMany({}, { base: false });
+    const existing = await Currency.findById(req.params.cid);
+    if (!existing) {
+      return res.status(404).json({
+        success: false,
+        message: "Currency not found.",
+      });
     }
+
+    const requestedCode = req.body?.code
+      ? String(req.body.code).trim().toUpperCase()
+      : existing.code.toUpperCase();
+    if (existing.code.toUpperCase() !== "INR" || requestedCode !== "INR") {
+      return res.status(400).json({
+        success: false,
+        message: "Only INR (₹) currency is supported on this platform.",
+      });
+    }
+
+    await Currency.updateMany({ _id: { $ne: existing._id } }, { base: false });
 
     const updatedCurrency = await Currency.findByIdAndUpdate(
       req.params.cid,
-      req.body,
+      {
+        ...req.body,
+        code: "INR",
+        name: "Indian Rupee",
+        country: "India",
+        base: true,
+        rate: 1,
+        rateType: "default",
+        status: "active",
+      },
       {
         new: true,
       }
@@ -109,9 +157,21 @@ const updateCurrency = async (req, res) => {
 /*  Delete Currency */
 const deleteCurrency = async (req, res) => {
   try {
-    const currency = await Currency.findByIdAndDelete(req.params.cid, {
-      ...req.body,
-    });
+    const existing = await Currency.findById(req.params.cid);
+    if (!existing) {
+      return res.status(404).json({
+        success: false,
+        message: "Currency not found.",
+      });
+    }
+    if (existing.code.toUpperCase() === "INR" || existing.base === true) {
+      return res.status(400).json({
+        success: false,
+        message: "INR base currency cannot be deleted.",
+      });
+    }
+
+    const currency = await Currency.findByIdAndDelete(req.params.cid);
 
     res.status(204).json({
       success: true,

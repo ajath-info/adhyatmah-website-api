@@ -7,6 +7,7 @@ const getUserCurrencies = async (req, res) => {
       {
         $match: {
           status: "active",
+          code: "INR",
         },
       },
       {
@@ -19,16 +20,29 @@ const getUserCurrencies = async (req, res) => {
         },
       },
       {
-        $sort: { base: -1 }, // true (1) will come before false (0)
+        $sort: { base: -1 },
       },
     ]);
 
-    const data = await fetch(
-      "https://api.exchangerate-api.com/v4/latest/INR"
-    ).then((res) => res.json());
-    const mapped = currencies.map((v) => {
-      return { ...v, rate: v.rate || data.rates[v.code] };
-    });
+    const mapped = currencies.length
+      ? currencies.map((v) => ({
+          ...v,
+          code: "INR",
+          name: v.name || "Indian Rupee",
+          country: v.country || "India",
+          base: true,
+          rate: 1,
+        }))
+      : [
+          {
+            name: "Indian Rupee",
+            code: "INR",
+            country: "India",
+            base: true,
+            rate: 1,
+          },
+        ];
+
     res.status(200).json({
       success: true,
       data: mapped,

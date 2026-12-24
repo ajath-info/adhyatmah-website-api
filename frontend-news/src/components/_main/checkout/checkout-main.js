@@ -156,8 +156,8 @@ const CheckoutMain = ({ isActiveStripe, isActivePaypal, paypalClientId, isActive
         user: values,
         totalItems,
         couponCode,
-        currency,
-        conversionRate: rate,
+        currency: 'INR',
+        conversionRate: 1,
         shipping: Number(shipping) || 0
       };
 
@@ -220,7 +220,7 @@ const CheckoutMain = ({ isActiveStripe, isActivePaypal, paypalClientId, isActive
       try {
         const { client_secret: clientSecret } = await api.paymentIntents(
           cCurrency(totalWithDiscount || checkout.total),
-          currency
+          'INR'
         );
 
         // For now, just process the order without Stripe integration
@@ -248,8 +248,8 @@ const CheckoutMain = ({ isActiveStripe, isActivePaypal, paypalClientId, isActive
         couponCode,
         shipping: Number(shipping) || 0,
         paymentId,
-        currency,
-        conversionRate: rate
+        currency: 'INR',
+        conversionRate: 1
       });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -267,14 +267,14 @@ const CheckoutMain = ({ isActiveStripe, isActivePaypal, paypalClientId, isActive
 
     try {
       // Create Razorpay order
-      const orderResponse = await api.createRazorpayOrder(cCurrency(totalWithDiscount || checkout.total), currency);
+      const orderResponse = await api.createRazorpayOrder(cCurrency(totalWithDiscount || checkout.total), 'INR');
 
       if (orderResponse.success) {
         // Initialize Razorpay payment
         const options = {
           key: razorpayKeyId,
           amount: orderResponse.amount,
-          currency: orderResponse.currency,
+          currency: 'INR',
           name: 'Adhyatmah',
           description: 'Order Payment',
           order_id: orderResponse.order_id,
@@ -301,8 +301,8 @@ const CheckoutMain = ({ isActiveStripe, isActivePaypal, paypalClientId, isActive
               paymentId: response.razorpay_payment_id,
               orderId: response.razorpay_order_id,
               signature: response.razorpay_signature,
-              currency,
-              conversionRate: rate,
+              currency: 'INR',
+              conversionRate: 1,
               amount: cCurrency(totalWithDiscount || checkout.total)
             };
 
@@ -406,7 +406,7 @@ const CheckoutMain = ({ isActiveStripe, isActivePaypal, paypalClientId, isActive
                   <PayPalScriptProvider
                     options={{
                       'client-id': paypalClientId,
-                      currency: currency,
+                      currency: 'INR',
                       'disable-funding': 'paylater',
                       vault: true,
                       intent: 'capture'
@@ -419,7 +419,7 @@ const CheckoutMain = ({ isActiveStripe, isActivePaypal, paypalClientId, isActive
                       isValid={isValid}
                       formik={formik}
                       couponCode={couponCode}
-                      currency={currency}
+                      currency="INR"
                     />
                   </PayPalScriptProvider>
                 ) : (

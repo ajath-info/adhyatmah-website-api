@@ -17,7 +17,7 @@ const getMainSettings = async (req, res) => {
       success: true,
       data: {
         ...settings.main,
-        baseCurrency: currency.code || "INR",
+        baseCurrency: "INR",
         cloudName: settings.general.cloudinary.cloudName,
         preset: settings.general.cloudinary.preset,
         favicon: settings.branding?.favicon,

@@ -9,8 +9,8 @@ const initialState = {
   direction: 'ltr',
   openSidebar: false,
   fontFamily: 'figtree',
-  currency: '',
-  baseCurrency: '',
+  currency: 'INR',
+  baseCurrency: 'INR',
   rate: 1,
   cloudName: '',
   uploadPreset: '',
@@ -31,18 +31,18 @@ const slice = createSlice({
     setDirection(state, action) {
       state.direction = action.payload;
     },
-    handleChangeCurrency(state, action) {
-      state.currency = action.payload.currency;
-      state.baseCurrency = action.payload.baseCurrency;
-      state.rate = action.payload.rate;
+    handleChangeCurrency(state) {
+      state.currency = 'INR';
+      state.baseCurrency = 'INR';
+      state.rate = 1;
     },
 
     initializeSettings: (state, action) => {
       state.cloudName = action.payload.cloudName;
       state.uploadPreset = action.payload.uploadPreset;
-      state.currency = action.payload.currency;
-      state.baseCurrency = action.payload.baseCurrency;
-      state.rate = action.payload.rate;
+      state.currency = 'INR';
+      state.baseCurrency = 'INR';
+      state.rate = 1;
       state.isInitialized = true;
     }
   }

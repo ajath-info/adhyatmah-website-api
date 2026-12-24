@@ -4,7 +4,8 @@ const Settings = require("../../models/Settings");
 /*    Create a Razorpay Order for General Payments  */
 const createRazorpayOrder = async (req, res) => {
   try {
-    const { amount, currency = "INR" } = req.body;
+    const { amount } = req.body;
+    const currency = "INR";
 
     const settings = await Settings.findOne({});
     if (!settings || !settings.general || !settings.general.razorpay) {

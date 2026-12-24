@@ -5926,9 +5926,9 @@ const initializePayment = async (req, res) => {
       addressId,
       accessToken,
       email,
-      currency = "INR",
       provider = "razorpay",
     } = req.body;
+    const currency = "INR";
 
     // Validate input
     if (!cartId || !addressId || !accessToken || !email) {

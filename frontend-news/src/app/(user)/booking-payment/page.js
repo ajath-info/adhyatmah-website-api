@@ -24,7 +24,7 @@ function BookingPayment() {
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [currency, setCurrency] = useState('INR');
+  const currency = 'INR';
 
   const bookingId = searchParams.get('bookingId');
 
@@ -116,9 +116,8 @@ function BookingPayment() {
 
           <FormControl fullWidth sx={{ mb: 3 }}>
             <InputLabel>Currency</InputLabel>
-            <Select value={currency} label="Currency" onChange={(e) => setCurrency(e.target.value)}>
+            <Select value={currency} label="Currency" disabled>
               <MenuItem value="INR">INR (Indian Rupee ₹)</MenuItem>
-              <MenuItem value="EUR">EUR (Euro)</MenuItem>
             </Select>
           </FormControl>
 

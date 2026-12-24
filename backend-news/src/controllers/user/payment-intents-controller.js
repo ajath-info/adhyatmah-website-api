@@ -4,7 +4,7 @@ const Settings = require("../../models/Settings");
 /*    Create a Payment Intent  */
 const createPaymentIntent = async (req, res) => {
   try {
-    const { amount, currency } = req.body;
+    const { amount } = req.body;
 
     const settings = await Settings.findOne({});
     if (!settings || !settings.general || !settings.general.stripe) {
@@ -18,7 +18,7 @@ const createPaymentIntent = async (req, res) => {
 
     const paymentIntent = await stripe.paymentIntents.create({
       amount: amount * 100,
-      currency: currency.toLowerCase(),
+      currency: "inr",
     });
 
     return res.status(201).json({ client_secret: paymentIntent.client_secret });

@@ -388,7 +388,8 @@ const createBookingPayment = async (req, res) => {
       });
     }
 
-    const { bookingId, currency = "INR", provider = "razorpay" } = req.body;
+    const { bookingId, provider = "razorpay" } = req.body;
+    const currency = "INR";
 
     if (!bookingId) {
       return res.status(400).json({
