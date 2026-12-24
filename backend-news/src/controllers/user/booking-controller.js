@@ -1383,7 +1383,7 @@ const getPanditProfile = async (req, res) => {
 
     const vendor = await User.findById(vendorId)
       .select(
-        "firstName lastName email image gender language phone about cover address city zip country state experience role status services gotra veda pankti shakha sutra pravar aadhar dateOfBirth experience, referral_code"
+        "firstName lastName email image gender language phone about cover address city zip country state experience role status services gotra veda pankti shakha sutra pravar dateOfBirth referral_code"
       )
       .populate({
         path: "services",
@@ -1436,7 +1436,6 @@ const getPanditProfile = async (req, res) => {
             _id: vendor.cover._id || null,
             url: vendor.cover.url
           } : null,
-          aadhar: vendor.aadhar || null,
           gotra: vendor.gotra || null,
           veda: vendor.veda || null,
           pankti: vendor.pankti || null,

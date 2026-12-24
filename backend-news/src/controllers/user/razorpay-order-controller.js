@@ -24,15 +24,7 @@ const createRazorpayOrder = async (req, res) => {
     if (!razorpayKeyId || !razorpayKeySecret) {
       razorpayKeyId = process.env.RAZORPAY_KEY_ID;
       razorpayKeySecret = process.env.RAZORPAY_KEY_SECRET;
-      isActive = true; // Enable if env vars are available
-    }
-
-    // Final fallback to hardcoded test credentials
-    if (!razorpayKeyId || !razorpayKeySecret) {
-      razorpayKeyId = process.env.RAZORPAY_KEY_ID;
-      razorpayKeySecret = process.env.RAZORPAY_KEY_SECRET;
-      isActive = true;
-      console.log("[Razorpay] Using fallback test credentials");
+      isActive = Boolean(razorpayKeyId && razorpayKeySecret);
     }
 
     // Check if Razorpay is active
@@ -139,7 +131,7 @@ const verifyRazorpayPayment = async (req, res) => {
 
     // Get settings
     const settings = await Settings.findOne({});
-    let razorpayKeySecret = "XLboVz3YHI0FTt930ny3kT35"; // Default fallback
+    let razorpayKeySecret = null;
 
     if (
       settings &&
@@ -152,6 +144,13 @@ const verifyRazorpayPayment = async (req, res) => {
       razorpayKeySecret = process.env.RAZORPAY_KEY_SECRET;
     }
 
+    if (!razorpayKeySecret) {
+      return res.status(400).json({
+        success: false,
+        message: "Razorpay credentials not configured",
+      });
+    }
+
     // Create signature for verification
     const crypto = require("crypto");
     const expectedSignature = crypto
@@ -159,8 +158,12 @@ const verifyRazorpayPayment = async (req, res) => {
       .update(`${razorpay_order_id}|${razorpay_payment_id}`)
       .digest("hex");
 
-    // Verify signature
-    const isValid = expectedSignature === razorpay_signature;
+    // Verify signature (timing-safe comparison)
+    const expectedBuf = Buffer.from(expectedSignature, "utf8");
+    const receivedBuf = Buffer.from(String(razorpay_signature), "utf8");
+    const isValid =
+      expectedBuf.length === receivedBuf.length &&
+      crypto.timingSafeEqual(expectedBuf, receivedBuf);
 
     if (isValid) {
       console.log(
@@ -216,21 +219,18 @@ const testRazorpayConfig = async (req, res) => {
           hasKeyId: !!razorpayKeyId,
           hasKeySecret: !!razorpayKeySecret,
           keyIdPreview: razorpayKeyId
-            ? `${razorpayKeyId.substring(0, 6)}...${razorpayKeyId.substring(
-                -4
-              )}`
+            ? `${razorpayKeyId.slice(0, 6)}...${razorpayKeyId.slice(-4)}`
             : null,
         },
         environment: {
           hasKeyId: !!envKeyId,
           hasKeySecret: !!envKeySecret,
           keyIdPreview: envKeyId
-            ? `${envKeyId.substring(0, 6)}...${envKeyId.substring(-4)}`
+            ? `${envKeyId.slice(0, 6)}...${envKeyId.slice(-4)}`
             : null,
         },
         fallback: {
-          usingDefault: !razorpayKeyId && !envKeyId,
-          defaultKeyId: "rzp_test_RommAf968XGDuV",
+          usingDefault: false,
         },
       },
     });

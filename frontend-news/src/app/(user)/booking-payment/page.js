@@ -18,6 +18,7 @@ import {
   MenuItem
 } from '@mui/material';
 import { MdPayment, MdArrowBack } from 'react-icons/md';
+import { getToken } from '@/services/http';
 
 function BookingPayment() {
   const router = useRouter();
@@ -38,7 +39,7 @@ function BookingPayment() {
     setError(null);
 
     try {
-      const token = localStorage.getItem('accessToken');
+      const token = getToken() || localStorage.getItem('accessToken');
       if (!token) {
         setError('Please log in to make payment');
         setLoading(false);
@@ -54,15 +55,25 @@ function BookingPayment() {
         },
         body: JSON.stringify({
           bookingId: bookingId,
-          currency: currency
+          currency: 'INR',
+          provider: 'razorpay'
         })
       });
 
       const data = await response.json();
 
       if (data.error === false) {
-        // Redirect to Stripe payment page
-        window.location.href = data.payload.payment_url;
+        const paymentUrl =
+          data.payload?.razorpay?.payment_link?.short_url ||
+          data.payload?.payment_link?.short_url ||
+          data.payload?.razorpay?.payment_link?.long_url ||
+          data.payload?.payment_url;
+
+        if (paymentUrl) {
+          window.location.href = paymentUrl;
+        } else {
+          setError('Payment link could not be generated. Please try again or contact support.');
+        }
       } else {
         setError(data.message || 'Failed to initialize payment');
       }
@@ -98,7 +109,7 @@ function BookingPayment() {
               Complete Your Payment
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              Secure payment powered by Stripe
+              Secure payment powered by Razorpay
             </Typography>
           </Box>
 
@@ -138,7 +149,7 @@ function BookingPayment() {
           </Box>
 
           <Typography variant="body2" color="text.secondary" sx={{ mt: 3, textAlign: 'center' }}>
-            You will be redirected to a secure Stripe checkout page to complete your payment.
+            You will be redirected to a secure Razorpay checkout page to complete your payment in INR (₹).
           </Typography>
         </CardContent>
       </Card>
