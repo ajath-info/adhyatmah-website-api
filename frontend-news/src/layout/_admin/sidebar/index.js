@@ -66,7 +66,7 @@ export const navlinks = [
     isSearch: true,
     children: [
       {
-        id: 15,
+        id: 151,
         title: 'Parent Categories',
         slug: 'categories',
         icon: <TbCategory2 />,
@@ -181,7 +181,7 @@ export const navlinks = [
     isSearch: true
   },
   {
-    id: 205,
+    id: 210,
     title: 'Shops',
     slug: 'product-shops',
     icon: <HiOutlineShoppingBag />,
@@ -396,7 +396,36 @@ export default function Sidebar({ handleDrawerToggle, open }) {
   React.useEffect(() => {
     setActive(pathname);
     setInitial(true);
+    // Auto-expand the parent menu that contains the active route
+    const matchParent = navlinks.find(
+      (item) =>
+        Array.isArray(item.children) &&
+        item.children.some((v) => pathname === '/admin/' + v.slug || pathname.startsWith('/admin/' + v.slug + '/'))
+    );
+    if (matchParent) {
+      setExpanded((prev) => ({ ...prev, [matchParent.id]: true }));
+    }
   }, [pathname]);
+
+  const isRouteActive = (slug) => {
+    if (!slug || !initial) return false;
+    const href = '/admin/' + slug;
+    return active === href || active.startsWith(href + '/');
+  };
+
+  const isChildRouteActive = (child, siblings = []) => {
+    if (!child?.slug || !initial) return false;
+    const href = '/admin/' + child.slug;
+    if (active === href) return true;
+    if (!active.startsWith(href + '/')) return false;
+    // Defer to a more specific sibling (e.g. "puja-combos/add" over "puja-combos", or "settings/main" over "settings")
+    return !siblings.some((sib) => {
+      if (sib.id === child.id || !sib.slug) return false;
+      const sibHref = '/admin/' + sib.slug;
+      return sibHref.length > href.length && (active === sibHref || active.startsWith(sibHref + '/'));
+    });
+  };
+
   const handleClick = (e, item) => {
     setHoveredItem(item.id);
     setAnchorEl(e.currentTarget);
@@ -461,197 +490,300 @@ export default function Sidebar({ handleDrawerToggle, open }) {
         >
           <List
             sx={{
-              px: 1.5,
-              gap: 1,
+              px: 1.25,
+              gap: 0.5,
               display: 'flex',
               flexDirection: 'column',
-              py: 2
+              py: 1.75
             }}
           >
-            {navlinks.map((item) => (
-              <div key={item.id}>
-                <ListItem
-                  disablePadding
-                  sx={{
-                    display: 'block',
-                    borderRadius: '8px',
-                    border: `1px solid transparent`,
-                    ...((((pathname.startsWith('/admin/' + item.slug) ||
-                      Boolean(item.children?.some((v) => pathname.startsWith('/admin/' + v.slug)))) &&
-                      initial) ||
-                      (open && expanded[item.id])) && {
-                      bgcolor: (theme) => alpha(theme.palette.primary.main, 0.2),
-                      border: (theme) => `1px solid ${theme.palette.primary.main}`,
-                      color: theme.palette.primary.main,
-                      '& .MuiTypography-root': {
-                        fontWeight: 600
-                      }
-                    })
-                  }}
-                >
-                  <Tooltip title={open ? '' : item.title} placement="left" arrow leaveDelay={200}>
-                    <ListItemButton
-                      onClick={() => {
-                        if (open && item.children) {
-                          handleExpand(item.id);
-                        } else if (!item.children) {
-                          isMobile && handleDrawerToggle();
-                        }
-                      }}
-                      {...(item.children
-                        ? open
-                          ? {
-                            onClick: () => handleExpand(item.id)
-                          }
-                          : item.children && {
-                            onMouseEnter: (e) => handleClick(e, item)
-                          }
-                        : {
-                          onClick: () => {
-                            if (isMobile) handleDrawerToggle();
-                          },
-                          component: Link,
-                          href: '/admin/' + item.slug
-                        })}
-                      sx={{
-                        minHeight: 48,
-                        justifyContent: open ? 'initial' : 'center',
-                        px: 2.5,
-                        borderRadius: '8px',
-                        position: 'relative'
-                      }}
-                    >
-                      <ListItemIcon
+            {navlinks.map((item) => {
+              const hasChildren = Boolean(item.children?.length);
+              const isParentChildActive = hasChildren && initial && item.children.some((v) => isRouteActive(v.slug));
+              const isDirectActive = !hasChildren && isRouteActive(item.slug);
+              const isExpanded = Boolean(open && expanded[item.id]);
+              const isActive = isDirectActive || isParentChildActive;
+
+              return (
+                <div key={item.id}>
+                  <ListItem disablePadding sx={{ display: 'block' }}>
+                    <Tooltip title={open ? '' : item.title} placement="right" arrow leaveDelay={150}>
+                      <ListItemButton
+                        {...(hasChildren
+                          ? open
+                            ? { onClick: () => handleExpand(item.id) }
+                            : { onMouseEnter: (e) => handleClick(e, item) }
+                          : {
+                              component: Link,
+                              href: '/admin/' + item.slug,
+                              onClick: () => {
+                                if (isMobile) handleDrawerToggle();
+                              }
+                            })}
                         sx={{
-                          minWidth: 0,
-                          mr: open ? 2 : 'auto',
-                          justifyContent: 'center'
+                          position: 'relative',
+                          minHeight: 42,
+                          justifyContent: open ? 'initial' : 'center',
+                          px: open ? 1.5 : 0,
+                          borderRadius: '10px',
+                          color: isActive
+                            ? (t) => (t.palette.mode === 'dark' ? '#FDBA74' : '#C2410C')
+                            : isExpanded
+                              ? 'text.primary'
+                              : 'text.secondary',
+                          background: isActive
+                            ? (t) =>
+                                t.palette.mode === 'dark'
+                                  ? `linear-gradient(90deg, ${alpha('#FB8B05', 0.22)} 0%, ${alpha('#FB8B05', 0.08)} 100%)`
+                                  : `linear-gradient(90deg, ${alpha('#FB8B05', 0.16)} 0%, ${alpha('#FB8B05', 0.05)} 100%)`
+                            : isExpanded
+                              ? (t) => alpha(t.palette.text.primary, t.palette.mode === 'dark' ? 0.06 : 0.04)
+                              : 'transparent',
+                          transition: 'background 150ms ease, color 150ms ease',
+                          '&::before': isActive
+                            ? {
+                                content: '""',
+                                position: 'absolute',
+                                left: 0,
+                                top: 8,
+                                bottom: 8,
+                                width: 3,
+                                borderRadius: '0 3px 3px 0',
+                                bgcolor: '#FB8B05'
+                              }
+                            : undefined,
+                          '& .MuiListItemIcon-root': {
+                            color: isActive ? '#FB8B05' : isExpanded ? 'text.primary' : 'text.secondary',
+                            transition: 'color 150ms ease'
+                          },
+                          '& .MuiTypography-root': {
+                            fontWeight: isActive ? 700 : isExpanded ? 600 : 500,
+                            fontSize: 13.5
+                          },
+                          '&:hover': {
+                            color: isActive
+                              ? (t) => (t.palette.mode === 'dark' ? '#FED7AA' : '#C2410C')
+                              : '#FB8B05',
+                            bgcolor: (t) => alpha('#FB8B05', t.palette.mode === 'dark' ? 0.14 : 0.08),
+                            '& .MuiListItemIcon-root': {
+                              color: '#FB8B05'
+                            }
+                          }
                         }}
                       >
-                        {item.icon}
-                      </ListItemIcon>
-
-                      <ListItemText
-                        primary={item.title}
-                        sx={{
-                          overflow: 'hidden',
-                          height: open ? 'auto' : 0,
-                          textTransform: 'capitalize'
-                        }}
-                      />
-
-                      {item.children && open && (
                         <ListItemIcon
                           sx={{
-                            mr: 0,
-                            transition: 'all 0.3s ease-in-out',
-                            transform: expanded[item.id] ? 'rotate(0deg)' : 'rotate(-90deg)'
+                            minWidth: 0,
+                            mr: open ? 1.5 : 0,
+                            justifyContent: 'center',
+                            fontSize: 19
                           }}
                         >
-                          <IoChevronDown />
+                          {item.icon}
                         </ListItemIcon>
-                      )}
-                    </ListItemButton>
-                  </Tooltip>
-                </ListItem>
-                {item.children && (
-                  <Collapse in={expanded[item.id] && open} timeout="auto" unmountOnExit>
-                    <List
-                      component="div"
-                      disablePadding
-                      sx={{
-                        mt: 1,
-                        overflow: 'hidden',
-                        borderRadius: '8px',
-                        bgcolor: 'background.paper',
-                        border: (theme) => '1px solid' + theme.palette.divider
-                      }}
-                    >
-                      {item.children.map((child) => (
-                        <ListItemButton
-                          key={child.id}
-                          sx={{
-                            pl: 1,
-                            color: active === '/admin/' + child.slug ? 'primary.main' : 'text.primary',
-                            svg: {
-                              color: active === '/admin/' + child.slug ? 'primary.main' : 'text.primary'
-                            },
-                            span: {
-                              fontWeight: active === '/admin/' + child.slug ? 600 : 400
-                            }
-                          }}
-                          onClick={() => router.push('/admin/' + child.slug)}
-                        >
-                          <ListItemIcon>{active === '/admin/' + child.slug ? <GoDotFill /> : <GoDot />}</ListItemIcon>
 
-                          <ListItemText primary={child.title} />
-                        </ListItemButton>
-                      ))}
-                    </List>
-                  </Collapse>
-                )}
-                {item.children && !open && hoveredItem === item.id && anchorEl && (
-                  <Popover
-                    open={hoveredItem === item.id}
-                    anchorEl={anchorEl}
-                    onClose={() => {
-                      setHoveredItem(null);
-                      setAnchorEl(null);
-                    }}
-                    anchorOrigin={{
-                      vertical: 'top',
-                      horizontal: 'right'
-                    }}
-                    transformOrigin={{
-                      vertical: 'top',
-                      horizontal: 'left'
-                    }}
-                    PaperProps={{
-                      onMouseEnter: () => {
-                        setHoveredItem(item.id);
-                      },
-                      onMouseLeave: () => {
+                        {open && (
+                          <ListItemText
+                            primary={item.title}
+                            sx={{
+                              m: 0,
+                              overflow: 'hidden',
+                              textTransform: 'capitalize'
+                            }}
+                          />
+                        )}
+
+                        {hasChildren && open && (
+                          <ListItemIcon
+                            sx={{
+                              minWidth: 0,
+                              ml: 'auto',
+                              mr: 0,
+                              fontSize: 15,
+                              opacity: isExpanded || isActive ? 1 : 0.65,
+                              transition: 'transform 200ms ease, opacity 150ms ease',
+                              transform: isExpanded ? 'rotate(0deg)' : 'rotate(-90deg)'
+                            }}
+                          >
+                            <IoChevronDown />
+                          </ListItemIcon>
+                        )}
+                      </ListItemButton>
+                    </Tooltip>
+                  </ListItem>
+
+                  {hasChildren && (
+                    <Collapse in={isExpanded} timeout="auto" unmountOnExit>
+                      <List
+                        component="div"
+                        disablePadding
+                        sx={{
+                          mt: 0.5,
+                          mb: 0.5,
+                          ml: 2.75,
+                          pl: 1.25,
+                          borderLeft: '1.5px solid',
+                          borderColor: (t) =>
+                            isParentChildActive
+                              ? alpha('#FB8B05', 0.5)
+                              : alpha(t.palette.divider, t.palette.mode === 'dark' ? 0.45 : 0.8),
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: 0.25
+                        }}
+                      >
+                        {item.children.map((child) => {
+                          const childActive = isChildRouteActive(child, item.children);
+                          return (
+                            <ListItemButton
+                              key={child.id}
+                              component={Link}
+                              href={'/admin/' + child.slug}
+                              onClick={() => {
+                                if (isMobile) handleDrawerToggle();
+                              }}
+                              sx={{
+                                minHeight: 36,
+                                px: 1.25,
+                                py: 0.5,
+                                borderRadius: '8px',
+                                color: childActive
+                                  ? (t) => (t.palette.mode === 'dark' ? '#FDBA74' : '#C2410C')
+                                  : 'text.secondary',
+                                bgcolor: childActive
+                                  ? (t) => alpha('#FB8B05', t.palette.mode === 'dark' ? 0.16 : 0.1)
+                                  : 'transparent',
+                                transition: 'background-color 140ms ease, color 140ms ease',
+                                '& .MuiTypography-root': {
+                                  fontSize: 13,
+                                  fontWeight: childActive ? 700 : 500
+                                },
+                                '&:hover': {
+                                  color: '#FB8B05',
+                                  bgcolor: (t) => alpha('#FB8B05', t.palette.mode === 'dark' ? 0.14 : 0.08),
+                                  '& .nav-child-dot': {
+                                    bgcolor: '#FB8B05',
+                                    transform: 'scale(1.25)'
+                                  }
+                                }
+                              }}
+                            >
+                              <Box
+                                className="nav-child-dot"
+                                sx={{
+                                  width: childActive ? 6 : 5,
+                                  height: childActive ? 6 : 5,
+                                  borderRadius: '50%',
+                                  mr: 1.25,
+                                  flexShrink: 0,
+                                  bgcolor: childActive
+                                    ? '#FB8B05'
+                                    : (t) => alpha(t.palette.text.secondary, 0.4),
+                                  boxShadow: childActive ? `0 0 0 3px ${alpha('#FB8B05', 0.2)}` : 'none',
+                                  transition: 'all 140ms ease'
+                                }}
+                              />
+                              <ListItemText primary={child.title} sx={{ m: 0 }} />
+                            </ListItemButton>
+                          );
+                        })}
+                      </List>
+                    </Collapse>
+                  )}
+
+                  {hasChildren && !open && hoveredItem === item.id && anchorEl && (
+                    <Popover
+                      open={hoveredItem === item.id}
+                      anchorEl={anchorEl}
+                      onClose={() => {
                         setHoveredItem(null);
                         setAnchorEl(null);
-                      },
-                      sx: {
-                        minWidth: 200,
-                        bgcolor: 'background.paper',
-                        boxShadow: 3,
-                        border: (theme) => '1px solid ' + theme.palette.divider,
-                        borderRadius: 1,
-                        pointerEvents: 'auto',
-                        ml: 2
-                      }
-                    }}
-                  >
-                    <List component="div" disablePadding>
-                      {item.children.map((child) => (
-                        <ListItemButton
-                          key={child.id}
-                          onClick={() => {
-                            router.push('/admin/' + child.slug);
+                      }}
+                      anchorOrigin={{
+                        vertical: 'top',
+                        horizontal: 'right'
+                      }}
+                      transformOrigin={{
+                        vertical: 'top',
+                        horizontal: 'left'
+                      }}
+                      slotProps={{
+                        paper: {
+                          onMouseEnter: () => setHoveredItem(item.id),
+                          onMouseLeave: () => {
                             setHoveredItem(null);
-                          }}
+                            setAnchorEl(null);
+                          },
+                          sx: {
+                            minWidth: 205,
+                            p: 0.75,
+                            bgcolor: 'background.paper',
+                            boxShadow: (t) =>
+                              t.palette.mode === 'dark'
+                                ? '0 16px 36px rgba(0,0,0,0.5)'
+                                : '0 12px 30px rgba(15,23,42,0.12)',
+                            border: '1px solid',
+                            borderColor: 'divider',
+                            borderRadius: 2.25,
+                            pointerEvents: 'auto',
+                            ml: 1.5
+                          }
+                        }
+                      }}
+                    >
+                      <List component="div" disablePadding sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
+                        <Box
                           sx={{
-                            pl: 2,
-                            color: active === '/admin/' + child.slug ? 'primary.main' : 'text.primary',
-                            '& svg': {
-                              color: active === '/admin/' + child.slug ? 'primary.main' : 'text.primary'
-                            },
-                            '& span': {
-                              fontWeight: active === '/admin/' + child.slug ? 600 : 400
-                            }
+                            px: 1.25,
+                            py: 0.5,
+                            fontSize: 10.5,
+                            fontWeight: 700,
+                            letterSpacing: '0.06em',
+                            textTransform: 'uppercase',
+                            color: 'text.secondary'
                           }}
                         >
-                          <ListItemText primary={child.title} />
-                        </ListItemButton>
-                      ))}
-                    </List>
-                  </Popover>
-                )}
-              </div>
-            ))}
+                          {item.title}
+                        </Box>
+                        {item.children.map((child) => {
+                          const childActive = isChildRouteActive(child, item.children);
+                          return (
+                            <ListItemButton
+                              key={child.id}
+                              onClick={() => {
+                                router.push('/admin/' + child.slug);
+                                setHoveredItem(null);
+                                setAnchorEl(null);
+                              }}
+                              sx={{
+                                minHeight: 36,
+                                px: 1.25,
+                                py: 0.5,
+                                borderRadius: '8px',
+                                color: childActive
+                                  ? (t) => (t.palette.mode === 'dark' ? '#FDBA74' : '#C2410C')
+                                  : 'text.primary',
+                                bgcolor: childActive ? alpha('#FB8B05', 0.12) : 'transparent',
+                                '& .MuiTypography-root': {
+                                  fontSize: 13,
+                                  fontWeight: childActive ? 700 : 500
+                                },
+                                '&:hover': {
+                                  color: '#FB8B05',
+                                  bgcolor: alpha('#FB8B05', 0.08)
+                                }
+                              }}
+                            >
+                              <ListItemText primary={child.title} sx={{ m: 0 }} />
+                            </ListItemButton>
+                          );
+                        })}
+                      </List>
+                    </Popover>
+                  )}
+                </div>
+              );
+            })}
           </List>
         </Scrollbar>
       </Drawer>
