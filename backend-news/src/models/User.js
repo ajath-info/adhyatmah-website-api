@@ -292,5 +292,7 @@ UserSchema.pre("save", async function (next) {
   }
 });
 
+UserSchema.index({ role: 1, status: 1, createdAt: -1 });
+
 const User = mongoose.models.User || mongoose.model("User", UserSchema);
 module.exports = User;

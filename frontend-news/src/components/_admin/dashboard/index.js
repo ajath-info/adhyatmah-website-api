@@ -13,6 +13,7 @@ import OrderChart from 'src/components/charts/order';
 import SaleChart from '@/components/charts/sale';
 import IncomeChart from '@/components/charts/income';
 import BestSelling from './best-selling';
+import EnterpriseAdminDashboard from './enterprise';
 // icon
 import { PiUsersThree } from 'react-icons/pi';
 import { BiSolidShoppingBags } from 'react-icons/bi';
@@ -25,6 +26,16 @@ import { useQuery } from '@tanstack/react-query';
 
 Dashboard.propTypes = { isVendor: PropTypes.bool };
 export default function Dashboard({ isVendor }) {
+  // Admins get the full Enterprise Analytics Dashboard; Vendor dashboard stays
+  // 100% unchanged and backward compatible.
+  if (!isVendor) {
+    return <EnterpriseAdminDashboard />;
+  }
+  return <VendorDashboard />;
+}
+
+function VendorDashboard() {
+  const isVendor = true;
   const router = useRouter();
   const { data: dashboard, isPending: isLoading } = useQuery({
     queryKey: [isVendor ? 'vendor-analytics' : 'dashboard-analytics'],

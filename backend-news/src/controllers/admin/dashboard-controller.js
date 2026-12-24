@@ -2,20 +2,21 @@ const Order = require("../../models/Order");
 const User = require("../../models/User");
 const Product = require("../../models/Product");
 const Notifications = require("../../models/Notification");
+const { getCommissionConfig, getIstNow, istDayBoundsUtc } = require("../../utils/analytics-util");
 
 const calculateExpirationDate = (days) => {
   const now = new Date();
   return new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
 };
-/*  Get Dashboard Analytics by Admin */
+/*  Get Dashboard Analytics by Admin (backward-compatible legacy endpoint) */
 const getDashboardAnalyticsByAdmin = async (req, res) => {
   try {
-    const commissionRate = process.env.COMMISSION / 100;
+    const { commissionRatePct } = await getCommissionConfig();
+    const commissionRate = commissionRatePct / 100;
+    const istNow = getIstNow();
     const getDaysInMonth = (month, year) => new Date(year, month, 0).getDate();
-    const getLastWeeksDate = () => {
-      const now = new Date();
-      return new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7);
-    };
+    const isValidOrder = (v) =>
+      v.status !== "canceled" && v.status !== "cancelled" && v.status !== "returned";
 
     const getOrdersReport = (ordersByYears) =>
       [...new Array(12)].map(
@@ -26,123 +27,86 @@ const getDashboardAnalyticsByAdmin = async (req, res) => {
       );
 
     const getIncomeReport = (prop, ordersByYears) => {
-      const newData = ordersByYears.filter((item) =>
-        prop === "year"
-          ? true
-          : prop === "week"
-          ? new Date(item.createdAt).getMonth() === new Date().getMonth() &&
-            new Date(item.createdAt).getTime() > getLastWeeksDate().getTime()
-          : new Date(item.createdAt).getMonth() === new Date().getMonth()
-      );
+      if (prop === "week") {
+        return [...new Array(7)].map((_, i) => {
+          const targetIst = new Date(
+            Date.UTC(istNow.getUTCFullYear(), istNow.getUTCMonth(), istNow.getUTCDate() - (6 - i))
+          );
+          const { start, end } = istDayBoundsUtc(targetIst);
+          return ordersByYears
+            .filter((v) => {
+              const t = new Date(v.createdAt).getTime();
+              return t >= start.getTime() && t <= end.getTime() && isValidOrder(v);
+            })
+            .reduce((partialSum, a) => partialSum + Number(a.total || 0), 0);
+        });
+      }
 
-      return [
-        ...new Array(
-          prop === "week"
-            ? 7
-            : prop === "year"
-            ? 12
-            : getDaysInMonth(
-                new Date().getMonth() + 1,
-                new Date().getFullYear()
-              )
-        ),
-      ].map((_, i) =>
-        prop === "week"
-          ? newData
-              ?.filter(
-                (v) =>
-                  new Date(v.createdAt).getDate() ===
-                    getLastWeeksDate().getDate() + 1 + i &&
-                  v.status !== "cancelled" &&
-                  v.status !== "returned"
-              )
-              .reduce((partialSum, a) => partialSum + Number(a.total), 0)
-          : prop === "year"
-          ? newData
-              ?.filter(
-                (v) =>
-                  new Date(v.createdAt).getMonth() === i &&
-                  v.status !== "cancelled" &&
-                  v.status !== "returned"
-              )
-              .reduce((partialSum, a) => partialSum + Number(a.total), 0)
-          : newData
-              ?.filter(
-                (v) =>
-                  new Date(v.createdAt).getDate() === i + 1 &&
-                  v.status !== "cancelled" &&
-                  v.status !== "returned"
-              )
-              .reduce((partialSum, a) => partialSum + Number(a.total), 0)
+      if (prop === "year") {
+        return [...new Array(12)].map((_, i) =>
+          ordersByYears
+            .filter((v) => new Date(v.createdAt).getMonth() === i && isValidOrder(v))
+            .reduce((partialSum, a) => partialSum + Number(a.total || 0), 0)
+        );
+      }
+
+      const days = getDaysInMonth(istNow.getUTCMonth() + 1, istNow.getUTCFullYear());
+      return [...new Array(days)].map((_, i) =>
+        ordersByYears
+          .filter(
+            (v) =>
+              new Date(v.createdAt).getMonth() === istNow.getUTCMonth() &&
+              new Date(v.createdAt).getDate() === i + 1 &&
+              isValidOrder(v)
+          )
+          .reduce((partialSum, a) => partialSum + Number(a.total || 0), 0)
       );
     };
 
-    const totalUsers = await User.countDocuments({
-      role: "user",
-    }).select("createdAt");
-    const totalVendors = await User.countDocuments({
-      role: "vendor",
-    });
-
-    const totalPendingOrders = await Order.countDocuments({
-      status: "pending",
-    });
-
+    const totalUsers = await User.countDocuments({ role: "user" });
+    const totalVendors = await User.countDocuments({ role: "vendor" });
+    const totalPendingOrders = await Order.countDocuments({ status: "pending" });
     const totalProducts = await Product.countDocuments();
-    const lastYearDate = calculateExpirationDate(-365).getTime();
-    const todayDate = new Date().getTime();
+
+    const lastYearDate = calculateExpirationDate(-365);
+    const todayDate = new Date();
     const ordersByYears = await Order.find({
-      createdAt: { $gt: lastYearDate, $lt: todayDate },
-    }).select(["createdAt", "status", "total"]);
-    const todaysOrders = ordersByYears.filter(
-      (v) =>
-        new Date(v.createdAt).toLocaleDateString() ===
-        new Date().toLocaleDateString()
-    );
-    // Fetching best-selling products
-    const bestSellingProducts = await Product.find()
-      .sort({ sold: -1 })
-      .limit(5);
+      createdAt: { $gte: lastYearDate, $lte: todayDate },
+    })
+      .select(["createdAt", "status", "total"])
+      .lean();
+
+    const todayBounds = istDayBoundsUtc(istNow);
+    const todaysOrders = ordersByYears.filter((v) => {
+      const t = new Date(v.createdAt).getTime();
+      return t >= todayBounds.start.getTime() && t <= todayBounds.end.getTime();
+    });
+
+    const bestSellingProducts = await Product.find().sort({ sold: -1 }).limit(5).lean();
+    const weekIncome = getIncomeReport("week", ordersByYears);
+    const monthIncome = getIncomeReport("month", ordersByYears);
+    const yearIncome = getIncomeReport("year", ordersByYears);
 
     const data = {
       salesReport: getOrdersReport(ordersByYears),
-      bestSellingProducts: bestSellingProducts,
+      bestSellingProducts,
       ordersReport: [
         "pending",
-        "ontheway",
+        "accepted",
+        "on-the-way",
         "delivered",
         "returned",
-        "cancelled",
-      ].map(
-        (status) => ordersByYears.filter((v) => v.status === status).length
-      ),
+        "canceled",
+      ].map((status) => ordersByYears.filter((v) => v.status === status).length),
       incomeReport: {
-        week: getIncomeReport("week", ordersByYears),
-        month: getIncomeReport("month", ordersByYears),
-        year: getIncomeReport("year", ordersByYears),
+        week: weekIncome,
+        month: monthIncome,
+        year: yearIncome,
       },
       commissionReport: {
-        week: getIncomeReport("week", ordersByYears).map((value) => {
-          if (value !== 0) {
-            return value - (value - value * commissionRate); // Calculate 20%
-          } else {
-            return value; // Keep zeros as zeros
-          }
-        }),
-        month: getIncomeReport("month", ordersByYears).map((value) => {
-          if (value !== 0) {
-            return value - (value - value * commissionRate); // Calculate 20%
-          } else {
-            return value; // Keep zeros as zeros
-          }
-        }),
-        year: getIncomeReport("year", ordersByYears).map((value) => {
-          if (value !== 0) {
-            return value - (value - value * commissionRate); // Calculate 20%
-          } else {
-            return value; // Keep zeros as zeros
-          }
-        }),
+        week: weekIncome.map((value) => Number((value * commissionRate).toFixed(2))),
+        month: monthIncome.map((value) => Number((value * commissionRate).toFixed(2))),
+        year: yearIncome.map((value) => Number((value * commissionRate).toFixed(2))),
       },
       totalUsers,
       totalVendors,
@@ -150,12 +114,10 @@ const getDashboardAnalyticsByAdmin = async (req, res) => {
       totalProducts,
       dailyOrders: todaysOrders.length,
       dailyEarning: todaysOrders
-        .filter(
-          (order) => order.status !== "cancelled" && order.status !== "returned"
-        )
-        .reduce((partialSum, order) => partialSum + Number(order.total), 0),
+        .filter(isValidOrder)
+        .reduce((partialSum, order) => partialSum + Number(order.total || 0), 0),
     };
-    res.status(200).json({ success: true, data: data });
+    res.status(200).json({ success: true, data });
   } catch (error) {
     res.status(400).json({
       success: false,

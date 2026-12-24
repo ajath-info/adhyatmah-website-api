@@ -47,7 +47,7 @@ export default function MiniDrawer({ children, branding }) {
       <DashboardAppbar branding={branding} open={open} handleDrawerToggle={handleDrawerToggle} />
 
       <DashboardSidebar handleDrawerToggle={handleDrawerToggle} open={open} />
-      <Box component="main" sx={{ flexGrow: 1, p: 3, position: 'relative', overflow: 'hidden' }}>
+      <Box component="main" sx={{ flexGrow: 1, p: { xs: 1.5, sm: 2.5, md: 3 }, position: 'relative', overflowX: 'clip', minWidth: 0 }}>
         <DrawerHeader />
         {children}
       </Box>

@@ -203,6 +203,12 @@ const BookingSchema =
     }
   );
 
+BookingSchema.index({ createdAt: -1 });
+BookingSchema.index({ status: 1, createdAt: -1 });
+BookingSchema.index({ vendor: 1, status: 1 });
+BookingSchema.index({ customer: 1 });
+BookingSchema.index({ dateTime: -1 });
+
 const Booking =
   mongoose.models.Booking ||
   mongoose.model(

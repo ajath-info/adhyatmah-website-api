@@ -36,6 +36,26 @@ export const adminDashboardAnalytics = async () => {
   const { data } = await http.get(`/admin/dashboard-analytics`);
   return data;
 };
+const buildQs = (params = {}) => {
+  const sp = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== '' && v !== 'all') sp.set(k, String(v));
+  });
+  const q = sp.toString();
+  return q ? `?${q}` : '';
+};
+export const adminAnalyticsMeta = async (refresh) => {
+  const { data } = await http.get(`/admin/analytics/meta${refresh ? '?refresh=1' : ''}`);
+  return data;
+};
+export const adminAnalyticsSection = async (section, params = {}) => {
+  const { data } = await http.get(`/admin/analytics/${section}${buildQs(params)}`);
+  return data;
+};
+export const adminAnalyticsTable = async (type, params = {}) => {
+  const { data } = await http.get(`/admin/analytics/table/${type}${buildQs(params)}`);
+  return data;
+};
 export const getNotifications = async (page) => {
   const { data } = await http.get(`/admin/notifications?limit=${page}`, {});
   return data;
