@@ -2,7 +2,7 @@ import { Box, Stack, Typography } from '@mui/material';
 import Link from 'next/link';
 import { GiPrayerBeads } from 'react-icons/gi';
 
-const ORANGE = '#fb8b05';
+const ORANGE = '#B34F00';
 
 // SEO Fix: Homepage intro content block.
 // Placement: below the Hero Banner, above the service/category cards.

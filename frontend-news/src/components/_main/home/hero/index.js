@@ -196,7 +196,7 @@ export default function Hero({ data }) {
                   <br />
                   Our Responsibility.
                   <br />
-                  <Box component="span" sx={{ color: '#E87722' }}>
+                  <Box component="span" sx={{ color: '#B34F00' }}>
                     Divine Experience.
                   </Box>
                 </Typography>

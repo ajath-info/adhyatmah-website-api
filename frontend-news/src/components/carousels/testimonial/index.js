@@ -109,7 +109,7 @@ export function TestimonialCard({ item, variant = 'carousel' }) {
           )}
 
           <Stack spacing={0}>
-            <Typography variant="subtitle2" noWrap sx={{ maxWidth: 190 }}>
+            <Typography component="p" variant="subtitle2" noWrap sx={{ maxWidth: 190 }}>
               {fullName}
             </Typography>
             {location && (

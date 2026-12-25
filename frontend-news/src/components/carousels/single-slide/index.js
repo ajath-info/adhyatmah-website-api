@@ -196,6 +196,7 @@ export default function SingleSlideCarousel({ data, onSlideChange }) {
           <LinearProgress
             variant="determinate"
             value={progress}
+            aria-label="Hero slide progress"
             sx={{
               width: '100%',
               height: 4,

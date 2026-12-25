@@ -388,7 +388,7 @@ export default function ShopProductCard({ ...props }) {
                 component="span"
                 sx={{
                   fontSize: { md: 12, xs: 11 },
-                  color: '#aaa',
+                  color: '#6B6B6B',
                   textDecoration: 'line-through'
                 }}
               >

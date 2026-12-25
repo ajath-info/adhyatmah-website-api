@@ -224,7 +224,8 @@ export default function NavigationMenu() {
             href="/auth/sign-in"
             onClick={() => setMobileOpen(false)}
             sx={{
-              bgcolor: '#fb8b05',
+              bgcolor: '#B85600',
+              color: '#fff',
               borderRadius: 6,
               px: 3,
               py: 1,
@@ -268,7 +269,8 @@ export default function NavigationMenu() {
                     color: isActive ? '#ffffff' : 'text.primary',
                     transition: 'all 0.25s ease',
                     '&:hover': {
-                      bgcolor: '#fb8b05',
+                      bgcolor: '#B85600',
+              color: '#fff',
                       color: '#ffffff'
                     }
                   }}
@@ -482,7 +484,7 @@ export default function NavigationMenu() {
   return (
     <>
       {isMobile && (
-        <IconButton onClick={toggleMobile}>
+        <IconButton onClick={toggleMobile} aria-label="Open menu">
           <FiMenu size={20} />
         </IconButton>
       )}

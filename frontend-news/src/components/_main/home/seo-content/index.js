@@ -21,7 +21,7 @@ import { GiPrayerBeads } from 'react-icons/gi';
 // Colours come from the theme (text.primary / text.secondary / background.paper) so the
 // section stays readable in both the light and dark themes.
 
-const ORANGE = '#FB8B05';
+const ORANGE = '#B34F00';
 
 const ceremonies = [
   {
@@ -142,7 +142,22 @@ function ExploreRow({ title, isOpen, onToggle, children }) {
         '&:hover .explore-title': { color: ORANGE }
       }}
     >
-      <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2} sx={{ py: 2.25 }}>
+      <Stack
+        role="button"
+        tabIndex={0}
+        aria-expanded={isOpen}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onToggle();
+          }
+        }}
+        direction="row"
+        alignItems="center"
+        justifyContent="space-between"
+        spacing={2}
+        sx={{ py: 2.25 }}
+      >
         <Typography
           component="h3"
           className="explore-title"

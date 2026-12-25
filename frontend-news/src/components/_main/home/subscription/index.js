@@ -142,7 +142,12 @@ export default function Subscription() {
               <FormikProvider value={formik}>
                 <Form noValidate autoComplete="off" onSubmit={handleSubmit}>
                   <Stack spacing={2}>
-                    <TextField size="large" placeholder="Enter your Email" {...getFieldProps('email')} />
+                    <TextField
+                      size="large"
+                      placeholder="Enter your Email"
+                      inputProps={{ 'aria-label': 'Email address' }}
+                      {...getFieldProps('email')}
+                    />
 
                     <Button
                       variant="contained"

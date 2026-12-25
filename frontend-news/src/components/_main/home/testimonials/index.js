@@ -199,13 +199,13 @@ export default function Testimonials({ data }) {
             <Stack spacing={2.25} alignItems="flex-start" sx={{ position: 'relative', zIndex: 1 }}>
               <FaQuoteLeft size={34} color={alpha('#fff', 0.9)} style={{ opacity: 0.9 }} />
 
-              <Typography variant="h4" sx={{ color: 'common.white', fontWeight: 700 }}>
+              <Typography component="h2" variant="h4" sx={{ color: 'common.white', fontWeight: 700 }}>
                 What Our Devotees Say
               </Typography>
 
               <Typography
                 variant="body1"
-                sx={{ color: (theme) => alpha(theme.palette.common.white, 0.85) }}
+                sx={{ color: 'common.white' }}
               >
                 Real experiences from devotees who trust Adhyatmah.
               </Typography>

@@ -439,7 +439,7 @@ export default function VendorCard({
               mt: 1,
               background: '#fff3e0',
               border: '1.5px solid #ffcc80',
-              color: '#e65100',
+              color: '#A84200',
               fontSize: 10,
               fontWeight: 600,
               px: 1.6,
@@ -547,13 +547,13 @@ export default function VendorCard({
                 sx={{
                   borderRadius: '50px',
                   textTransform: 'none',
-                  background: '#f5891a',
+                  background: '#B34F00',
                   fontWeight: 700,
                   fontSize: 13,
                   py: 1.2,
-                  boxShadow: '0 4px 16px rgba(245,158,11,0.35)',
+                  boxShadow: '0 4px 16px rgba(179,79,0,0.3)',
                   '&:hover': {
-                    background: '#e08a00',
+                    background: '#944100',
                     transform: 'translateY(-1px)',
                     boxShadow: '0 6px 22px rgba(245,158,11,0.45)'
                   }
@@ -570,9 +570,9 @@ export default function VendorCard({
                   sx={{
                     borderRadius: '50px',
                     textTransform: 'none',
-                    borderColor: '#f59e0b',
+                    borderColor: '#B34F00',
                     borderWidth: 1.5,
-                    color: '#fb8b05',
+                    color: '#B34F00',
                     fontWeight: 600,
                     fontSize: 11.5,
                     px: 1,
@@ -597,15 +597,15 @@ export default function VendorCard({
                   sx={{
                     borderRadius: '50px',
                     textTransform: 'none',
-                    background: '#f5891a',
+                    background: '#B34F00',
                     fontWeight: 700,
                     fontSize: 11.5,
                     px: 1,
                     py: 0.9,
                     minWidth: 0,
-                    boxShadow: '0 4px 16px rgba(245,158,11,0.35)',
+                    boxShadow: '0 4px 16px rgba(179,79,0,0.3)',
                     '&:hover': {
-                      background: '#e08a00',
+                      background: '#944100',
                       transform: 'translateY(-1px)',
                       boxShadow: '0 6px 22px rgba(245,158,11,0.45)'
                     }

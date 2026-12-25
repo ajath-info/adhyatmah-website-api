@@ -84,7 +84,7 @@ export default function FestivalBanner({ image, title, subtitle, buttonText, but
                         <span
                             style={{
                                 marginTop: '4px',
-                                background: '#fb8b05',
+                                background: '#B34F00',
                                 color: '#fff',
                                 fontSize: '13px',
                                 fontWeight: 700,

@@ -118,7 +118,7 @@ export default function PoojaCard({ service, isLoading, singleAction = false, ac
 
                     {!isLoading && (
                         <Stack direction="row" alignItems="center" spacing={0.5} sx={{
-                            background: '#fb8b05',
+                            background: '#B34F00',
                             borderRadius: '20px',
                             px: compact ? 1 : 1.2, py: compact ? 0.4 : 0.5,
                             mr: 1,
@@ -142,7 +142,7 @@ export default function PoojaCard({ service, isLoading, singleAction = false, ac
                                     ₹{salePrice.toLocaleString('en-IN')}
                                 </Typography>
                                 {shouldShow && (
-                                    <Typography sx={{ fontSize: originalPriceFontSize, color: '#aaa', textDecoration: 'line-through' }}>
+                                    <Typography sx={{ fontSize: originalPriceFontSize, color: '#6B6B6B', textDecoration: 'line-through' }}>
                                         ₹{regularPrice.toLocaleString('en-IN')}
                                     </Typography>
                                 )}
@@ -159,7 +159,7 @@ export default function PoojaCard({ service, isLoading, singleAction = false, ac
                             flexShrink: 0
                         }}>
                             <MdAccessTime size={compact ? 12 : 13} color="#fb8b05" />
-                            <Typography sx={{ fontSize: durationFontSize, fontWeight: 600, color: '#b86000', lineHeight: 1 }}>
+                            <Typography sx={{ fontSize: durationFontSize, fontWeight: 600, color: '#8F4800', lineHeight: 1 }}>
                                 {service?.duration || '3 – 4 hrs'}
                             </Typography>
                         </Stack>
@@ -180,15 +180,14 @@ export default function PoojaCard({ service, isLoading, singleAction = false, ac
                                 sx={{
                                     borderRadius: '50px',
                                     textTransform: 'none',
-                                    background: '#fb8b05',
+                                    background: '#B34F00',
                                     color: '#fff',
                                     fontWeight: 700,
                                     fontSize: buttonFontSize,
                                     py: buttonPaddingY,
                                     boxShadow: 'none',
                                     '&:hover': {
-                                        background: '#fb8b05',
-                                        opacity: 0.85,
+                                        background: '#944100',
                                         boxShadow: 'none'
                                     }
                                 }}
@@ -205,16 +204,15 @@ export default function PoojaCard({ service, isLoading, singleAction = false, ac
                                     sx={{
                                         borderRadius: '50px',
                                         textTransform: 'none',
-                                        border: '2px solid #fb8b05',
-                                        color: '#fb8b05',
+                                        border: '2px solid #B34F00',
+                                        color: '#B34F00',
                                         fontWeight: 700,
                                         fontSize: buttonFontSize,
                                         py: buttonPaddingY,
                                         background: 'transparent',
                                         '&:hover': {
-                                            border: '2px solid #fb8b05',
-                                            background: 'rgba(212,118,58,0.07)',
-                                            opacity: 0.85
+                                            border: '2px solid #944100',
+                                            background: 'rgba(179,79,0,0.07)'
                                         }
                                     }}
                                 >
@@ -227,15 +225,14 @@ export default function PoojaCard({ service, isLoading, singleAction = false, ac
                                     sx={{
                                         borderRadius: '50px',
                                         textTransform: 'none',
-                                        background: '#fb8b05',
+                                        background: '#B34F00',
                                         color: '#fff',
                                         fontWeight: 700,
                                         fontSize: buttonFontSize,
                                         py: buttonPaddingY,
                                         boxShadow: 'none',
                                         '&:hover': {
-                                            background: '#fb8b05',
-                                            opacity: 0.85,
+                                            background: '#944100',
                                             boxShadow: 'none'
                                         }
                                     }}

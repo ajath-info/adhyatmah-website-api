@@ -9,7 +9,7 @@ import { MdAccessTime } from 'react-icons/md';
 
 import * as api from 'src/services';
 
-const ORANGE = '#fb8b05';
+const ORANGE = '#B34F00';
 
 /* ---------------- DECORATIVE ARROW LINE (matches other home sections) ---------------- */
 function ArrowLine({ direction = 'left' }) {
@@ -231,7 +231,7 @@ export default function LatestBlogs() {
         date: formatDate(article.publishedAt || article.createdAt),
         readTime: estimateReadTime(article.content),
         category: article.blog?.title || '',
-        categoryColor: '#fb8b05',
+        categoryColor: '#B34F00',
         image: article.image?.url || '',
         href: `/blogs/${article.handle}`
     }));
@@ -285,6 +285,7 @@ export default function LatestBlogs() {
                         endIcon={<IoArrowForward />}
                         component={Link}
                         href={'/blogs'}
+                        aria-label="View all blog posts"
                         sx={{
                             '& svg': { transition: 'transform 0.3s ease' },
                             '&:hover': { svg: { transform: 'translateX(4px)' } }

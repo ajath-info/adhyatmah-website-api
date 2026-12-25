@@ -10,7 +10,7 @@ import { IoArrowForward } from 'react-icons/io5';
 // component
 import VendorCard from 'src/components/cards/vendor';
 
-const ORANGE = '#E87722';
+const ORANGE = '#B34F00';
 
 /* ---------------- DECORATIVE ARROW LINE (matches other home sections) ---------------- */
 function ArrowLine({ direction = 'left' }) {
@@ -73,6 +73,7 @@ export default function VendorComponent({ data }) {
             endIcon={<IoArrowForward />}
             component={Link}
             href={'/book-pandit-online'}
+            aria-label="View all pandits"
             sx={{
               '& svg': {
                 transition: 'transform 0.3s ease' // smooth effect

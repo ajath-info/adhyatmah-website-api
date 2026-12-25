@@ -48,7 +48,7 @@ const FooterLink = ({ label, href }) => (
     href={href}
     sx={{
       fontSize: 13.5,
-      color: 'text.secondary',
+      color: (theme) => (theme.palette.mode === 'dark' ? 'text.secondary' : '#4B5563'),
       textDecoration: 'none',
       transition: 'color .2s',
       '&:hover': { color: 'primary.main' }
@@ -79,6 +79,7 @@ function DesktopFooter({ branding, isHome }) {
       component="footer"
       sx={{
         bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'background.paper' : '#FDF0E6'),
+        color: (theme) => (theme.palette.mode === 'dark' ? 'text.secondary' : '#4B5563'),
         pt: 6,
         pb: 0,
         mt: isHome ? 0 : 8,
@@ -99,23 +100,24 @@ function DesktopFooter({ branding, isHome }) {
             <Stack spacing={2.5}>
               <Logo branding={branding} width={185} height={74} />
 
-              <Typography sx={{ fontSize: 13, color: 'text.secondary', lineHeight: 1.6 }}>
+              <Typography sx={{ fontSize: 13, color: (theme) => (theme.palette.mode === 'dark' ? 'text.secondary' : '#4B5563'), lineHeight: 1.6 }}>
                 Bringing spirituality to your doorstep. Book Puja, Pandit Ji and shop authentic spiritual products with trust.
               </Typography>
 
               {/* Social icons */}
               <Stack direction="row" spacing={1}>
                 {[
-                  { icon: FaFacebookF, href: branding?.socialLinks?.facebook || '/' },
-                  { icon: FaInstagram, href: branding?.socialLinks?.instagram || '/' },
-                  { icon: FaXTwitter, href: branding?.socialLinks?.twitter || '/' },
-                  { icon: FaLinkedinIn, href: branding?.socialLinks?.linkedin || '/' },
-                ].map(({ icon: Icon, href }, i) => (
+                  { icon: FaFacebookF, href: branding?.socialLinks?.facebook || '/', label: 'Facebook' },
+                  { icon: FaInstagram, href: branding?.socialLinks?.instagram || '/', label: 'Instagram' },
+                  { icon: FaXTwitter, href: branding?.socialLinks?.twitter || '/', label: 'X (Twitter)' },
+                  { icon: FaLinkedinIn, href: branding?.socialLinks?.linkedin || '/', label: 'LinkedIn' },
+                ].map(({ icon: Icon, href, label }, i) => (
                   <IconButton
                     key={i}
                     component={Link}
                     href={href}
                     target="_blank"
+                    aria-label={label}
                     sx={{
                       width: 42, height: 42,
                       bgcolor: 'primary.main',
@@ -162,7 +164,7 @@ function DesktopFooter({ branding, isHome }) {
 
               <Stack direction="row" alignItems="flex-start" spacing={1}>
                 <MdLocationOn size={16} color="#E87722" style={{ marginTop: 2, flexShrink: 0 }} />
-                <Typography sx={{ fontSize: 12.5, color: 'text.secondary', lineHeight: 1.5 }}>
+                <Typography sx={{ fontSize: 12.5, color: (theme) => (theme.palette.mode === 'dark' ? 'text.secondary' : '#4B5563'), lineHeight: 1.5 }}>
                   108, 1st floor, Tower A, Plot No. A-40, I-THUM TOWER, Sector 62 Noida, Uttar Pradesh- 201309
                 </Typography>
               </Stack>
@@ -172,7 +174,7 @@ function DesktopFooter({ branding, isHome }) {
                 <Typography
                   component="a"
                   href={`tel:${branding?.contact?.whatsappNo}`}
-                  sx={{ fontSize: 13, color: 'text.secondary', textDecoration: 'none', '&:hover': { color: 'primary.main' } }}
+                  sx={{ fontSize: 13, color: (theme) => (theme.palette.mode === 'dark' ? 'text.secondary' : '#4B5563'), textDecoration: 'none', '&:hover': { color: 'primary.main' } }}
                 >
                   {branding?.contact?.whatsappNo || '+91 8800828311'}
                 </Typography>
@@ -183,7 +185,7 @@ function DesktopFooter({ branding, isHome }) {
                 <Typography
                   component="a"
                   href={`mailto:${branding?.contact?.email}`}
-                  sx={{ fontSize: 13, color: 'text.secondary', textDecoration: 'none', '&:hover': { color: 'primary.main' } }}
+                  sx={{ fontSize: 13, color: (theme) => (theme.palette.mode === 'dark' ? 'text.secondary' : '#4B5563'), textDecoration: 'none', '&:hover': { color: 'primary.main' } }}
                 >
                   {branding?.contact?.email || 'info@adhyatmah.com'}
                 </Typography>
@@ -221,7 +223,7 @@ function DesktopFooter({ branding, isHome }) {
           <Grid item sx={{ width: 220, flexShrink: 0 }}>
             <Stack spacing={2}>
               <FooterHeading>Newsletter</FooterHeading>
-              <Typography sx={{ fontSize: 13, color: 'text.secondary', lineHeight: 1.5 }}>
+              <Typography sx={{ fontSize: 13, color: (theme) => (theme.palette.mode === 'dark' ? 'text.secondary' : '#4B5563'), lineHeight: 1.5 }}>
                 Subscribe to get updates on pujas, offers and more.
               </Typography>
 
@@ -230,10 +232,11 @@ function DesktopFooter({ branding, isHome }) {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email"
                 size="small"
+                inputProps={{ 'aria-label': 'Email address for newsletter' }}
                 InputProps={{
                   endAdornment: (
                     <InputAdornment position="end">
-                      <IconButton size="small" sx={{ color: '#fff', bgcolor: 'primary.main', '&:hover': { bgcolor: 'primary.dark' } }}>
+                      <IconButton size="small" aria-label="Subscribe to newsletter" sx={{ color: '#fff', bgcolor: 'primary.main', '&:hover': { bgcolor: 'primary.dark' } }}>
                         <IoSend size={14} />
                       </IconButton>
                     </InputAdornment>
@@ -295,7 +298,7 @@ function DesktopFooter({ branding, isHome }) {
         {/* Bottom bar */}
         <Divider sx={{ mt: 5, borderColor: 'divider' }} />
         <Box sx={{ position: 'relative', py: 2.5 }}>
-          <Typography sx={{ fontSize: 12.5, color: 'text.secondary' }}>
+          <Typography sx={{ fontSize: 12.5, color: (theme) => (theme.palette.mode === 'dark' ? 'text.secondary' : '#4B5563') }}>
             © 2026 Adhyatmah. All Rights Reserved.
           </Typography>
 
@@ -318,7 +321,7 @@ function DesktopFooter({ branding, isHome }) {
                 key={label}
                 component={Link}
                 href={href}
-                sx={{ fontSize: 12.5, color: 'text.secondary', textDecoration: 'none', whiteSpace: 'nowrap', '&:hover': { color: 'primary.main' } }}
+                sx={{ fontSize: 12.5, color: (theme) => (theme.palette.mode === 'dark' ? 'text.secondary' : '#4B5563'), textDecoration: 'none', whiteSpace: 'nowrap', '&:hover': { color: 'primary.main' } }}
               >
                 {label}
               </Typography>
@@ -351,22 +354,23 @@ function MobileFooter({ branding, isHome }) {
         <Stack alignItems="center" spacing={2} sx={{ textAlign: 'center' }}>
           <Logo branding={branding} width={150} height={60} />
 
-          <Typography sx={{ fontSize: 13, color: 'text.secondary', lineHeight: 1.6, maxWidth: 320 }}>
+          <Typography sx={{ fontSize: 13, color: (theme) => (theme.palette.mode === 'dark' ? 'text.secondary' : '#4B5563'), lineHeight: 1.6, maxWidth: 320 }}>
             Bringing spirituality to your doorstep. Book Puja, Pandit Ji and shop authentic spiritual products with trust.
           </Typography>
 
           <Stack direction="row" spacing={1.25}>
             {[
-              { icon: FaFacebookF, href: branding?.socialLinks?.facebook || '/' },
-              { icon: FaInstagram, href: branding?.socialLinks?.instagram || '/' },
-              { icon: FaXTwitter, href: branding?.socialLinks?.twitter || '/' },
-              { icon: FaLinkedinIn, href: branding?.socialLinks?.linkedin || '/' },
-            ].map(({ icon: Icon, href }, i) => (
+              { icon: FaFacebookF, href: branding?.socialLinks?.facebook || '/', label: 'Facebook' },
+              { icon: FaInstagram, href: branding?.socialLinks?.instagram || '/', label: 'Instagram' },
+              { icon: FaXTwitter, href: branding?.socialLinks?.twitter || '/', label: 'X (Twitter)' },
+              { icon: FaLinkedinIn, href: branding?.socialLinks?.linkedin || '/', label: 'LinkedIn' },
+            ].map(({ icon: Icon, href, label }, i) => (
               <IconButton
                 key={i}
                 component={Link}
                 href={href}
                 target="_blank"
+                aria-label={label}
                 sx={{
                   width: 38, height: 38,
                   bgcolor: 'primary.main',
@@ -447,7 +451,7 @@ function MobileFooter({ branding, isHome }) {
               <Stack spacing={1.75}>
                 <Stack direction="row" alignItems="flex-start" spacing={1}>
                   <MdLocationOn size={16} color="#E87722" style={{ marginTop: 2, flexShrink: 0 }} />
-                  <Typography sx={{ fontSize: 12.5, color: 'text.secondary', lineHeight: 1.5 }}>
+                  <Typography sx={{ fontSize: 12.5, color: (theme) => (theme.palette.mode === 'dark' ? 'text.secondary' : '#4B5563'), lineHeight: 1.5 }}>
                     108, 1st floor, Tower A, Plot No. A-40, I-THUM TOWER, Sector 62 Noida, Uttar Pradesh- 201309
                   </Typography>
                 </Stack>
@@ -457,7 +461,7 @@ function MobileFooter({ branding, isHome }) {
                   <Typography
                     component="a"
                     href={`tel:${branding?.contact?.whatsappNo}`}
-                    sx={{ fontSize: 13, color: 'text.secondary', textDecoration: 'none' }}
+                    sx={{ fontSize: 13, color: (theme) => (theme.palette.mode === 'dark' ? 'text.secondary' : '#4B5563'), textDecoration: 'none' }}
                   >
                     {branding?.contact?.whatsappNo || '+91 8800828311'}
                   </Typography>
@@ -468,7 +472,7 @@ function MobileFooter({ branding, isHome }) {
                   <Typography
                     component="a"
                     href={`mailto:${branding?.contact?.email}`}
-                    sx={{ fontSize: 13, color: 'text.secondary', textDecoration: 'none' }}
+                    sx={{ fontSize: 13, color: (theme) => (theme.palette.mode === 'dark' ? 'text.secondary' : '#4B5563'), textDecoration: 'none' }}
                   >
                     {branding?.contact?.email || 'info@adhyatmah.com'}
                   </Typography>
@@ -503,7 +507,7 @@ function MobileFooter({ branding, isHome }) {
           <Typography sx={{ fontSize: 14, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.5 }}>
             Newsletter
           </Typography>
-          <Typography sx={{ fontSize: 13, color: 'text.secondary', lineHeight: 1.5 }}>
+          <Typography sx={{ fontSize: 13, color: (theme) => (theme.palette.mode === 'dark' ? 'text.secondary' : '#4B5563'), lineHeight: 1.5 }}>
             Subscribe to get updates on pujas, offers and more.
           </Typography>
 
@@ -513,10 +517,11 @@ function MobileFooter({ branding, isHome }) {
             placeholder="Enter your email"
             size="small"
             fullWidth
+            inputProps={{ 'aria-label': 'Email address for newsletter' }}
             InputProps={{
               endAdornment: (
                 <InputAdornment position="end">
-                  <IconButton size="small" sx={{ color: '#fff', bgcolor: 'primary.main', '&:hover': { bgcolor: 'primary.dark' } }}>
+                  <IconButton size="small" aria-label="Subscribe to newsletter" sx={{ color: '#fff', bgcolor: 'primary.main', '&:hover': { bgcolor: 'primary.dark' } }}>
                     <IoSend size={14} />
                   </IconButton>
                 </InputAdornment>
@@ -583,13 +588,13 @@ function MobileFooter({ branding, isHome }) {
                 key={label}
                 component={Link}
                 href={href}
-                sx={{ fontSize: 12, color: 'text.secondary', textDecoration: 'none', whiteSpace: 'nowrap' }}
+                sx={{ fontSize: 12, color: (theme) => (theme.palette.mode === 'dark' ? 'text.secondary' : '#4B5563'), textDecoration: 'none', whiteSpace: 'nowrap' }}
               >
                 {label}
               </Typography>
             ))}
           </Stack>
-          <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
+          <Typography sx={{ fontSize: 12, color: (theme) => (theme.palette.mode === 'dark' ? 'text.secondary' : '#4B5563') }}>
             © 2026 Adhyatmah. All Rights Reserved.
           </Typography>
         </Stack>

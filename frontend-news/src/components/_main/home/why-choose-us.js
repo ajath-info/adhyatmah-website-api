@@ -19,7 +19,7 @@ export default function WhyChooseUs() {
     return (
         <Box
             sx={{
-                bgcolor: '#E87722',
+                bgcolor: '#B34F00',
                 borderRadius: 3,
                 px: { xs: 3, md: 6 },
                 py: { xs: 3, md: 3.5 },
@@ -61,7 +61,7 @@ export default function WhyChooseUs() {
                     <Typography
                         sx={{
                             fontSize: 13.5,
-                            color: 'rgba(255,255,255,0.82)',
+                            color: '#FFFFFF',
                             lineHeight: 1.55,
                             textAlign: { xs: 'center', md: 'left' },
                             maxWidth: { xs: 280, md: 'none' }
@@ -159,7 +159,7 @@ export default function WhyChooseUs() {
                                 <Typography sx={{ fontSize: { xs: 19, md: 22 }, fontWeight: 800, color: '#fff', lineHeight: 1 }}>
                                     {value}
                                 </Typography>
-                                <Typography sx={{ fontSize: 12, color: 'rgba(255,255,255,0.78)', textAlign: 'center', lineHeight: 1.3 }}>
+                                <Typography sx={{ fontSize: 12, color: '#FFFFFF', textAlign: 'center', lineHeight: 1.3 }}>
                                     {label}
                                 </Typography>
                             </Stack>

@@ -11,7 +11,14 @@ import shadows, { customShadows } from './shadows';
 import componentsOverride from './overrides';
 // import colorPresets from './presets';
 import tinycolor from 'tinycolor2';
+const ensureAccessibleAccent = (hex, fallback = '#B34F00') => {
+  const c = tinycolor(hex);
+  if (!c.isValid()) return hex;
+  return tinycolor.readability(c, '#ffffff') >= 4.6 ? hex : fallback;
+};
 export const getTheme = (mode, direction, selectedFont, adminPalette) => {
+  const accessibleLightPrimary = ensureAccessibleAccent(adminPalette.primary, '#B34F00');
+  const accessibleLightSecondary = ensureAccessibleAccent(adminPalette.secondary, '#9E1F30');
   const darkPalette = {
     ...palette.dark,
     primary: {
@@ -36,15 +43,17 @@ export const getTheme = (mode, direction, selectedFont, adminPalette) => {
     ...palette.light,
     primary: {
       ...palette.light.primary,
-      light: tinycolor(adminPalette.primary).lighten(20).toString(),
-      main: adminPalette.primary,
-      dark: tinycolor(adminPalette.primary).darken(20).toString()
+      light: tinycolor(accessibleLightPrimary).lighten(20).toString(),
+      main: accessibleLightPrimary,
+      dark: tinycolor(accessibleLightPrimary).darken(15).toString(),
+      contrastText: '#FFFFFF'
     },
     secondary: {
       ...palette.light.secondary,
-      light: tinycolor(adminPalette.secondary).lighten(20).toString(),
-      main: adminPalette.secondary,
-      dark: tinycolor(adminPalette.secondary).darken(20).toString()
+      light: tinycolor(accessibleLightSecondary).lighten(20).toString(),
+      main: accessibleLightSecondary,
+      dark: tinycolor(accessibleLightSecondary).darken(15).toString(),
+      contrastText: '#FFFFFF'
     },
     background: {
       ...palette.light.background,

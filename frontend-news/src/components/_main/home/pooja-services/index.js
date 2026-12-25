@@ -5,7 +5,7 @@ import { Typography, Grid, Stack, Button, Box, Container } from '@mui/material';
 import { IoArrowForward } from 'react-icons/io5';
 import PoojaCard from 'src/components/cards/service/PoojaCard';
 
-const ORANGE = '#E87722';
+const ORANGE = '#B34F00';
 
 /* ---------------- DECORATIVE ARROW LINE (matches other home sections) ---------------- */
 function ArrowLine({ direction = 'left' }) {
@@ -71,6 +71,7 @@ export default function PoojaServicesSection({ services }) {
                         endIcon={<IoArrowForward />}
                         component={Link}
                         href={'/offline-puja-services'}
+                        aria-label="View all puja services"
                         sx={{
                             '& svg': { transition: 'transform 0.3s ease' },
                             '&:hover': { svg: { transform: 'translateX(4px)' } }

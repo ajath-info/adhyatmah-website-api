@@ -74,6 +74,7 @@ function ProductsCarousel({ data, isLoading, query, desktopSlides = 4 }) {
             endIcon={<IoArrowForward />}
             component={Link}
             href={`/products` + query}
+            aria-label={`View all ${query.replace(/^\?(?:category|subcategory|brand)=/i, '').replace(/^\?/, '').replace(/[=&_-]+/g, ' ').trim()} products`}
             sx={{
               '& svg': {
                 transition: 'transform 0.3s ease' // smooth effect

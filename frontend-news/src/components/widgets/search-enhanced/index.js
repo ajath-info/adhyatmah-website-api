@@ -329,6 +329,7 @@ export default function SearchEnhanced() {
       <Button
         onClick={handleSearch}
         variant="contained"
+        aria-label="Search"
         sx={{
           height: 50,
           width: 50,
@@ -337,12 +338,12 @@ export default function SearchEnhanced() {
           mr: 0.75,
           p: 0,
           borderRadius: '50%',
-          bgcolor: '#FB8B05',
+          bgcolor: '#B85600',
           color: 'white',
-          boxShadow: '0 3px 10px rgba(232,119,34,0.35)',
+          boxShadow: '0 3px 10px rgba(184,86,0,0.3)',
           transition: 'all 0.2s ease',
           '&:hover': {
-            bgcolor: '#E07D04',
+            bgcolor: '#9C4900',
             boxShadow: '0 4px 14px rgba(232,119,34,0.45)',
             transform: 'scale(1.05)'
           },

@@ -7,7 +7,7 @@ import { MdEventNote, MdOutlineEventAvailable, MdLocationOn, MdCheckCircle } fro
 import { FaUserCheck } from 'react-icons/fa';
 import { IoArrowForward } from 'react-icons/io5';
 
-const ORANGE = '#E87722';
+const ORANGE = '#B34F00';
 
 const STEPS = [
     {

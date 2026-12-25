@@ -8,7 +8,7 @@ import { GiCandleLight, GiTempleGate, GiPrayerBeads, GiFireBowl, GiBookCover } f
 import { IoArrowForward } from 'react-icons/io5';
 import Image from '@/components/blur-image';
 
-const ORANGE = '#E87722';
+const ORANGE = '#B34F00';
 
 // Fallback icons used only if a category has no cover image yet
 const FALLBACK_ICONS = [GiCandleLight, GiTempleGate, GiPrayerBeads, GiFireBowl, GiBookCover];
@@ -65,7 +65,7 @@ function CategoryItem({ category, FallbackIcon }) {
             >
                 {image ? (
                     <Image
-                        alt={name}
+                        alt=""
                         src={image}
                         fill
                         sizes="(max-width: 600px) 82px, (max-width: 900px) 140px, 170px"

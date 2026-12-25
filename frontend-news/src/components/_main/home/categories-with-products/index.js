@@ -9,7 +9,7 @@ import { Typography, Container, Stack, Button } from '@mui/material';
 import CategoryCard from 'src/components/cards/category';
 import ProductsCarousel from '@/components/carousels/products-grid-slider';
 
-const ORANGE = '#E87722';
+const ORANGE = '#B34F00';
 
 /* ---------------- DECORATIVE ARROW LINE (matches other home sections) ---------------- */
 function ArrowLine({ direction = 'left' }) {

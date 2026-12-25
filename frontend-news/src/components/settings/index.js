@@ -52,6 +52,7 @@ export default function Settings({ direction }) {
     >
       <Fab
         name="wishlist"
+        aria-label="Open display settings"
         color="primary"
         size="small"
         sx={{

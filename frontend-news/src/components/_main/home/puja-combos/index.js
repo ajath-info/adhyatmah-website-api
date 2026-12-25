@@ -8,7 +8,7 @@ import { FaUserTie, FaBoxOpen } from 'react-icons/fa';
 import { RiSecurePaymentFill } from 'react-icons/ri';
 import ComboCard from 'src/components/cards/combo';
 
-const ORANGE = '#E87722';
+const ORANGE = '#B34F00';
 
 function ArrowLine({ direction = 'left' }) {
     return (

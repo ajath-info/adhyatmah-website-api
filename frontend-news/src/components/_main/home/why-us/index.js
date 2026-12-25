@@ -73,14 +73,16 @@ export default function WhyUs() {
                 }}
               >
                 <Fab
-                  sx={{ bgcolor: (theme) => alpha(theme.palette.primary.main, 0.1), boxShadow: 'none' }}
+                  aria-hidden="true"
+                  tabIndex={-1}
+                  sx={{ bgcolor: (theme) => alpha(theme.palette.primary.main, 0.1), boxShadow: 'none', pointerEvents: 'none' }}
                   color="primary"
                 >
                   {v.icon}
                 </Fab>
 
                 <Stack>
-                  <Typography variant="h5" color="text.primary">
+                  <Typography component="h3" variant="h5" color="text.primary">
                     {v.title}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">

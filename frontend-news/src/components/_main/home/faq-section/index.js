@@ -5,7 +5,7 @@ import { Box, Stack, Typography, Grid, Collapse } from '@mui/material';
 import Link from 'next/link';
 import { MdAdd, MdRemove } from 'react-icons/md';
 
-const ORANGE = '#fb8b05';
+const ORANGE = '#B34F00';
 
 const FAQS = [
     {
@@ -85,8 +85,26 @@ function FaqRow({ faq, isOpen, onToggle }) {
                 '&:hover .faq-question': { color: ORANGE },
             }}
         >
-            <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2} sx={{ py: 1.75 }}>
+            <Stack
+                component="button"
+                type="button"
+                aria-expanded={isOpen}
+                direction="row"
+                alignItems="center"
+                justifyContent="space-between"
+                spacing={2}
+                sx={{
+                    width: '100%',
+                    py: 1.75,
+                    border: 0,
+                    bgcolor: 'transparent',
+                    textAlign: 'left',
+                    cursor: 'pointer',
+                    fontFamily: 'inherit',
+                }}
+            >
                 <Typography
+                    component="span"
                     className="faq-question"
                     sx={{
                         fontWeight: 600,
