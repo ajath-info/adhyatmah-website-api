@@ -66,6 +66,7 @@ export async function generateMetadata({ params }) {
   const noindex = decideListing(info, (currentCategory.childCategories || []).length > 0).action === 'noindex';
   const { title, description } = listingMeta(currentCategory);
 
+  const ogImage = currentCategory?.cover?.url || currentCategory?.parentCategory?.cover?.url;
   return {
     ...(noindex ? NOINDEX : {}),
     title,
@@ -75,8 +76,19 @@ export async function generateMetadata({ params }) {
     alternates: { canonical: `${CANONICAL_ORIGIN}/products/${category}/${subCategory}` },
     openGraph: {
       title,
-      description
-    }
+      description,
+      ...(ogImage ? { images: [{ url: ogImage, alt: currentCategory.name }] } : {})
+    },
+    ...(ogImage
+      ? {
+          twitter: {
+            card: 'summary_large_image',
+            title,
+            description,
+            images: [ogImage]
+          }
+        }
+      : {})
   };
 }
 

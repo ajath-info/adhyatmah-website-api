@@ -861,6 +861,23 @@ export default function VratUpvas({ availableImages = [] }) {
             {/* ---------------- Hero ----------------
                 The banner image already has the title, tagline and benefit
                 icons designed into it, so nothing is drawn on top of it. */}
+            {/* Accessible semantic H1 matching the baked-in hero banner text (zero visual change) */}
+            <Typography
+                component="h1"
+                sx={{
+                    position: 'absolute',
+                    width: '1px',
+                    height: '1px',
+                    padding: 0,
+                    margin: '-1px',
+                    overflow: 'hidden',
+                    clip: 'rect(0, 0, 0, 0)',
+                    whiteSpace: 'nowrap',
+                    border: 0
+                }}
+            >
+                Vrat &amp; Upvas — Discipline Today. A Brighter Tomorrow.
+            </Typography>
             <Box
                 component="img"
                 src="/images/vrat-upvas-banner.jpg"

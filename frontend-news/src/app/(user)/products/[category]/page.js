@@ -66,8 +66,21 @@ export async function generateMetadata({ params }) {
     alternates: { canonical: `${CANONICAL_ORIGIN}/products/${category}` },
     openGraph: {
       title,
-      description
-    }
+      description,
+      ...(currentCategory?.cover?.url
+        ? { images: [{ url: currentCategory.cover.url, alt: currentCategory.name }] }
+        : {})
+    },
+    ...(currentCategory?.cover?.url
+      ? {
+          twitter: {
+            card: 'summary_large_image',
+            title,
+            description,
+            images: [currentCategory.cover.url]
+          }
+        }
+      : {})
   };
 }
 

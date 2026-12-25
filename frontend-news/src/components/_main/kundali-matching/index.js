@@ -1025,6 +1025,7 @@ function HeroBanner({ onScrollToForm }) {
                     </Stack>
 
                     <Typography
+                        component="h1"
                         sx={{
                             fontFamily: MATCH_THEME.headingFont,
                             fontWeight: 700,

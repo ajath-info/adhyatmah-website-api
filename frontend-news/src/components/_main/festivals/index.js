@@ -615,6 +615,23 @@ export default function Festivals({ availableImages = [] }) {
             {/* ---------- Hero (Step 1: banner with text baked in, same as the
                 'promo' slide pattern on the homepage hero — no overlay text needed) ---------- */}
             {/* Place the supplied file at public/images/festivals-hero-banner.png */}
+            {/* Accessible semantic H1 matching the baked-in hero banner text (zero visual change) */}
+            <Typography
+                component="h1"
+                sx={{
+                    position: 'absolute',
+                    width: '1px',
+                    height: '1px',
+                    padding: 0,
+                    margin: '-1px',
+                    overflow: 'hidden',
+                    clip: 'rect(0, 0, 0, 0)',
+                    whiteSpace: 'nowrap',
+                    border: 0
+                }}
+            >
+                Panchang Festivals — Celebrating Dharma. Every Day.
+            </Typography>
             <Box
                 component="img"
                 src="/images/festivals-hero-banner.png"

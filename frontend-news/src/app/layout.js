@@ -123,7 +123,7 @@ export default async function RootLayout({ children }) {
                 'https://facebook.com/profile.php?id=61584256664893',
                 'https://x.com/Adhyatmah15579',
                 'https://instagram.com/adhyatmah',
-                'https://linkedin.com/company/adhyamah',
+                'https://www.linkedin.com/company/adhyatmahbharat/home/',
               ],
             }),
           }}

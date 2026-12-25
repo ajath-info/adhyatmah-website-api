@@ -71,6 +71,10 @@ export async function generateMetadata({ params }) {
   const noindex = decideListing(info, false).action === 'noindex';
   const { title, description } = listingMeta(child);
 
+  const ogImage =
+    child?.cover?.url ||
+    child?.subCategory?.cover?.url ||
+    child?.subCategory?.parentCategory?.cover?.url;
   return {
     ...(noindex ? NOINDEX : {}),
     title,
@@ -80,8 +84,19 @@ export async function generateMetadata({ params }) {
     },
     openGraph: {
       title,
-      description
-    }
+      description,
+      ...(ogImage ? { images: [{ url: ogImage, alt: child.name }] } : {})
+    },
+    ...(ogImage
+      ? {
+          twitter: {
+            card: 'summary_large_image',
+            title,
+            description,
+            images: [ogImage]
+          }
+        }
+      : {})
   };
 }
 export default async function Listing(props) {

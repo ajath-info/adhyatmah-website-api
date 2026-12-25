@@ -9,6 +9,7 @@ import * as api from 'src/services';
 
 import panditSeo from 'src/data/panditSeo';
 import { CANONICAL_ORIGIN, isBadSlug } from 'src/utils/seo';
+import { buildFactualPanditProfile } from 'src/utils/pandit-bio';
 
 const createVendorSlug = (vendor) => {
 
@@ -166,19 +167,22 @@ export default async function Page({ params }) {
   // is no visual change and no hydration mismatch.
   const queryClient = new QueryClient();
   queryClient.setQueryData(['vendor-profile', slug], { payload: { vendor } });
+  let loadedServices = [];
   if (vendor.id) {
     try {
       const services = await api.getPanditServices(vendor.id);
+      loadedServices = services?.payload?.services || [];
       queryClient.setQueryData(['vendor-services', vendor.id], services);
     } catch (error) {
       // Services then load client-side exactly as before.
     }
   }
 
+  const factualProfile = buildFactualPanditProfile(vendor, loadedServices);
   const languages = (Array.isArray(vendor.language) ? vendor.language : [])
     .filter((lang) => lang && !/^others?$/i.test(String(lang)))
     .map((lang) => String(lang).charAt(0).toUpperCase() + String(lang).slice(1).toLowerCase());
-  const serviceNames = (vendor.services || [])
+  const serviceNames = [...loadedServices, ...(vendor.services || [])]
     .map((svc) => svc?.poojaType || svc?.name)
     .filter(Boolean);
 
@@ -192,7 +196,7 @@ export default async function Page({ params }) {
     url: `${CANONICAL_ORIGIN}/${slug}`,
     jobTitle: 'Hindu Priest (Pandit)',
     ...(vendor.image?.url ? { image: vendor.image.url } : {}),
-    ...(vendor.about ? { description: String(vendor.about).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300) } : {}),
+    ...(factualProfile.bio ? { description: factualProfile.bio.slice(0, 300) } : {}),
     ...(languages.length ? { knowsLanguage: languages } : {}),
     ...(serviceNames.length ? { knowsAbout: [...new Set(serviceNames)].slice(0, 15) } : {}),
     ...(vendor.city || vendor.state

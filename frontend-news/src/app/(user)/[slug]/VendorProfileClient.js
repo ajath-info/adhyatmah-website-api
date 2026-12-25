@@ -35,6 +35,7 @@ import { useQuery } from '@tanstack/react-query';
 
 // ─── Per-vendor SEO content ────────────────────────────────────────────────────
 import { VENDOR_SEO_CONTENT } from './vendorSeoContent';
+import { buildFactualPanditProfile } from 'src/utils/pandit-bio';
 
 
 const UPDATED_SERVICE_IMAGE_URLS = [
@@ -283,31 +284,21 @@ function RichText({ content, variant = 'body2', color = 'text.secondary', sx = {
 }
 
 // ─── SEO Content Card Component ────────────────────────────────────────────────
-function SeoContentCard({ vendor, slug }) {
+function SeoContentCard({ vendor, slug, services = [] }) {
   const custom = vendor?.seoContent || VENDOR_SEO_CONTENT[slug] || null;
+  const factual = buildFactualPanditProfile(vendor, services);
 
-  const experienceLabel =
-    custom?.details?.experience ||
-    (vendor?.experience ? `${vendor.experience}+ Years` : '25+ Years');
+  const experienceLabel = custom?.details?.experience || factual.experienceLabel;
+  const specializationLabel = custom?.details?.specialization || factual.specializationLabel;
+  const servicesLabel = custom?.details?.services || factual.servicesCountLabel;
+  const availabilityLabel = custom?.details?.availability || (factual.locationLabel ? `Available in ${factual.locationLabel}` : '');
 
   const seoDetails = [
-    { label: 'Experience', value: experienceLabel },
-    {
-      label: 'Specialization',
-      value:
-        custom?.details?.specialization ||
-        vendor?.specialization ||
-        'Grah Shanti, Vastu Puja, Satyanarayan Katha, Griha Pravesh'
-    },
-    {
-      label: 'Services',
-      value: custom?.details?.services || 'Multiple Puja & Ritual Services'
-    },
-    {
-      label: 'Availability',
-      value: custom?.details?.availability || 'Available for Home Services'
-    }
-  ];
+    experienceLabel ? { label: 'Experience', value: experienceLabel } : null,
+    specializationLabel ? { label: 'Specialization', value: specializationLabel } : null,
+    servicesLabel ? { label: 'Services', value: servicesLabel } : null,
+    availabilityLabel ? { label: 'Availability', value: availabilityLabel } : null
+  ].filter(Boolean);
 
   const aboutHeading = custom?.about?.heading || 'About Pandit Ji';
   const aboutContent = custom?.about?.content || null;
@@ -327,52 +318,53 @@ function SeoContentCard({ vendor, slug }) {
         ) : (
           <>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
-              {vendor.firstName} {vendor.lastName} is a dedicated and experienced Vedic pandit with over{' '}
-              {vendor?.experience ? `${vendor.experience}` : '25'} years of expertise in performing Hindu rituals and puja
-              ceremonies. He is known for providing reliable pandit services for grah shanti puja, vastu puja, satyanarayan
-              katha, griha pravesh, and havan with proper vidhi and discipline.
+              {factual.bio}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              If you are looking to hire pandit for rituals or{' '}
+              You can review listed pujas above and{' '}
               <a
                 href="https://www.adhyatmah.com/"
                 style={{ color: 'inherit', fontWeight: 600, textDecoration: 'underline' }}
               >
                 book pandit for puja online
-              </a>
-              , he offers trusted and professional home services.
+              </a>{' '}
+              through Adhyatmah.
             </Typography>
           </>
         )}
 
-        <Divider sx={{ my: 3 }} />
+        {seoDetails.length > 0 && (
+          <>
+            <Divider sx={{ my: 3 }} />
 
-        {/* ── Additional Details ── */}
-        <Typography variant="h6" gutterBottom sx={{ fontWeight: 700 }}>
-          Additional Details
-        </Typography>
-        <Stack spacing={1.5} sx={{ mb: 2 }}>
-          {seoDetails.map((item) => (
-            <Box
-              key={item.label}
-              sx={{
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: 1,
-                p: 1.5,
-                borderRadius: 1,
-                bgcolor: 'action.hover'
-              }}
-            >
-              <Typography variant="body2" sx={{ fontWeight: 700, minWidth: 110, flexShrink: 0 }}>
-                {item.label}:
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {item.value}
-              </Typography>
-            </Box>
-          ))}
-        </Stack>
+            {/* ── Additional Details ── */}
+            <Typography variant="h6" gutterBottom sx={{ fontWeight: 700 }}>
+              Additional Details
+            </Typography>
+            <Stack spacing={1.5} sx={{ mb: 2 }}>
+              {seoDetails.map((item) => (
+                <Box
+                  key={item.label}
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: 1,
+                    p: 1.5,
+                    borderRadius: 1,
+                    bgcolor: 'action.hover'
+                  }}
+                >
+                  <Typography variant="body2" sx={{ fontWeight: 700, minWidth: 110, flexShrink: 0 }}>
+                    {item.label}:
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {item.value}
+                  </Typography>
+                </Box>
+              ))}
+            </Stack>
+          </>
+        )}
 
         <Divider sx={{ my: 3 }} />
 
@@ -788,7 +780,7 @@ export default function VendorDetailPage() {
               </Card>
 
               {/* SEO Content Card */}
-              <SeoContentCard vendor={vendor} slug={slug} />
+              <SeoContentCard vendor={vendor} slug={slug} services={services} />
 
             </Stack>
           </Grid>
@@ -807,7 +799,7 @@ export default function VendorDetailPage() {
                     <RichText content={customSeo.intro.content} variant="body1" color="text.secondary" />
                   ) : (
                     <Typography variant="body1" color="text.secondary">
-                      {vendor.about || 'Experienced pandit offering authentic pooja services with traditional rituals and modern convenience.'}
+                      {buildFactualPanditProfile(vendor, services).bio}
                     </Typography>
                   )}
                 </CardContent>

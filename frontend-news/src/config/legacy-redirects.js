@@ -59,7 +59,7 @@ const LEGACY_REDIRECTS = [
   },
   { source: '/products/puja-kit/engagement-puja-kit', destination: '/product/engagement-puja-kit' },
   { source: '/products/puja-kit/engagement-puja-kit/engagement-puja-kit', destination: '/product/engagement-puja-kit' },
-  { source: '/products/puja-kit/griha-pravesh-puja-kit', destination: '/product/griha-pravesh-puja' },
+  { source: '/products/puja-kit/griha-pravesh-puja-kit', destination: '/product/griha-pravesh-puja-kit' },
   { source: '/products/puja-kit/griha-vastu-shanti-puja-kit', destination: '/product/griha-vastu-shanti-puja-kit' },
   { source: '/products/puja-kit-/mangal-mars-graha-shanti-puja-kit', destination: '/product/mangal-mars-graha-shanti-puja' },
   {

@@ -249,7 +249,7 @@ function HomeHero() {
     return (
         <Box sx={{ position: 'relative', overflow: 'hidden', bgcolor: HOME_THEME.silver }}>
             {/* Banner photo + a silver-white wash on the left so the navy headline stays readable */}
-            <Image src={HERO_IMAGE} alt="" fill priority sizes="100vw" style={{ objectFit: 'cover', objectPosition: 'center' }} />
+            <Image src={HERO_IMAGE} alt="Vedic Panchang, Hindu calendar and sacred rituals" fill priority sizes="100vw" style={{ objectFit: 'cover', objectPosition: 'center' }} />
             <Box
                 aria-hidden
                 sx={{

@@ -26,6 +26,7 @@ export default function Page() {
         <Container maxWidth="xl">
             <HeaderBreadcrumbs
                 heading="Kundali Generation"
+                headingComponent="h1"
                 links={[
                     { name: 'Home', href: '/' },
                     { name: 'Kundali Generation' }

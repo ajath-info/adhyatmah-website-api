@@ -47,14 +47,26 @@ export async function generateMetadata({ params }) {
 
     if (!brand) return {};
 
+    const ogImage = brand?.logo?.url || brand?.cover?.url;
     return {
       title: brand.metaTitle || brand.name,
       description: brand.metaDescription || brand.description,
       alternates: { canonical: `${CANONICAL_ORIGIN}/brands/${slug}` },
       openGraph: {
         title: brand.name,
-        description: brand.metaDescription || brand.description
-      }
+        description: brand.metaDescription || brand.description,
+        ...(ogImage ? { images: [{ url: ogImage, alt: brand.name }] } : {})
+      },
+      ...(ogImage
+        ? {
+            twitter: {
+              card: 'summary_large_image',
+              title: brand.metaTitle || brand.name,
+              description: brand.metaDescription || brand.description,
+              images: [ogImage]
+            }
+          }
+        : {})
     };
   } catch (err) {
     // eslint-disable-next-line no-console

@@ -162,6 +162,23 @@ const HERO_BANNER_SRC = '/images/planetary-transit-hero.png';
 function HeroSection() {
     return (
         <Box sx={{ position: 'relative', width: '100%', bgcolor: THEME.navyDeep, overflow: 'hidden' }}>
+            {/* Accessible semantic H1 matching the baked-in hero banner text (zero visual change) */}
+            <Typography
+                component="h1"
+                sx={{
+                    position: 'absolute',
+                    width: '1px',
+                    height: '1px',
+                    padding: 0,
+                    margin: '-1px',
+                    overflow: 'hidden',
+                    clip: 'rect(0, 0, 0, 0)',
+                    whiteSpace: 'nowrap',
+                    border: 0
+                }}
+            >
+                Planetary Transit — Cosmic Movements, Real Life Impact
+            </Typography>
             <Box sx={{ position: 'relative', width: '100%', aspectRatio: '2172 / 454' }}>
                 <Image
                     src={HERO_BANNER_SRC}
