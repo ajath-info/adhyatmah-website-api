@@ -119,7 +119,7 @@ export default function ServiceIcons() {
                                     sx={{
                                         fontSize: { xs: 12.5, md: 13.5 },
                                         fontWeight: 700,
-                                        color: '#E87722',
+                                        color: '#A84D00',
                                         textDecoration: 'none',
                                         display: 'inline-flex',
                                         alignItems: 'center',

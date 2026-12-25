@@ -21,6 +21,8 @@ export default function FestivalBanner({ image, title, subtitle, buttonText, but
                     <img
                         src={image}
                         alt={title || 'Festival Banner'}
+                        width={1340}
+                        height={130}
                         loading="lazy"
                         decoding="async"
                         style={{

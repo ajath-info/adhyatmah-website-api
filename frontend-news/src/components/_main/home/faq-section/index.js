@@ -182,6 +182,8 @@ export default function FaqSection() {
                             <img
                                 src="/images/faq.webp"
                                 alt="Frequently asked questions about Adhyatmah pandit booking"
+                                width={500}
+                                height={375}
                                 loading="lazy"
                                 decoding="async"
                                 style={{

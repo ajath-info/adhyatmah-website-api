@@ -42,6 +42,7 @@ function CarouselItem({ item, isFirst }) {
         // slide as priority forces the browser to fetch all of them at once,
         // competing for bandwidth with the actual LCP image and slowing it down.
         priority={isFirst}
+        fetchPriority={isFirst ? 'high' : undefined}
         loading={isFirst ? undefined : 'lazy'}
         src={item.image.url}
         alt={item?.image?.altText || item?.alt || 'Adhyatmah: book a verified pandit and puja samagri online'}

@@ -64,6 +64,7 @@ export default async function RootLayout({ children }) {
   return (
     <html lang={'en-IN'}>
       <head>
+        <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="" />
         {/* Google Tag Manager */}
         <script
           dangerouslySetInnerHTML={{
@@ -136,24 +137,16 @@ export default async function RootLayout({ children }) {
 
         {/* Google Site Verification - Added via metadata API */}
 
-        {/* Google Analytics (gtag.js) */}
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-HDC3JX5H1R"
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-HDC3JX5H1R');
-          `}
-        </Script>
-
         {/* Meta Pixel Code */}
         <FacebookPixel />
 
-        <GoogleAnalytics gaId={main.gaId} />
+        {/* GA4 G-HDC3JX5H1R is already loaded via GTM (GTM-WHW642B8).
+            Only render @next/third-parties GoogleAnalytics if admin configures a
+            separate valid G-XXXXXXXX measurement ID (never literal "********"). */}
+        {/^G-[A-Z0-9]+$/i.test(String(main?.gaId || '').trim()) &&
+          String(main.gaId).trim().toUpperCase() !== 'G-HDC3JX5H1R' && (
+            <GoogleAnalytics gaId={String(main.gaId).trim()} />
+          )}
 
         <Providers
           baseCurrency={main.baseCurrency}
@@ -198,24 +191,25 @@ export default async function RootLayout({ children }) {
 
         <Script id="google-translate-init" strategy="lazyOnload">
           {`
-			function googleTranslateElementInit() {
-			  new google.translate.TranslateElement(
-				{
-				  pageLanguage: 'en',
-				  includedLanguages: 'en,hi,mr,bn,gu,or,ta,te,kn,ml',
-				  autoDisplay: false,
-				  layout: google.translate.TranslateElement.InlineLayout.SIMPLE
-				},
-				'google_translate_element'
-			  );
-			}
-		  `}
+            function googleTranslateElementInit() {
+              new google.translate.TranslateElement(
+                {
+                  pageLanguage: 'en',
+                  includedLanguages: 'en,hi,mr,bn,gu,or,ta,te,kn,ml',
+                  autoDisplay: false,
+                  layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+                },
+                'google_translate_element'
+              );
+            }
+            if (/googtrans=\\/en\\/(?!en(?:;|$))[a-z]{2}/i.test(document.cookie)) {
+              var gt = document.createElement('script');
+              gt.async = true;
+              gt.src = '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+              document.head.appendChild(gt);
+            }
+          `}
         </Script>
-
-        <Script
-          src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
-          strategy="lazyOnload"
-        />
         <Script id="hide-google-translate-ui" strategy="lazyOnload">
           {`
   function hideGoogleTranslateUI() {

@@ -82,6 +82,8 @@ function BlogCard({ blog }) {
                         component="img"
                         src={optimizeCloudinaryUrl(blog.image, 600)}
                         alt={blog.title}
+                        width={300}
+                        height={170}
                         loading="lazy"
                         decoding="async"
                         onError={() => setImgError(true)}

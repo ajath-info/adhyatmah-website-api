@@ -259,7 +259,7 @@ export default function ShopProductCard({ ...props }) {
           {loading ? (
             <Skeleton variant="rectangular" width="100%" sx={{ height: '100%', position: 'absolute' }} />
           ) : (
-            <BlurImage alt={name} src={images?.[0]?.url || '/images/default-shop.png'} fill draggable="false" sizes="(max-width: 600px) 100vw, 50vw" />
+            <BlurImage alt={name} src={images?.[0]?.url || '/images/default-shop.png'} fill draggable="false" sizes="(max-width: 600px) 50vw, (max-width: 1200px) 33vw, 240px" />
           )}
         </Box>
 

@@ -3,6 +3,7 @@ import React, { useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { Box, Card, Stack, Typography, Rating, Avatar, Chip, alpha } from '@mui/material';
 import { keyframes } from '@mui/material/styles';
+import { optimizeCloudinaryUrl } from 'src/utils/cloudinary-url';
 
 // Continuous right-to-left scroll
 const scroll = keyframes`
@@ -87,8 +88,9 @@ export function TestimonialCard({ item, variant = 'carousel' }) {
         <Stack direction="row" spacing={1.25} alignItems="center" pt={0.5}>
           {item.user?.cover?.url ? (
             <Avatar
-              src={item.user.cover.url}
+              src={optimizeCloudinaryUrl(item.user.cover.url, 96)}
               alt={fullName}
+              imgProps={{ width: 38, height: 38, loading: 'lazy', decoding: 'async' }}
               sx={{ width: 38, height: 38 }}
             />
           ) : (

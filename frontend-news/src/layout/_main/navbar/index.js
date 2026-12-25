@@ -138,7 +138,8 @@ export default function Navbar({ branding }) {
                   variant="contained"
                   href="/auth/sign-in"
                   sx={{
-                    bgcolor: '#FB8BO5',
+                    bgcolor: '#B85600',
+                    color: '#fff',
                     borderRadius: 6,
                     px: 3,
                     py: 1,
@@ -148,7 +149,7 @@ export default function Navbar({ branding }) {
                     boxShadow: 'none',
                     whiteSpace: 'nowrap',
                     '&:hover': {
-                      bgcolor: '#d06a1a',
+                      bgcolor: '#9C4900',
                       boxShadow: 'none'
                     }
                   }}

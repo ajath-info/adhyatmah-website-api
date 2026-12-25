@@ -262,6 +262,10 @@ function DesktopFooter({ branding, isHome }) {
                     component="img"
                     src="https://raw.githubusercontent.com/pioug/google-play-badges/main/svg/en.svg"
                     alt="Get it on Google Play"
+                    width={130}
+                    height={40}
+                    loading="lazy"
+                    decoding="async"
                     sx={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: 1 }}
                   />
                 </Box>
@@ -275,6 +279,10 @@ function DesktopFooter({ branding, isHome }) {
                     component="img"
                     src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg"
                     alt="Download on the App Store"
+                    width={130}
+                    height={40}
+                    loading="lazy"
+                    decoding="async"
                     sx={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: 1 }}
                   />
                 </Box>
@@ -535,6 +543,10 @@ function MobileFooter({ branding, isHome }) {
                 component="img"
                 src="https://raw.githubusercontent.com/pioug/google-play-badges/main/svg/en.svg"
                 alt="Get it on Google Play"
+                width={130}
+                height={40}
+                loading="lazy"
+                decoding="async"
                 sx={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: 1 }}
               />
             </Box>
@@ -548,6 +560,10 @@ function MobileFooter({ branding, isHome }) {
                 component="img"
                 src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg"
                 alt="Download on the App Store"
+                width={130}
+                height={40}
+                loading="lazy"
+                decoding="async"
                 sx={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: 1 }}
               />
             </Box>

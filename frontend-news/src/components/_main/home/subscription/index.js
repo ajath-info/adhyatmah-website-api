@@ -129,13 +129,13 @@ export default function Subscription() {
           <Grid size={{ md: 6, xs: 12 }}>
             <DialogContent>
               <Box sx={{ position: 'absolute', top: 5, right: 5 }}>
-                <IconButton onClick={handleClose}>
+                <IconButton onClick={handleClose} aria-label="Close signup popup">
                   <MdClear size={20} />
                 </IconButton>
               </Box>
               <Stack spacing={2} textAlign="center" mb={4}>
-                <Typography variant="h4">Sign up to adhyatmah</Typography>
-                <DialogContentText>
+                <Typography id="alert-dialog-title" variant="h4">Sign up to adhyatmah</Typography>
+                <DialogContentText id="alert-dialog-description">
                   Enter your email address to subscribe our notification of our new post & features by email.
                 </DialogContentText>
               </Stack>

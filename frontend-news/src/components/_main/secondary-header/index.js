@@ -152,14 +152,14 @@ export default function SecondaryHeader({ categories = [] }) {
               textTransform: 'none',
               whiteSpace: 'nowrap',
               color: '#fff',
-              bgcolor: '#E87722',
-              boxShadow: '0 3px 10px rgba(232,119,34,0.35)',
+              bgcolor: '#B85600',
+              boxShadow: '0 3px 10px rgba(184,86,0,0.35)',
               transition: 'all 0.25s ease',
               visibility: showAuthenticatedUI ? 'hidden' : 'visible',
               pointerEvents: showAuthenticatedUI ? 'none' : 'auto',
               '&:hover': {
-                bgcolor: '#C5651D',
-                boxShadow: '0 5px 16px rgba(232,119,34,0.45)',
+                bgcolor: '#9C4900',
+                boxShadow: '0 5px 16px rgba(184,86,0,0.45)',
                 transform: 'translateY(-1px)'
               },
               '&:active': {

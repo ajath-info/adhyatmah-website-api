@@ -231,7 +231,7 @@ export default async function IndexPage() {
                   fontWeight: 700,
                   letterSpacing: 1.8,
                   textTransform: 'uppercase',
-                  color: '#B35C02',
+                  color: '#8A4500',
                 }}
               >
                 Trusted Spiritual Platform
@@ -253,7 +253,7 @@ export default async function IndexPage() {
               <Box
                 component="span"
                 sx={{
-                  color: '#B35C02',
+                  color: '#9A4D00',
                 }}
               >
                 for Puja &amp; Rituals at Home
@@ -263,7 +263,7 @@ export default async function IndexPage() {
             <Typography
               sx={{
                 fontSize: { xs: 13.5, md: 15 },
-                color: 'text.secondary',
+                color: '#4A3F3A',
                 maxWidth: 560,
               }}
             >
