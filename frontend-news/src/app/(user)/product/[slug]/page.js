@@ -382,6 +382,14 @@ function buildProductSchema({ data, slug, totalRating, totalReviews, brand }) {
     : Number(data.stockQuantity) > 0;
   const availability = inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock';
   const seller = { '@type': 'Organization', name: 'Adhyatmah', url: `${PRODUCT_ORIGIN}/` };
+  const hasMerchantReturnPolicy = {
+    '@type': 'MerchantReturnPolicy',
+    applicableCountry: 'IN',
+    returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+    merchantReturnDays: 14,
+    returnMethod: 'https://schema.org/ReturnByMail',
+    returnFees: 'https://schema.org/ReturnFeesCustomerResponsibility'
+  };
 
   let offers = null;
   if (data.type === 'variable' && variants.length) {
@@ -395,7 +403,8 @@ function buildProductSchema({ data, slug, totalRating, totalReviews, brand }) {
         offerCount: prices.length,
         availability,
         url,
-        seller
+        seller,
+        hasMerchantReturnPolicy
       };
     }
   } else if (priceOf(data) > 0) {
@@ -406,7 +415,8 @@ function buildProductSchema({ data, slug, totalRating, totalReviews, brand }) {
       availability,
       itemCondition: 'https://schema.org/NewCondition',
       url,
-      seller
+      seller,
+      hasMerchantReturnPolicy
     };
   }
 

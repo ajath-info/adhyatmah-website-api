@@ -158,9 +158,8 @@ const RefundReturnPolicy = () => {
           </Typography>
 
           <Typography variant="body1" paragraph>
-            This item cannot be returned. You have 48 hours after delivery to request a replacement for an item that is damaged, defective, inaccurate, or expired.
-            If the item is incorrect, you can only request a replacement or return if it is sealed, unopened, unused, and in its original condition.
-            Disclaimer	Every attempt is taken to ensure that all information is accurate. However, real product materials and packaging can include additional or different information. It is advised not to depend only on the data that is available.
+            For damaged, defective, incorrect, or expired items, you have 14 days from delivery to request a return or replacement. Incorrect items are eligible for return or replacement when sealed, unopened, unused, and in their original packaging.
+            Disclaimer: Every attempt is taken to ensure that all information is accurate. However, real product materials and packaging can include additional or different information. It is advised not to depend only on the data that is available.
           </Typography>
         </Box>
       </Grid>
