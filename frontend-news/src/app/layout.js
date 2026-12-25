@@ -52,10 +52,14 @@ export async function generateMetadata() {
 }
 
 export default async function RootLayout({ children }) {
-  const mainRes = await fetch(`${baseUrl}/api/settings/main`, { next: { revalidate: 60 } });
-  const brandingRes = await fetch(`${baseUrl}/api/settings/branding`, { next: { revalidate: 60 } });
-  const { data: main } = await mainRes.json();
-  const { data: branding } = await brandingRes.json();
+  const [mainRes, brandingRes] = await Promise.all([
+    fetch(`${baseUrl}/api/settings/main`, { next: { revalidate: 60 } }),
+    fetch(`${baseUrl}/api/settings/branding`, { next: { revalidate: 60 } })
+  ]);
+  const [{ data: main }, { data: branding }] = await Promise.all([
+    mainRes.json(),
+    brandingRes.json()
+  ]);
 
 
   const cookieStore = await cookies();
@@ -65,19 +69,16 @@ export default async function RootLayout({ children }) {
     <html lang={'en-IN'}>
       <head>
         <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="" />
-        {/* Google Tag Manager */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+      </head>
+      <body data-new-gr-c-s-check-loaded="14.1251.0" data-gr-ext-installed="">
+        {/* Google Tag Manager (lazyOnload so it doesn't compete with initial paint & hydration) */}
+        <Script id="gtm-init" strategy="lazyOnload">
+          {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
             new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
             j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-            })(window,document,'script','dataLayer','GTM-WHW642B8');`,
-          }}
-        />
-        {/* End Google Tag Manager */}
-      </head>
-      <body data-new-gr-c-s-check-loaded="14.1251.0" data-gr-ext-installed="">
+            })(window,document,'script','dataLayer','GTM-WHW642B8');`}
+        </Script>
         {/* Google Tag Manager (noscript) */}
         <noscript>
           <iframe

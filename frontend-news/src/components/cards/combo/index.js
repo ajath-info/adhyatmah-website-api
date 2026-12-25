@@ -94,7 +94,7 @@ export default function ComboCard({ combo, compact = false }) {
                 <Button fullWidth component={Link} href={href} variant="outlined" aria-label={`View details for ${combo.name || 'puja combo'}`} sx={{ borderRadius: '50px', textTransform: 'none', border: `2px solid ${ORANGE}`, color: ORANGE, fontWeight: 700, fontSize: 12.5, py: 0.9, px: 0.5, '&:hover': { border: `2px solid ${ORANGE}`, background: 'rgba(212,118,58,0.07)' } }}>
                     View Details
                 </Button>
-                <Button fullWidth component={Link} href={bookHref} disabled={outOfStock} variant="contained" startIcon={<FiUser size={14} />} sx={{ borderRadius: '50px', textTransform: 'none', fontWeight: 700, fontSize: 12.5, py: 0.9, px: 0.5, boxShadow: 'none', background: ORANGE, color: '#fff', '&:hover': { background: '#944100', boxShadow: 'none' }, '&.Mui-disabled': { background: ORANGE, color: '#fff', opacity: 0.55 } }}>
+                <Button fullWidth component={Link} href={bookHref} disabled={outOfStock} variant="contained" aria-label={`Book ${combo.name || 'puja combo'}`} startIcon={<FiUser size={14} />} sx={{ borderRadius: '50px', textTransform: 'none', fontWeight: 700, fontSize: 12.5, py: 0.9, px: 0.5, boxShadow: 'none', background: ORANGE, color: '#fff', '&:hover': { background: '#944100', boxShadow: 'none' }, '&.Mui-disabled': { background: ORANGE, color: '#fff', opacity: 0.55 } }}>
                     Book Combo
                 </Button>
             </Stack>
