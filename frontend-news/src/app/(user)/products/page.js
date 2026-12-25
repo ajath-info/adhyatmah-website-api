@@ -5,6 +5,7 @@ import { Box, Container } from '@mui/material';
 import HeaderBreadcrumbs from '@/components/header-breadcrumbs';
 import ProductList from 'src/components/_main/products';
 import FilterChips from 'src/components/_main/products/search-params-list';
+import PageInfoSection from 'src/components/seo/page-info-section';
 import { canonicalMeta } from 'src/utils/seo';
 
 const baseUrl = process.env.NEXT_PUBLIC_API_URL;
@@ -48,6 +49,20 @@ export default async function Listing() {
             <FilterChips />
           </Box>
           <ProductList filters={filters} />
+          <PageInfoSection
+            heading="Order Authentic Puja Samagri Online"
+            intro="Adhyatmah brings together complete puja kits, instant ritual boxes, rudraksha beads, murti accessories and brahmin varan kits with transparent INR pricing and delivery across India. Browse by ritual category or brand to prepare for daily worship, griha pravesh, satyanarayan katha, graha shanti and major Hindu festivals."
+            faqs={[
+              {
+                q: 'What is the difference between a Puja Kit and an Instant Puja Kit?',
+                a: 'Both kits contain curated ritual samagri priced in INR; instant kits are packaged for quick home setup on short notice, while standard puja kits cover full traditional ceremonies.'
+              },
+              {
+                q: 'Do puja samagri kits include a pandit booking?',
+                a: 'No. Product listings cover samagri only. If you want a verified pandit along with samagri, visit Puja Combos or book a pandit directly.'
+              }
+            ]}
+          />
         </Container>
       </Box>
     </Box>

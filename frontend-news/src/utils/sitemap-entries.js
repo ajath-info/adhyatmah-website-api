@@ -70,7 +70,7 @@ const STATIC_ROUTES = [
   url('/calendar', 0.6, 'monthly'),
   url('/vrat-upvas', 0.6, 'monthly'),
   url('/muhurat', 0.6, 'monthly'),
-  url('/kundali-matching', 0.6, 'monthly'),
+  // /kundali-matching is "Coming Soon" and noindexed - re-add this line when it goes live.
   url('/kundali-generation', 0.5, 'monthly'),
   url('/planetary-transit', 0.5, 'monthly'),
   url('/about', 0.6, 'monthly'),

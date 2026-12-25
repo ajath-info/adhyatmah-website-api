@@ -13,7 +13,7 @@ import { canonicalMeta } from 'src/utils/seo';
 // duplicate of another page.
 export const metadata = {
   ...canonicalMeta('/privacy-policy'),
-  title: 'Privacy Policy | Adhyatmah',
+  title: 'Privacy Policy & Data Protection | Adhyatmah',
   description:
     'How Adhyatmah collects, uses and protects your personal data when you book a pandit, order puja samagri or use our Panchang and kundali tools.'
 };

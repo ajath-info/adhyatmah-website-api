@@ -2,7 +2,7 @@
 import { notFound, permanentRedirect } from 'next/navigation';
 
 // mui
-import { Box, Container } from '@mui/material';
+import { Box, Container, Typography } from '@mui/material';
 
 // components
 import HeaderBreadcrumbs from '@/components/header-breadcrumbs';
@@ -165,6 +165,20 @@ export default async function Listing(props) {
           )}
 
           <ProductList subCategory={subCategoryData} filters={filters} />
+          {(() => {
+            const desc = String(subCategoryData?.description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+            if (desc.length < 60 || desc.toLowerCase() === String(subCategoryData?.name || '').trim().toLowerCase()) return null;
+            return (
+              <Box sx={{ mt: 4, pb: 4, maxWidth: 960 }}>
+                <Typography component="h2" variant="h6" sx={{ mb: 1, fontWeight: 700 }}>
+                  About {String(subCategoryData?.name || '').replace(/_/g, '/').trim()}
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.75 }}>
+                  {desc}
+                </Typography>
+              </Box>
+            );
+          })()}
         </Container>
       </Box>
     </Box>

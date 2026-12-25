@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Button, Container, Grid, Skeleton, Stack, Typography } from '@mui/material';
 import HeaderBreadcrumbs from '@/components/header-breadcrumbs';
 import ComboCard from 'src/components/cards/combo';
+import PageInfoSection from 'src/components/seo/page-info-section';
 import * as api from 'src/services';
 
 const ORANGE = '#E87722';
@@ -54,6 +55,20 @@ export default function PujaCombosPage() {
                     ))}
                 </Grid>
             )}
+            <PageInfoSection
+                heading="Complete Puja Combos: Verified Pandit + Samagri"
+                intro="Puja Combos bundle a verified pandit with the required puja samagri kit under one transparent INR price, saving you from coordinating separate vendors before griha pravesh, satyanarayan katha, rudrabhishek, business opening or dosha nivaran ceremonies."
+                faqs={[
+                    {
+                        q: 'What is included in a Puja Combo?',
+                        a: 'Each combo card lists whether the verified pandit ji and the complete puja samagri kit are bundled together, along with total INR pricing.'
+                    },
+                    {
+                        q: 'How do I book a combo for my preferred date?',
+                        a: 'Open any combo to check details and select your date, city and language during booking with secure INR payments.'
+                    }
+                ]}
+            />
         </Container>
     );
 }

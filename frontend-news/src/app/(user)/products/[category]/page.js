@@ -1,5 +1,5 @@
 // mui
-import { Box, Container } from '@mui/material';
+import { Box, Container, Typography } from '@mui/material';
 import { notFound } from 'next/navigation';
 
 // components
@@ -136,6 +136,20 @@ export default async function Listing(props) {
           )}
 
           <ProductList category={categoryData} filters={filters} />
+          {(() => {
+            const desc = String(categoryData?.description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+            if (desc.length < 60 || desc.toLowerCase() === String(categoryData?.name || '').trim().toLowerCase()) return null;
+            return (
+              <Box sx={{ mt: 4, pb: 4, maxWidth: 960 }}>
+                <Typography component="h2" variant="h6" sx={{ mb: 1, fontWeight: 700 }}>
+                  About {String(categoryData?.name || '').replace(/_/g, '/').trim()}
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.75 }}>
+                  {desc}
+                </Typography>
+              </Box>
+            );
+          })()}
         </Container>
       </Box>
     </Box>

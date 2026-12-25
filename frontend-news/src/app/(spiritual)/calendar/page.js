@@ -21,13 +21,16 @@ function getAvailableFestivalImages() {
     }
 }
 
-// SEO
-export const metadata = {
-    ...canonicalMeta('/calendar'),
-    title: 'Hindu Calendar | Adhyatmah',
-    description:
-        'Monthly Hindu calendar with daily Panchang: Tithi, Nakshatra, Yoga, Karana, shubh muhurat and festival dates for every day of the month, on Adhyatmah.'
-};
+// SEO (dynamic IST year so the title stays current without manual edits)
+export function generateMetadata() {
+    const now = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+    const year = now.getUTCMonth() === 11 ? now.getUTCFullYear() + 1 : now.getUTCFullYear();
+    return {
+        ...canonicalMeta('/calendar'),
+        title: `Hindu Calendar ${year}: Tithi, Vrat & Festivals | Adhyatmah`,
+        description: `Monthly Hindu calendar ${year} with daily Panchang: Tithi, Nakshatra, Yoga, Karana, shubh muhurat and festival dates for every day of the month, on Adhyatmah.`
+    };
+}
 
 // OPTIONAL
 export const dynamic = 'force-dynamic';

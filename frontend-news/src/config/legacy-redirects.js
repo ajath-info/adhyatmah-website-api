@@ -21,6 +21,7 @@ const LEGACY_REDIRECTS = [
   // --- Duplicate-URL consolidation (former rewrites) ---------------------
   { source: '/shops', destination: '/book-pandit-online' },
   { source: '/pandits', destination: '/book-pandit-online' },
+  { source: '/kundali', destination: '/kundali-generation' },
   { source: '/puja-products-online-store', destination: '/products' },
   { source: '/puja-product-brands-online', destination: '/brands' },
   { source: '/about-us', destination: '/about' },

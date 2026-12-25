@@ -5,6 +5,7 @@ import { Container } from '@mui/material';
 
 // component
 import KundaliGeneration from 'src/components/_main/kundali';
+import PageInfoSection from 'src/components/seo/page-info-section';
 import { canonicalMeta } from 'src/utils/seo';
 
 // SEO
@@ -39,6 +40,24 @@ export default function Page() {
                 Kundali Generation
             </h1>
             <KundaliGeneration />
+            <PageInfoSection
+                heading="About Online Janam Kundali (Vedic Birth Chart)"
+                intro="A Janam Kundali maps the sky at the exact date, time and place of birth using Vedic astrology. Enter your birth details above to calculate your Lagna (Ascendant), Moon Sign (Rashi), Nakshatra and Pada, along with Rasi and Navamsa charts, planetary positions, Vimshottari Dasha periods, Mangal Dosha and Kaal Sarp Dosha checks."
+                faqs={[
+                    {
+                        q: 'What details do I need to generate my Kundali?',
+                        a: 'Provide your full name, date of birth, exact birth time (AM/PM) and birth place (or latitude and longitude coordinates).'
+                    },
+                    {
+                        q: 'Which chart styles are supported?',
+                        a: 'You can switch between North Indian, South Indian and East Indian birth chart layouts before generating your chart.'
+                    },
+                    {
+                        q: 'What if Mangal Dosha or Kaal Sarp Dosha appears in my chart?',
+                        a: 'You can review the result with an experienced pandit or explore Graha Shanti and dosha nivaran puja services on Adhyatmah.'
+                    }
+                ]}
+            />
         </Container>
     );
 }

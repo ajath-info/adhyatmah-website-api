@@ -81,7 +81,10 @@ export default async function CareerJobLayout({ children, params }) {
                     '@type': 'Place',
                     address: {
                         '@type': 'PostalAddress',
-                        addressLocality: job.location,
+                        streetAddress: '108, 1st floor, Tower A, Plot No. A-40, I-THUM TOWER, Sector 62',
+                        addressLocality: job.location || 'Noida',
+                        addressRegion: 'Uttar Pradesh',
+                        postalCode: '201309',
                         addressCountry: 'IN'
                     }
                 }

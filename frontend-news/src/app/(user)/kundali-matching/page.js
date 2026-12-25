@@ -6,10 +6,11 @@ import { Container } from '@mui/material';
 // component
 import HeaderBreadcrumbs from '@/components/header-breadcrumbs';
 import ComingSoon from 'src/components/_main/coming-soon';
-import { canonicalMeta } from 'src/utils/seo';
+import { canonicalMeta, NOINDEX } from 'src/utils/seo';
 
 // SEO
 export const metadata = {
+    ...NOINDEX,
     ...canonicalMeta('/kundali-matching'),
     title: 'Kundali Matching | Adhyatmah — Coming Soon',
     description:

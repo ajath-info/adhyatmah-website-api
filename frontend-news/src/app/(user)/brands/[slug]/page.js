@@ -1,7 +1,7 @@
 // app/brands/[slug]/page.jsx or page.tsx
 import React from 'react';
 import { notFound } from 'next/navigation';
-import { Stack, Container } from '@mui/material';
+import { Stack, Container, Typography } from '@mui/material';
 
 import HeaderBreadcrumbs from '@/components/header-breadcrumbs';
 import ProductList from 'src/components/_main/products';
@@ -47,21 +47,22 @@ export async function generateMetadata({ params }) {
 
     if (!brand) return {};
 
+    const cleanName = String(brand.name || '').replace(/^["'“”]+|["'“”]+$/g, '').trim();
     const ogImage = brand?.logo?.url || brand?.cover?.url;
     return {
-      title: brand.metaTitle || brand.name,
+      title: brand.metaTitle || cleanName,
       description: brand.metaDescription || brand.description,
       alternates: { canonical: `${CANONICAL_ORIGIN}/brands/${slug}` },
       openGraph: {
-        title: brand.name,
+        title: cleanName,
         description: brand.metaDescription || brand.description,
-        ...(ogImage ? { images: [{ url: ogImage, alt: brand.name }] } : {})
+        ...(ogImage ? { images: [{ url: ogImage, alt: cleanName }] } : {})
       },
       ...(ogImage
         ? {
             twitter: {
               card: 'summary_large_image',
-              title: brand.metaTitle || brand.name,
+              title: brand.metaTitle || cleanName,
               description: brand.metaDescription || brand.description,
               images: [ogImage]
             }
@@ -91,6 +92,8 @@ export default async function BrandDetail({ params }) {
     if (!response?.success || !response?.data) return notFound();
 
     const { data: brand } = response;
+    const cleanBrandName = String(brand?.name || '').replace(/^["'“”]+|["'“”]+$/g, '').trim();
+    const cleanBrandDesc = String(brand?.description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
     let filters = [];
     try {
@@ -109,11 +112,16 @@ export default async function BrandDetail({ params }) {
       <Container maxWidth="xl">
         <Stack gap={3}>
           <HeaderBreadcrumbs
-            heading={brand?.name}
+            heading={cleanBrandName}
             headingComponent="h1"
-            links={[{ name: 'Home', href: '/' }, { name: 'Brands', href: '/brands' }, { name: brand?.name }]}
+            links={[{ name: 'Home', href: '/' }, { name: 'Brands', href: '/brands' }, { name: cleanBrandName }]}
           />
           <ProductList brand={brand} filters={filters} />
+          {cleanBrandDesc.length >= 60 && (
+            <Typography component="p" variant="body2" color="text.secondary" sx={{ pb: 4, maxWidth: 960, lineHeight: 1.75 }}>
+              {cleanBrandDesc}
+            </Typography>
+          )}
         </Stack>
       </Container>
     );
