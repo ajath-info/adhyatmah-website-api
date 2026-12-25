@@ -9,7 +9,7 @@ import HeaderBreadcrumbs from '@/components/header-breadcrumbs';
 import ProductList from 'src/components/_main/products';
 
 import Categories from '@/components/_main/home/categories';
-import { CANONICAL_ORIGIN, NOINDEX, isBadSlug } from 'src/utils/seo';
+import { CANONICAL_ORIGIN, NOINDEX, isBadSlug, listingMeta } from 'src/utils/seo';
 import { getListingProductInfo, decideListing } from 'src/utils/listing-redirects';
 export const revalidate = 60;
 const baseUrl = process.env.NEXT_PUBLIC_API_URL;
@@ -64,17 +64,18 @@ export async function generateMetadata({ params }) {
   // Empty listing = thin page -> keep it out of the index (page still loads).
   const info = await getListingProductInfo('subcategory', subCategory);
   const noindex = decideListing(info, (currentCategory.childCategories || []).length > 0).action === 'noindex';
+  const { title, description } = listingMeta(currentCategory);
 
   return {
     ...(noindex ? NOINDEX : {}),
-    title: currentCategory.metaTitle || currentCategory.name,
-    description: currentCategory.metaDescription || currentCategory.description,
+    title,
+    description,
     // Self-referencing canonical: this listing is also reachable with filter
     // query strings, which Google was treating as separate duplicate pages.
     alternates: { canonical: `${CANONICAL_ORIGIN}/products/${category}/${subCategory}` },
     openGraph: {
-      title: currentCategory.name,
-      description: currentCategory.metaDescription || currentCategory.description
+      title,
+      description
     }
   };
 }

@@ -39,9 +39,12 @@ async function getJson(path) {
   }
 }
 
-const url = (path, priority, changeFrequency = 'weekly') => ({
+// `lastModified` is only set when we know the real date. Google ignores
+// <lastmod> on sites where it is obviously fake (every URL = build time), so
+// an honest omission is better than a misleading timestamp.
+const url = (path, priority, changeFrequency = 'weekly', lastModified) => ({
   url: `${CANONICAL_ORIGIN}${path}`,
-  lastModified: new Date(),
+  ...(lastModified ? { lastModified: new Date(lastModified) } : {}),
   changeFrequency,
   priority
 });
@@ -55,15 +58,26 @@ const STATIC_ROUTES = [
   url('/products', 0.9, 'daily'),
   url('/services', 0.9, 'weekly'),
   url('/offline-puja-services', 0.85, 'weekly'),
+  url('/puja-combos', 0.85, 'weekly'),
   // /online-puja-services is "Coming Soon" and noindexed - re-add this line when it goes live.
   url('/popular-puja', 0.85, 'weekly'),
   url('/brands', 0.8, 'weekly'),
   url('/blogs', 0.8, 'daily'),
   ...CITY_PAGES.map((city) => url(city.path, 0.8, 'monthly')),
-  url('/panchang-muhurat', 0.7, 'weekly'),
+  url('/panchang-muhurat', 0.7, 'daily'),
+  url('/festivals', 0.7, 'weekly'),
+  url('/home', 0.6, 'daily'),
+  url('/calendar', 0.6, 'monthly'),
+  url('/vrat-upvas', 0.6, 'monthly'),
+  url('/muhurat', 0.6, 'monthly'),
+  url('/kundali-matching', 0.6, 'monthly'),
+  url('/kundali-generation', 0.5, 'monthly'),
+  url('/planetary-transit', 0.5, 'monthly'),
   url('/about', 0.6, 'monthly'),
   url('/contact', 0.6, 'monthly'),
   url('/create-shop', 0.5, 'monthly'),
+  url('/sell-products', 0.5, 'monthly'),
+  url('/careers', 0.4, 'weekly'),
   url('/privacy-policy', 0.3, 'yearly'),
   url('/terms-and-conditions', 0.3, 'yearly'),
   url('/refund-return-policy', 0.3, 'yearly')
@@ -99,27 +113,41 @@ async function inBatches(items, size, task) {
 }
 
 export async function buildSitemapEntries() {
-  const [products, categories, subCategories, articles, pandits, brands] =
+  const [products, categories, subCategories, articles, pandits, brands, combos, masterServices] =
     await Promise.all([
       getJson('/api/products-slugs'),
       getJson('/api/categories-slugs'),
       getJson('/api/sub-categories-slugs'),
       getJson('/api/articles?limit=500'),
       getJson('/api/getAllPandit'),
-      getJson('/api/brands?page=1&limit=200')
+      getJson('/api/brands?page=1&limit=200'),
+      getJson('/api/puja-combos?limit=100'),
+      getJson('/api/getHomepagePoojaServicesAll?page=1&limit=100')
     ]);
 
   const entries = [...STATIC_ROUTES];
 
+  // Puja combos (pandit + samagri packages). The /book step is a checkout
+  // form (noindex) and is deliberately not listed.
+  for (const combo of combos?.data || []) {
+    if (combo?.slug) entries.push(url(`/puja-combos/${combo.slug}`, 0.85, 'weekly', combo.updatedAt));
+  }
+
+  // One page per puja service listing the pandits who perform it
+  // (e.g. "Satyanarayan Puja pandits"). Canonical form has no query string.
+  for (const service of masterServices?.data || []) {
+    if (service?.id) entries.push(url(`/offline-puja-services/${service.id}`, 0.8, 'weekly', service.updatedAt));
+  }
+
   // Pandit profiles — the site's highest-intent pages after the homepage.
   for (const vendor of pandits?.payload?.vendors || []) {
     const slug = createVendorSlug(vendor);
-    if (slug) entries.push(url(`/${slug}`, 0.9, 'weekly'));
+    if (slug) entries.push(url(`/${slug}`, 0.9, 'weekly', vendor.updatedAt));
   }
 
   // Products.
   for (const product of products?.data || []) {
-    if (product?.slug) entries.push(url(`/product/${product.slug}`, 0.8, 'weekly'));
+    if (product?.slug) entries.push(url(`/product/${product.slug}`, 0.8, 'weekly', product.updatedAt));
   }
 
   // Category listings, level 1.
@@ -180,7 +208,9 @@ export async function buildSitemapEntries() {
     if (!handle) continue;
     entries.push({
       url: `${CANONICAL_ORIGIN}/blogs/${handle}`,
-      lastModified: article.updatedAt ? new Date(article.updatedAt) : new Date(),
+      ...(article.updatedAt || article.publishedAt
+        ? { lastModified: new Date(article.updatedAt || article.publishedAt) }
+        : {}),
       changeFrequency: 'monthly',
       priority: 0.7
     });

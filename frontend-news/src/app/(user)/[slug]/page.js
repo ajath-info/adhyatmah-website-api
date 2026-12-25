@@ -1,7 +1,9 @@
 import { notFound } from 'next/navigation';
+import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query';
 
 import VendorProfileClient from './VendorProfileClient';
 import BreadcrumbSchema from 'src/components/seo/breadcrumb-schema';
+import JsonLd from 'src/components/seo/json-ld';
 
 import * as api from 'src/services';
 
@@ -129,11 +131,9 @@ export async function generateMetadata({ params }) {
 
         `Book ${fullName} for Vedic puja services.`,
 
-      images: [
-        {
-          url: vendor?.profileImage
-        }
-      ]
+      images: vendor?.image?.url
+        ? [{ url: vendor.image.url, alt: fullName }]
+        : [{ url: `${CANONICAL_ORIGIN}/logo-light.svg`, alt: 'Adhyatmah' }]
     }
 
   };
@@ -159,11 +159,63 @@ export default async function Page({ params }) {
     { name: vendorName, url: `${CANONICAL_ORIGIN}/${slug}` },
   ];
 
+  // Server-render the profile. VendorProfileClient fetches with React Query on
+  // the client, so the raw HTML Google first receives only said "Loading..."
+  // (no H1, no bio, no services). Seeding the same query keys here makes the
+  // server render the full page; the client hydrates the same data, so there
+  // is no visual change and no hydration mismatch.
+  const queryClient = new QueryClient();
+  queryClient.setQueryData(['vendor-profile', slug], { payload: { vendor } });
+  if (vendor.id) {
+    try {
+      const services = await api.getPanditServices(vendor.id);
+      queryClient.setQueryData(['vendor-services', vendor.id], services);
+    } catch (error) {
+      // Services then load client-side exactly as before.
+    }
+  }
+
+  const languages = (Array.isArray(vendor.language) ? vendor.language : [])
+    .filter((lang) => lang && !/^others?$/i.test(String(lang)))
+    .map((lang) => String(lang).charAt(0).toUpperCase() + String(lang).slice(1).toLowerCase());
+  const serviceNames = (vendor.services || [])
+    .map((svc) => svc?.poojaType || svc?.name)
+    .filter(Boolean);
+
+  // Person schema: only facts that are actually on the profile. No ratings
+  // (Google does not show self-served review stars for people).
+  const personSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    '@id': `${CANONICAL_ORIGIN}/${slug}#person`,
+    name: vendorName,
+    url: `${CANONICAL_ORIGIN}/${slug}`,
+    jobTitle: 'Hindu Priest (Pandit)',
+    ...(vendor.image?.url ? { image: vendor.image.url } : {}),
+    ...(vendor.about ? { description: String(vendor.about).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300) } : {}),
+    ...(languages.length ? { knowsLanguage: languages } : {}),
+    ...(serviceNames.length ? { knowsAbout: [...new Set(serviceNames)].slice(0, 15) } : {}),
+    ...(vendor.city || vendor.state
+      ? {
+          address: {
+            '@type': 'PostalAddress',
+            ...(vendor.city ? { addressLocality: vendor.city } : {}),
+            ...(vendor.state ? { addressRegion: vendor.state } : {}),
+            addressCountry: 'IN'
+          }
+        }
+      : {}),
+    worksFor: { '@type': 'Organization', name: 'Adhyatmah', url: `${CANONICAL_ORIGIN}/` }
+  };
+
   return (
     <>
       <BreadcrumbSchema items={breadcrumbItems} />
+      <JsonLd data={personSchema} />
 
-      <VendorProfileClient />
+      <HydrationBoundary state={dehydrate(queryClient)}>
+        <VendorProfileClient />
+      </HydrationBoundary>
     </>
   );
 

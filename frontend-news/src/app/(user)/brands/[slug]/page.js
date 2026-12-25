@@ -98,6 +98,7 @@ export default async function BrandDetail({ params }) {
         <Stack gap={3}>
           <HeaderBreadcrumbs
             heading={brand?.name}
+            headingComponent="h1"
             links={[{ name: 'Home', href: '/' }, { name: 'Brands', href: '/brands' }, { name: brand?.name }]}
           />
           <ProductList brand={brand} filters={filters} />
@@ -115,6 +116,7 @@ export default async function BrandDetail({ params }) {
       <Stack gap={3}>
         <HeaderBreadcrumbs
           heading={brand?.name}
+          headingComponent="h1"
           links={[{ name: 'Home', href: '/' }, { name: 'Brands', href: '/brands' }, { name: brand?.name }]}
         />
         <ProductList brand={brand} filters={filters} />

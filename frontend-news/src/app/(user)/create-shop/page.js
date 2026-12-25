@@ -9,7 +9,10 @@ import { canonicalMeta } from 'src/utils/seo';
 // SEO: self-referencing canonical so this URL is never treated as a
 // duplicate of another page.
 export const metadata = {
-  ...canonicalMeta('/create-shop')
+  ...canonicalMeta('/create-shop'),
+  title: 'Register as a Pandit Ji: Free Profile | Adhyatmah',
+  description:
+    'Are you a pandit in Delhi NCR? Create a free Adhyatmah profile, list the pujas you perform with your dakshina, and get verified puja bookings from families near you.'
 };
 
 
@@ -17,7 +20,7 @@ export default function Page() {
   return (
     <Container maxWidth="xl">
       <Stack gap={3}>
-        <HeaderBreadcrumbs heading="Create a pandit profile" links={[{ name: 'Home', href: '/' }, { name: 'Create pandit profile' }]} />
+        <HeaderBreadcrumbs heading="Create a pandit profile" headingComponent="h1" links={[{ name: 'Home', href: '/' }, { name: 'Create pandit profile' }]} />
         <Typography variant="body2" color="text.secondary">
           Only want to sell products, not offer Pandit services?{' '}
           <Link href="/sell-products" style={{ color: 'inherit', fontWeight: 600, textDecoration: 'underline' }}>

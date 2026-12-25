@@ -9,6 +9,7 @@ import ProductAdditionalInfo from 'src/components/_main/product/additional-info'
 import RelatedProductsCarousel from '@/components/_main/product/related-products';
 import ProductContentCard from '@/components/cards/product-content';
 import ProductSEOContent from '@/components/_main/product/seo-content';
+import JsonLd from 'src/components/seo/json-ld';
 // Static generation with ISR
 export const revalidate = 60;
 
@@ -343,6 +344,92 @@ export async function generateStaticParams() {
 }
 
 // ✅ Generate metadata per product
+
+const PRODUCT_ORIGIN = 'https://www.adhyatmah.com';
+const stripHtml = (html = '') => String(html).replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+const clipText = (text, max) => {
+  if (!text || text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), 40)).replace(/[,;:\-–|]+$/, '')}…`;
+};
+
+// Admin-entered meta titles are sometimes the slug ("rudraksha-mala"), carry a
+// leftover "Meta Title" label, or are a full sentence. Fall back to a clean
+// template in those cases; otherwise keep the hand-written title.
+function productTitle(product, slug) {
+  const raw = String(product.metaTitle || '').replace(/^\s*meta\s*title\s*[:\-]?\s*/i, '').trim();
+  const looksLikeSlug = !raw || raw === slug || (/^[a-z0-9-]+$/.test(raw) && raw.includes('-'));
+  const looksLikeSentence = raw.length > 75 && /\.\s*$/.test(raw);
+  if (looksLikeSlug || looksLikeSentence) return `${product.name} | Buy Online in India | Adhyatmah`;
+  return raw;
+}
+
+function productDescription(product) {
+  const meta = stripHtml(product.metaDescription);
+  if (meta && meta.length >= 70 && meta !== product.name) return clipText(meta, 160);
+  const body = stripHtml(product.description || product.content || product.shortDescription);
+  if (body && body.length >= 70) return clipText(body, 160);
+  return clipText(`Buy ${product.name} online at Adhyatmah. Authentic puja samagri and spiritual products with secure INR payments and delivery across India.`, 160);
+}
+
+function buildProductSchema({ data, slug, totalRating, totalReviews, brand }) {
+  const url = `${PRODUCT_ORIGIN}/product/${slug}`;
+  const images = (data.images || []).map((img) => img?.url).filter(Boolean);
+  const variants = Array.isArray(data.variants) ? data.variants : [];
+  const priceOf = (item) => Number(item?.salePrice) > 0 ? Number(item.salePrice) : Number(item?.price) || 0;
+  const inStock = data.type === 'variable'
+    ? variants.some((v) => Number(v?.stockQuantity) > 0)
+    : Number(data.stockQuantity) > 0;
+  const availability = inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock';
+  const seller = { '@type': 'Organization', name: 'Adhyatmah', url: `${PRODUCT_ORIGIN}/` };
+
+  let offers = null;
+  if (data.type === 'variable' && variants.length) {
+    const prices = variants.map(priceOf).filter((p) => p > 0);
+    if (prices.length) {
+      offers = {
+        '@type': 'AggregateOffer',
+        priceCurrency: 'INR',
+        lowPrice: Math.min(...prices),
+        highPrice: Math.max(...prices),
+        offerCount: prices.length,
+        availability,
+        url,
+        seller
+      };
+    }
+  } else if (priceOf(data) > 0) {
+    offers = {
+      '@type': 'Offer',
+      priceCurrency: 'INR',
+      price: priceOf(data),
+      availability,
+      itemCondition: 'https://schema.org/NewCondition',
+      url,
+      seller
+    };
+  }
+
+  const description = clipText(stripHtml(data.description || data.content || data.metaDescription), 500);
+  const sku = data.sku && String(data.sku).toUpperCase() !== 'SKU' ? String(data.sku) : undefined;
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    '@id': `${url}#product`,
+    name: data.name,
+    url,
+    ...(images.length ? { image: images } : {}),
+    ...(description ? { description } : {}),
+    ...(sku ? { sku } : {}),
+    ...(brand?.name ? { brand: { '@type': 'Brand', name: brand.name } } : {}),
+    ...(offers ? { offers } : {}),
+    // Only real reviews from the store; never a default rating.
+    ...(Number(totalReviews) > 0 && Number(totalRating) > 0
+      ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: Number(Number(totalRating).toFixed(1)), reviewCount: Number(totalReviews) } }
+      : {})
+  };
+}
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   try {
@@ -358,18 +445,27 @@ export async function generateMetadata({ params }) {
     if (!product) return {};
 
     const images = product.images || [];
+    const title = productTitle(product, slug);
+    const description = productDescription(product);
 
     return {
-      title: product.metaTitle || product.name,
-      description: product.metaDescription || product.shortDescription,
+      title,
+      description,
       keywords: product.tags || [],
       alternates: {
         canonical: `https://www.adhyatmah.com/product/${slug}`
       },
       openGraph: {
-        title: product.name,
-        description: product.metaDescription,
-        images: images.map((v) => ({ url: v.url }))
+        title,
+        description,
+        url: `https://www.adhyatmah.com/product/${slug}`,
+        images: images.map((v) => ({ url: v.url, alt: product.name }))
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title,
+        description,
+        images: images.slice(0, 1).map((v) => v.url)
       }
     };
   } catch (err) {
@@ -427,8 +523,28 @@ export default async function ProductDetail({ params }) {
       (/rudrabhishek/i.test(slug || '') && /instant/i.test(slug || '')) ||
       (/rudrabhishek/i.test(data?.name || '') && /instant/i.test(data?.name || ''));
     try {
+      const productSchema = buildProductSchema({ data, slug, totalRating, totalReviews, brand });
+      const breadcrumbSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${PRODUCT_ORIGIN}/` },
+          { '@type': 'ListItem', position: 2, name: 'Products', item: `${PRODUCT_ORIGIN}/products` },
+          ...(category?.slug && category?.name
+            ? [{ '@type': 'ListItem', position: 3, name: category.name, item: `${PRODUCT_ORIGIN}/products/${category.slug}` }]
+            : []),
+          {
+            '@type': 'ListItem',
+            position: category?.slug && category?.name ? 4 : 3,
+            name: data?.name,
+            item: `${PRODUCT_ORIGIN}/product/${slug}`
+          }
+        ]
+      };
       return (
         <Box>
+          <JsonLd data={productSchema} />
+          <JsonLd data={breadcrumbSchema} />
           <Container maxWidth="xl">
             <Stack direction={'column'} gap={3}>
               <HeaderBreadcrumbs

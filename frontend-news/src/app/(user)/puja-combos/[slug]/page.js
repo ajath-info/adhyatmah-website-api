@@ -31,6 +31,7 @@ import ComboCard from '@/components/cards/combo';
 import HeaderBreadcrumbs from '@/components/header-breadcrumbs';
 import * as api from 'src/services';
 import { fbEvent, FB_CURRENCY } from 'src/utils/fbpixel';
+import { useInitialData } from 'src/components/seo/initial-data-context';
 
 const ORANGE = '#fb8b05';
 const NAVY = '#14213d';
@@ -202,7 +203,11 @@ function Plus() {
 
 export default function ComboDetailsPage() {
     const { slug } = useParams();
-    const [combo, setCombo] = React.useState(undefined); // undefined = loading
+    // Server layout passes the combo in, so the first render (and the HTML
+    // search engines receive) is the full page. useEffect below still refreshes it.
+    const initial = useInitialData();
+    const initialCombo = initial?.combo && initial.combo.slug === slug ? initial.combo : undefined;
+    const [combo, setCombo] = React.useState(initialCombo); // undefined = loading
     const [related, setRelated] = React.useState([]);
     const [active, setActive] = React.useState(0);
 

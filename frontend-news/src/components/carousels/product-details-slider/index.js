@@ -16,7 +16,7 @@
 
 	/* ---------------- SLIDE ---------------- */
 
-	function Slide({ item, onClickWishList, wishlist, isLoading, isMobile, id }) {
+	function Slide({ item, onClickWishList, wishlist, isLoading, isMobile, id, isFirst = false, alt = 'Product image' }) {
 	const isInWishlist = wishlist?.includes(id);
 
 	return (
@@ -47,12 +47,12 @@
 	{/* Image */}
 	{item && (
 	<BlurImage
-	priority
+	priority={isFirst}
 	fill
 	objectFit="cover"
-	sizes="50%"
+	sizes="(max-width: 900px) 100vw, 520px"
 	src={item?.url || item?.src}
-	alt="product-image"
+	alt={alt}
 	/>
 	)}
 
@@ -208,13 +208,12 @@
 	}}
 	>
 	<BlurImage
-	priority
 	fill
 	objectFit="cover"
 	objectPosition="center"
-	sizes="50%"
+	sizes="58px"
 	src={item?.url || item?.src}
-	alt="product-image"
+	alt={`${product?.name || 'Product'} thumbnail ${index + 1}`}
 	/>
 
 	</Box>
@@ -250,6 +249,8 @@
 	<Slide
 	item={item}
 	id={id}
+	isFirst={index === 0}
+	alt={index === 0 ? product?.name || 'Product image' : `${product?.name || 'Product'} image ${index + 1}`}
 	wishlist={wishlist}
 	isLoading={isLoading}
 	onClickWishList={onClickWishList}

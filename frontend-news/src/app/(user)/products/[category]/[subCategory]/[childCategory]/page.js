@@ -7,7 +7,7 @@ import { Box, Container } from '@mui/material';
 // components
 import HeaderBreadcrumbs from '@/components/header-breadcrumbs';
 import ProductList from 'src/components/_main/products';
-import { CANONICAL_ORIGIN, NOINDEX, isBadSlug } from 'src/utils/seo';
+import { CANONICAL_ORIGIN, NOINDEX, isBadSlug, listingMeta } from 'src/utils/seo';
 import { getListingProductInfo, decideListing } from 'src/utils/listing-redirects';
 // Static generation with ISR
 export const revalidate = 60;
@@ -69,17 +69,18 @@ export async function generateMetadata({ params }) {
   // Empty listing = thin page -> keep it out of the index (page still loads).
   const info = await getListingProductInfo('childcategory', childCategory);
   const noindex = decideListing(info, false).action === 'noindex';
+  const { title, description } = listingMeta(child);
 
   return {
     ...(noindex ? NOINDEX : {}),
-    title: child.metaTitle,
-    description: child.metaDescription,
+    title,
+    description,
     alternates: {
       canonical: `${CANONICAL_ORIGIN}/products/${category}/${subCategory}/${childCategory}`
     },
     openGraph: {
-      title: child.metaTitle,
-      description: child.metaDescription
+      title,
+      description
     }
   };
 }

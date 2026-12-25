@@ -25,6 +25,7 @@ export default function Page() {
             <Container maxWidth="xl">
                 <HeaderBreadcrumbs
                     heading="Careers"
+        headingComponent="h1"
                     links={[
                         { name: 'Home', href: '/' },
                         { name: 'Careers' }

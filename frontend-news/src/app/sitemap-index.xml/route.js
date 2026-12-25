@@ -1,52 +1,26 @@
-import { buildSitemapEntries } from 'src/utils/sitemap-entries';
+// Sitemap index served at /sitemap-index.xml.
+//
+// History: nginx used to intercept /sitemap.xml, so this route served a full
+// copy of the URL list as a workaround. That nginx block is gone and
+// /sitemap.xml (src/app/sitemap.js) now works, which left two identical
+// <urlset> files — and a file *named* "index" that was not a sitemap index.
+//
+// It is now a proper <sitemapindex> pointing at the real sitemap, so anything
+// already submitted in Search Console under this URL keeps working, and future
+// child sitemaps (e.g. images, a split product sitemap) can be added here.
 
-// Same sitemap as src/app/sitemap.js, served at /sitemap-index.xml.
-//
-// Why a second path exists: nginx on the production server intercepts the exact
-// path /sitemap.xml and answers it itself, so the Next.js route behind it is
-// unreachable there. Every other filename falls through to the app normally —
-// confirmed against the live site, where /sitemap.xml returns nginx's 162-byte
-// error page while /sitemap-index.xml reaches Next.js.
-//
-// Google does not require any particular filename; it uses whatever robots.txt
-// declares and whatever is submitted in Search Console. So this path makes the
-// sitemap reachable without needing a server-config change. Once the nginx
-// block is removed, /sitemap.xml starts working too and both stay valid.
+import { CANONICAL_ORIGIN } from 'src/utils/seo';
 
 export const revalidate = 3600;
 
-const escapeXml = (value) =>
-  String(value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
-
-const toIsoDate = (value) => {
-  const date = value instanceof Date ? value : new Date(value);
-  return Number.isNaN(date.getTime()) ? new Date().toISOString() : date.toISOString();
-};
+const CHILD_SITEMAPS = ['/sitemap.xml'];
 
 export async function GET() {
-  const entries = await buildSitemapEntries();
-
   const body = [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...entries.map((entry) =>
-      [
-        '<url>',
-        `<loc>${escapeXml(entry.url)}</loc>`,
-        `<lastmod>${toIsoDate(entry.lastModified)}</lastmod>`,
-        entry.changeFrequency ? `<changefreq>${entry.changeFrequency}</changefreq>` : '',
-        entry.priority !== undefined ? `<priority>${entry.priority}</priority>` : '',
-        '</url>'
-      ]
-        .filter(Boolean)
-        .join('')
-    ),
-    '</urlset>'
+    '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...CHILD_SITEMAPS.map((path) => `<sitemap><loc>${CANONICAL_ORIGIN}${path}</loc></sitemap>`),
+    '</sitemapindex>'
   ].join('\n');
 
   return new Response(body, {

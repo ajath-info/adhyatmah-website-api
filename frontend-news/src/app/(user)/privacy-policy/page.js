@@ -12,7 +12,10 @@ import { canonicalMeta } from 'src/utils/seo';
 // SEO: self-referencing canonical so this URL is never treated as a
 // duplicate of another page.
 export const metadata = {
-  ...canonicalMeta('/privacy-policy')
+  ...canonicalMeta('/privacy-policy'),
+  title: 'Privacy Policy | Adhyatmah',
+  description:
+    'How Adhyatmah collects, uses and protects your personal data when you book a pandit, order puja samagri or use our Panchang and kundali tools.'
 };
 
 
@@ -21,6 +24,7 @@ const PrivacyPolicy = () => {
     <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
       <HeaderBreadcrumbs
         heading="Privacy policy"
+        headingComponent="h1"
         links={[
           {
             name: 'Home',

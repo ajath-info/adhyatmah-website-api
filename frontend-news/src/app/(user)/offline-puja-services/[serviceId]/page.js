@@ -9,12 +9,16 @@ import { Box, Container, Grid, Stack, Typography } from '@mui/material';
 import HeaderBreadcrumbs from '@/components/header-breadcrumbs';
 import VendorCardLarge from 'src/components/cards/vendor/vendor-card-large';
 import * as api from 'src/services';
+import { useInitialData } from 'src/components/seo/initial-data-context';
 
 function PoojaServicePanditsPage() {
   const params = useParams();
   const searchParams = useSearchParams();
+  const initial = useInitialData();
   const serviceId = params.serviceId;
-  const serviceName = searchParams.get('name') || '';
+  // ?name= is set by in-app links; the canonical URL has no query string, so
+  // fall back to the puja name the server layout resolved from the id.
+  const serviceName = searchParams.get('name') || initial?.serviceName || '';
   // Set only when the user picked an option in the puja variants popup.
   const variantKey = searchParams.get('variant') || '';
   const variantLabel = searchParams.get('vname') || '';
@@ -60,6 +64,7 @@ function PoojaServicePanditsPage() {
       <Stack sx={{ gap: 3 }}>
         <HeaderBreadcrumbs
           heading={variantLabel ? `${variantLabel} Pandits` : serviceName ? `${serviceName} Pandits` : 'Pooja Service Pandits'}
+          headingComponent="h1"
           links={[
             { name: 'Home', href: '/' },
             { name: 'Pooja Services', href: '/offline-puja-services' },

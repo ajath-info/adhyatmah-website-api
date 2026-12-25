@@ -17,6 +17,14 @@ const nextConfig = {
     ignoreDuringBuilds: true,
   },
 
+  // SEO: Next.js 15 streams <title>, <meta> and <link rel="canonical"> into
+  // <body> for any user agent NOT matched here. Googlebot is not in Next's
+  // default list, so Google was receiving the canonical after </head> — and
+  // Google ignores rel=canonical outside <head>. Matching the search and
+  // social crawlers below makes Next render metadata blocking in <head> for
+  // them; real visitors keep streaming (no TTFB change for users).
+  htmlLimitedBots: /Googlebot|Google-InspectionTool|GoogleOther|Storebot-Google|AdsBot-Google|Mediapartners-Google|APIs-Google|Google-Extended|FeedFetcher-Google|Bingbot|BingPreview|msnbot|adidxbot|Slurp|DuckDuckBot|Baiduspider|YandexBot|Yandex|Sogou|Applebot|PetalBot|SeznamBot|facebookexternalhit|facebookcatalog|meta-externalagent|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|TelegramBot|SkypeUriPreview|Pinterestbot|redditbot|quora link preview|vkShare|bitlybot|tumblr|ia_archiver|Yeti|AhrefsBot|SemrushBot|GPTBot|OAI-SearchBot|ChatGPT-User|PerplexityBot|ClaudeBot|Claude-SearchBot/i,
+
   env: {
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
     NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:

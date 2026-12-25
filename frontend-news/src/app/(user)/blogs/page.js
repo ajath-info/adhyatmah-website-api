@@ -43,7 +43,7 @@ export default async function Page() {
     <>
       <Container maxWidth="xl">
         <HeaderBreadcrumbs
-          heading="Blogs"
+          heading="Puja Guides & Vedic Rituals Blog"
           headingComponent="h1"
           links={[
             { name: 'Home', href: '/' },

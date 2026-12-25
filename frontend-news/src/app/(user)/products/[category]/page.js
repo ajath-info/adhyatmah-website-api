@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 import HeaderBreadcrumbs from '@/components/header-breadcrumbs';
 import ProductList from 'src/components/_main/products';
 import Categories from '@/components/_main/home/categories';
-import { CANONICAL_ORIGIN, isBadSlug } from 'src/utils/seo';
+import { CANONICAL_ORIGIN, isBadSlug, listingMeta } from 'src/utils/seo';
 
 export const revalidate = 60;
 const baseUrl = process.env.NEXT_PUBLIC_API_URL;
@@ -56,16 +56,17 @@ export async function generateMetadata({ params }) {
 
   const currentCategory = await fetchCategory(category);
   if (!currentCategory) return {};
+  const { title, description } = listingMeta(currentCategory);
 
   return {
-    title: currentCategory.metaTitle || currentCategory.name,
-    description: currentCategory.metaDescription || currentCategory.description,
+    title,
+    description,
     // Self-referencing canonical so the ?brand=/?price= filtered variants of
     // this listing all fold into one indexable URL.
     alternates: { canonical: `${CANONICAL_ORIGIN}/products/${category}` },
     openGraph: {
-      title: currentCategory.name,
-      description: currentCategory.metaDescription || currentCategory.description
+      title,
+      description
     }
   };
 }

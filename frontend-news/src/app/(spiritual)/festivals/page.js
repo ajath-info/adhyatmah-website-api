@@ -23,13 +23,17 @@ function getAvailableFestivalImages() {
     }
 }
 
-// SEO
-export const metadata = {
-    ...canonicalMeta('/festivals'),
-    title: 'Hindu Festivals 2026 & Muhurat | Adhyatmah',
-    description:
-        'Full Hindu festival calendar with dates, significance and puja vidhi for Diwali, Holi, Navratri, Raksha Bandhan and more, plus the exact muhurat for your city.'
-};
+// SEO. The page is rendered per request, so the year in the title follows the
+// calendar: from December onwards people search for next year's festivals.
+export function generateMetadata() {
+    const now = new Date(Date.now() + 5.5 * 60 * 60 * 1000); // IST
+    const year = now.getUTCMonth() === 11 ? now.getUTCFullYear() + 1 : now.getUTCFullYear();
+    return {
+        ...canonicalMeta('/festivals'),
+        title: `Hindu Festivals ${year}: Dates, Calendar & Muhurat | Adhyatmah`,
+        description: `Hindu festival calendar ${year} with dates, significance and puja vidhi for Diwali, Holi, Navratri, Raksha Bandhan and more, plus the exact muhurat for your city.`
+    };
+}
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;

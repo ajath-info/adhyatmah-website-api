@@ -65,3 +65,42 @@ export function isBadSlug(slug) {
 export const NOINDEX = {
   robots: { index: false, follow: true, googleBot: { index: false, follow: true } }
 };
+
+const stripHtml = (html = '') =>
+  String(html).replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+
+/** Shorten text at a word boundary, adding an ellipsis. */
+export function clipText(text, max) {
+  if (!text || text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), 40)).replace(/[,;:\-–|]+$/, '')}…`;
+}
+
+/**
+ * Title/description for product listing pages (category, sub-category,
+ * child-category). Admin-entered meta fields are often just the category
+ * name ("Vivah Puja", 10 characters) — those get a descriptive template;
+ * hand-written values of a sensible length are kept as-is.
+ */
+export function listingMeta({ name, metaTitle, metaDescription, description }) {
+  const cleanName = String(name || '').replace(/_/g, '/').replace(/\s+/g, ' ').trim();
+  const rawTitle = String(metaTitle || '').trim();
+  const title =
+    rawTitle.length >= 25 && rawTitle.toLowerCase() !== cleanName.toLowerCase()
+      ? rawTitle
+      : `${cleanName}: Buy Online at Best Price | Adhyatmah`;
+
+  const meta = stripHtml(metaDescription);
+  const body = stripHtml(description);
+  const desc =
+    meta.length >= 70
+      ? clipText(meta, 160)
+      : body.length >= 70
+        ? clipText(body, 160)
+        : clipText(
+            `Shop ${cleanName} online at Adhyatmah. Authentic puja samagri and kits for every ritual, with secure INR payments and delivery across India.`,
+            160
+          );
+
+  return { title, description: desc };
+}

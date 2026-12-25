@@ -12,7 +12,10 @@ import { canonicalMeta } from 'src/utils/seo';
 // SEO: self-referencing canonical so this URL is never treated as a
 // duplicate of another page.
 export const metadata = {
-  ...canonicalMeta('/terms-and-conditions')
+  ...canonicalMeta('/terms-and-conditions'),
+  title: 'Terms and Conditions | Adhyatmah',
+  description:
+    'Terms for booking pandits, puja combos and online puja, and for buying puja samagri on Adhyatmah, including payments in INR, cancellations and user conduct.'
 };
 
 const TermsAndConditions = () => {
@@ -20,6 +23,7 @@ const TermsAndConditions = () => {
     <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
       <HeaderBreadcrumbs
         heading="Terms and conditions"
+        headingComponent="h1"
         links={[
           {
             name: 'Home',

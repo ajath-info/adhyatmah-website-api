@@ -1,5 +1,6 @@
 'use client';
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from '@bprogress/next';
 import { Typography, Card, Box, Skeleton, Stack, Button } from '@mui/material';
 import Image from '@/components/blur-image';
@@ -103,9 +104,15 @@ export default function PoojaCard({ service, isLoading, singleAction = false, ac
 
                 {/* TITLE + VIEWS BADGE */}
                 <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
-                    <Typography sx={{
-                        fontSize: titleFontSize, fontWeight: 700, color: '#2d1a06', lineHeight: 1.3
-                    }}>
+                    <Typography
+                        {...(!isLoading && service?.id && !singleAction && !actionUrl
+                            ? { component: Link, href: `/offline-puja-services/${service.id}`, prefetch: false }
+                            : {})}
+                        sx={{
+                            fontSize: titleFontSize, fontWeight: 700, color: '#2d1a06', lineHeight: 1.3,
+                            textDecoration: 'none'
+                        }}
+                    >
                         {isLoading ? <Skeleton width={140} /> : service?.name || 'Pooja Service'}
                     </Typography>
 

@@ -62,7 +62,7 @@ export default async function RootLayout({ children }) {
   const initialThemeMode = cookieStore.get('themeMode')?.value;
 
   return (
-    <html lang={'en-US'}>
+    <html lang={'en-IN'}>
       <head>
         {/* Google Tag Manager */}
         <script
@@ -97,12 +97,29 @@ export default async function RootLayout({ children }) {
             __html: JSON.stringify({
               '@context': 'https://schema.org',
               '@type': 'Organization',
+              '@id': `${CANONICAL_ORIGIN}/#organization`,
               name: 'Adhyatmah',
               url: CANONICAL_ORIGIN,
               logo: branding?.logoLight?.url || branding?.logoDark?.url || branding?.favicon?.url || '',
+              email: 'info@adhyatmah.com',
+              telephone: '+91-8800828311',
+              address: {
+                '@type': 'PostalAddress',
+                streetAddress: '108, 1st floor, Tower A, Plot No. A-40, I-THUM TOWER, Sector 62',
+                addressLocality: 'Noida',
+                addressRegion: 'Uttar Pradesh',
+                postalCode: '201309',
+                addressCountry: 'IN',
+              },
+              contactPoint: {
+                '@type': 'ContactPoint',
+                contactType: 'customer support',
+                telephone: '+91-8800828311',
+                email: 'info@adhyatmah.com',
+                areaServed: 'IN',
+                availableLanguage: ['en', 'hi'],
+              },
               sameAs: [
-                // 'https://www.facebook.com/adhyatamh/',
-                // 'https://www.instagram.com/adhyatmah',
                 'https://facebook.com/profile.php?id=61584256664893',
                 'https://x.com/Adhyatmah15579',
                 'https://instagram.com/adhyatmah',
@@ -112,22 +129,10 @@ export default async function RootLayout({ children }) {
           }}
         />
 
-        {/* SEO: LocalBusiness schema — site-wide, plain <script> so it's in the initial server HTML. */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              '@context': 'https://schema.org',
-              '@type': 'LocalBusiness',
-              name: 'Adhyatmah Bharat',
-              address: {
-                '@type': 'PostalAddress',
-                addressLocality: 'Noida',
-                addressCountry: 'IN',
-              },
-            }),
-          }}
-        />
+        {/* LocalBusiness lives on the homepage only (src/app/(user)/page.js),
+            with the full address. A second, thinner copy on every page named
+            "Adhyatmah Bharat" with no street address gave Google two
+            conflicting descriptions of the same business, so it was removed. */}
 
         {/* Google Site Verification - Added via metadata API */}
 

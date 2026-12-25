@@ -10,7 +10,10 @@ import { canonicalMeta } from 'src/utils/seo';
 // SEO: self-referencing canonical so this URL is never treated as a
 // duplicate of another page.
 export const metadata = {
-  ...canonicalMeta('/refund-return-policy')
+  ...canonicalMeta('/refund-return-policy'),
+  title: 'Refund and Return Policy | Adhyatmah',
+  description:
+    'Adhyatmah refund, cancellation and return rules for pandit bookings, puja combos and puja samagri orders, with timelines and how to raise a request.'
 };
 
 
@@ -19,6 +22,7 @@ const RefundReturnPolicy = () => {
     <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
       <HeaderBreadcrumbs
         heading="Refund and return policy"
+        headingComponent="h1"
         links={[
           {
             name: 'Home',

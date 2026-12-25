@@ -44,7 +44,7 @@ function CarouselItem({ item, isFirst }) {
         priority={isFirst}
         loading={isFirst ? undefined : 'lazy'}
         src={item.image.url}
-        alt="banner"
+        alt={item?.image?.altText || item?.alt || 'Adhyatmah: book a verified pandit and puja samagri online'}
         fill
         sizes="100vw"
         draggable={false}

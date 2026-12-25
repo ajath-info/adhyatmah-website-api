@@ -32,7 +32,7 @@ export default async function Listing() {
       <Box sx={{ bgcolor: 'background.default' }}>
         <Container maxWidth="xl">
           <HeaderBreadcrumbs
-            heading="Products"
+            heading="Buy Puja Samagri Online"
             headingComponent="h1"
             links={[
               {
