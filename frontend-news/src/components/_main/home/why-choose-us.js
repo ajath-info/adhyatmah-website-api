@@ -8,52 +8,54 @@ import { MdVerified } from 'react-icons/md';
 import { BsPeopleFill, BsStarFill, BsShieldFillCheck } from 'react-icons/bs';
 
 const STATS = [
-    { icon: GiPrayerBeads, target: 200, decimals: 0, suffix: '+', label: 'Pujas Completed' },
-    { icon: MdVerified, target: 100, decimals: 0, suffix: '+', label: 'Verified Pandit Ji' },
-    { icon: BsPeopleFill, target: 20000, decimals: 0, suffix: '+', label: 'Happy Devotees' },
-    { icon: BsStarFill, target: 4.8, decimals: 1, suffix: '/5', label: 'Average Rating' },
-    { icon: BsShieldFillCheck, target: 100, decimals: 0, suffix: '%', label: 'Satisfaction Guarantee' },
+    { icon: GiPrayerBeads, start: 1, target: 200, decimals: 0, suffix: '+', label: 'Pujas Completed' },
+    { icon: MdVerified, start: 1, target: 100, decimals: 0, suffix: '+', label: 'Verified Pandit Ji' },
+    { icon: BsPeopleFill, start: 1, target: 20000, decimals: 0, suffix: '+', label: 'Happy Devotees' },
+    { icon: BsStarFill, start: 0.1, target: 4.8, decimals: 1, suffix: '/5', label: 'Average Rating' },
+    { icon: BsShieldFillCheck, start: 1, target: 100, decimals: 0, suffix: '%', label: 'Satisfaction Guarantee' },
 ];
 
-const DURATION_MS = 1400;
+const DURATION_MS = 2200;
 
 function formatValue(val, decimals, suffix) {
     return `${decimals > 0 ? val.toFixed(decimals) : Math.round(val)}${suffix}`;
 }
 
-function AnimatedCounter({ target, decimals, suffix, active }) {
+function AnimatedCounter({ start, target, decimals, suffix, active }) {
     const [display, setDisplay] = useState(() => formatValue(target, decimals, suffix));
 
     useEffect(() => {
         if (!active) return undefined;
-        if (
-            typeof window !== 'undefined' &&
-            window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-        ) {
-            setDisplay(formatValue(target, decimals, suffix));
-            return undefined;
-        }
 
         let rafId = null;
-        const startTime = performance.now();
+        let startTime = null;
+        const range = target - start;
 
         const tick = (now) => {
+            // Capture startTime on the first actual animation frame so a busy main
+            // thread during hydration cannot skip straight to the final number.
+            if (startTime === null) {
+                startTime = now;
+            }
             const progress = Math.min((now - startTime) / DURATION_MS, 1);
             const eased = 1 - Math.pow(1 - progress, 3);
-            setDisplay(formatValue(target * eased, decimals, suffix));
+            const current = start + range * eased;
+            setDisplay(formatValue(current, decimals, suffix));
 
             if (progress < 1) {
                 rafId = requestAnimationFrame(tick);
+            } else {
+                setDisplay(formatValue(target, decimals, suffix));
             }
         };
 
-        setDisplay(formatValue(0, decimals, suffix));
+        setDisplay(formatValue(start, decimals, suffix));
         rafId = requestAnimationFrame(tick);
 
         return () => {
             if (rafId !== null) cancelAnimationFrame(rafId);
         };
-    }, [active, target, decimals, suffix]);
+    }, [active, start, target, decimals, suffix]);
 
     const finalText = formatValue(target, decimals, suffix);
 
@@ -97,7 +99,7 @@ export default function WhyChooseUs() {
                     observer.disconnect();
                 }
             },
-            { threshold: 0.15 }
+            { threshold: 0.3, rootMargin: '0px 0px -30px 0px' }
         );
 
         observer.observe(el);
@@ -210,7 +212,7 @@ export default function WhyChooseUs() {
                         flexWrap: { md: 'wrap' }
                     }}
                 >
-                    {STATS.map(({ icon: Icon, target, decimals, suffix, label }, i) => {
+                    {STATS.map(({ icon: Icon, start, target, decimals, suffix, label }, i) => {
                         const isLastOdd = i === STATS.length - 1 && STATS.length % 2 !== 0;
                         return (
                             <Stack
@@ -256,6 +258,7 @@ export default function WhyChooseUs() {
                                     }}
                                 >
                                     <AnimatedCounter
+                                        start={start}
                                         target={target}
                                         decimals={decimals}
                                         suffix={suffix}
