@@ -55,6 +55,7 @@ function BlogCard({ blog }) {
         <Box
             component={Link}
             href={blog.href}
+            prefetch={false}
             className="blog-card"
             sx={{
                 width: '100%',
@@ -285,6 +286,7 @@ export default function LatestBlogs() {
                         endIcon={<IoArrowForward />}
                         component={Link}
                         href={'/blogs'}
+                        prefetch={false}
                         aria-label="View all blog posts"
                         sx={{
                             '& svg': { transition: 'transform 0.3s ease' },

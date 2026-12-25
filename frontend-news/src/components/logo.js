@@ -10,7 +10,7 @@ const Logo = ({ branding, width = 150, height = 60 }) => {
   const isDarkMode = theme.palette.mode === 'dark';
   // src={isDarkMode?darkekt:}
   return (
-    <Link href="/" aria-label="Adhyatmah home" style={{ textDecoration: 'none' }}>
+    <Link href="/" prefetch={false} aria-label="Adhyatmah home" style={{ textDecoration: 'none' }}>
       <Box sx={{ position: 'relative', width, height }}>
         <Image
           src={
@@ -20,7 +20,7 @@ const Logo = ({ branding, width = 150, height = 60 }) => {
           }
           alt={branding?.businessName || 'Adhyatmah'}
           fill
-          sizes="150px"
+          sizes="(max-width: 900px) 80px, 110px"
           style={{ objectFit: 'contain' }}
           draggable="false"
         />

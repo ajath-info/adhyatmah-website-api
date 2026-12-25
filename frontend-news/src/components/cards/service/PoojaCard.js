@@ -89,7 +89,8 @@ export default function PoojaCard({ service, isLoading, singleAction = false, ac
                                     alt={service?.name}
                                     src={imageUrl}
                                     fill
-                                    sizes={compact ? '(max-width: 600px) 100vw, (max-width: 900px) 50vw, (max-width: 1200px) 33vw, 20vw' : '(max-width: 600px) 100vw, (max-width: 900px) 50vw, (max-width: 1200px) 33vw, 25vw'}
+                                    quality={70}
+                                    sizes={compact ? '(max-width: 600px) 100vw, (max-width: 900px) 50vw, (max-width: 1200px) 33vw, 260px' : '(max-width: 600px) 100vw, (max-width: 900px) 50vw, (max-width: 1200px) 33vw, 300px'}
                                     style={{ objectFit: 'cover', display: 'block' }}
                                 />
                                 : <Typography sx={{ fontSize: 64 }}>🪔</Typography>

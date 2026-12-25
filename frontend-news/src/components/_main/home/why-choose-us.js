@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Box, Stack, Typography, Button } from '@mui/material';
 
 // icons
@@ -21,81 +21,62 @@ function formatValue(val, decimals, suffix) {
     return `${decimals > 0 ? val.toFixed(decimals) : Math.round(val)}${suffix}`;
 }
 
-function AnimatedCounter({ start, target, decimals, suffix, active }) {
-    const [display, setDisplay] = useState(() => formatValue(target, decimals, suffix));
-
-    useEffect(() => {
-        if (!active) return undefined;
-
-        let rafId = null;
-        let startTime = null;
-        const range = target - start;
-
-        const tick = (now) => {
-            // Capture startTime on the first actual animation frame so a busy main
-            // thread during hydration cannot skip straight to the final number.
-            if (startTime === null) {
-                startTime = now;
-            }
-            const progress = Math.min((now - startTime) / DURATION_MS, 1);
-            const eased = 1 - Math.pow(1 - progress, 3);
-            const current = start + range * eased;
-            setDisplay(formatValue(current, decimals, suffix));
-
-            if (progress < 1) {
-                rafId = requestAnimationFrame(tick);
-            } else {
-                setDisplay(formatValue(target, decimals, suffix));
-            }
-        };
-
-        setDisplay(formatValue(start, decimals, suffix));
-        rafId = requestAnimationFrame(tick);
-
-        return () => {
-            if (rafId !== null) cancelAnimationFrame(rafId);
-        };
-    }, [active, start, target, decimals, suffix]);
-
-    const finalText = formatValue(target, decimals, suffix);
-
-    return (
-        <>
-            <Box component="span" aria-hidden="true">{display}</Box>
-            <Box
-                component="span"
-                sx={{
-                    position: 'absolute',
-                    width: 1,
-                    height: 1,
-                    overflow: 'hidden',
-                    clip: 'rect(0 0 0 0)',
-                    whiteSpace: 'nowrap'
-                }}
-            >
-                {finalText}
-            </Box>
-        </>
-    );
-}
-
 export default function WhyChooseUs() {
     const sectionRef = useRef(null);
-    const [startCount, setStartCount] = useState(false);
+    const valueRefs = useRef([]);
 
     useEffect(() => {
         const el = sectionRef.current;
         if (!el) return undefined;
 
+        let rafId = null;
+        let started = false;
+
+        const runAnimation = () => {
+            if (started) return;
+            started = true;
+            let startTime = null;
+
+            const tick = (now) => {
+                // Capture startTime on the first real frame so busy hydration
+                // never skips straight to the final numbers. Direct DOM writes
+                // avoid React/MUI re-renders on every animation frame.
+                if (startTime === null) {
+                    startTime = now;
+                }
+                const progress = Math.min((now - startTime) / DURATION_MS, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+
+                STATS.forEach(({ start, target, decimals, suffix }, idx) => {
+                    const node = valueRefs.current[idx];
+                    if (!node) return;
+                    const current = progress < 1 ? start + (target - start) * eased : target;
+                    node.textContent = formatValue(current, decimals, suffix);
+                });
+
+                if (progress < 1) {
+                    rafId = requestAnimationFrame(tick);
+                }
+            };
+
+            STATS.forEach(({ start, decimals, suffix }, idx) => {
+                const node = valueRefs.current[idx];
+                if (node) node.textContent = formatValue(start, decimals, suffix);
+            });
+            rafId = requestAnimationFrame(tick);
+        };
+
         if (typeof IntersectionObserver === 'undefined') {
-            setStartCount(true);
-            return undefined;
+            runAnimation();
+            return () => {
+                if (rafId !== null) cancelAnimationFrame(rafId);
+            };
         }
 
         const observer = new IntersectionObserver(
             (entries) => {
                 if (entries.some((entry) => entry.isIntersecting)) {
-                    setStartCount(true);
+                    runAnimation();
                     observer.disconnect();
                 }
             },
@@ -103,7 +84,10 @@ export default function WhyChooseUs() {
         );
 
         observer.observe(el);
-        return () => observer.disconnect();
+        return () => {
+            observer.disconnect();
+            if (rafId !== null) cancelAnimationFrame(rafId);
+        };
     }, []);
 
     return (
@@ -257,13 +241,28 @@ export default function WhyChooseUs() {
                                         position: 'relative'
                                     }}
                                 >
-                                    <AnimatedCounter
-                                        start={start}
-                                        target={target}
-                                        decimals={decimals}
-                                        suffix={suffix}
-                                        active={startCount}
-                                    />
+                                    <Box
+                                        component="span"
+                                        aria-hidden="true"
+                                        ref={(node) => {
+                                            valueRefs.current[i] = node;
+                                        }}
+                                    >
+                                        {formatValue(target, decimals, suffix)}
+                                    </Box>
+                                    <Box
+                                        component="span"
+                                        sx={{
+                                            position: 'absolute',
+                                            width: 1,
+                                            height: 1,
+                                            overflow: 'hidden',
+                                            clip: 'rect(0 0 0 0)',
+                                            whiteSpace: 'nowrap'
+                                        }}
+                                    >
+                                        {formatValue(target, decimals, suffix)}
+                                    </Box>
                                 </Typography>
                                 <Typography sx={{ fontSize: 12, color: '#FFFFFF', textAlign: 'center', lineHeight: 1.3 }}>
                                     {label}

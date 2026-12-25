@@ -46,6 +46,7 @@ const FooterLink = ({ label, href }) => (
   <Typography
     component={Link}
     href={href}
+    prefetch={false}
     sx={{
       fontSize: 13.5,
       color: (theme) => (theme.palette.mode === 'dark' ? 'text.secondary' : '#4B5563'),
@@ -321,6 +322,7 @@ function DesktopFooter({ branding, isHome }) {
                 key={label}
                 component={Link}
                 href={href}
+                prefetch={false}
                 sx={{ fontSize: 12.5, color: (theme) => (theme.palette.mode === 'dark' ? 'text.secondary' : '#4B5563'), textDecoration: 'none', whiteSpace: 'nowrap', '&:hover': { color: 'primary.main' } }}
               >
                 {label}
@@ -588,6 +590,7 @@ function MobileFooter({ branding, isHome }) {
                 key={label}
                 component={Link}
                 href={href}
+                prefetch={false}
                 sx={{ fontSize: 12, color: (theme) => (theme.palette.mode === 'dark' ? 'text.secondary' : '#4B5563'), textDecoration: 'none', whiteSpace: 'nowrap' }}
               >
                 {label}

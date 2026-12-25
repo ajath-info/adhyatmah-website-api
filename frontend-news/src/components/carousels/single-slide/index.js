@@ -47,7 +47,8 @@ function CarouselItem({ item, isFirst }) {
         src={item.image.url}
         alt={item?.image?.altText || item?.alt || 'Adhyatmah: book a verified pandit and puja samagri online'}
         fill
-        sizes="100vw"
+        quality={70}
+        sizes="(max-width: 1536px) 100vw, 1536px"
         draggable={false}
         style={{
           objectFit: 'cover',

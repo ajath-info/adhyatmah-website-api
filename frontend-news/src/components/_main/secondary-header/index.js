@@ -138,6 +138,7 @@ export default function SecondaryHeader({ categories = [] }) {
           <Button
             component={Link}
             href="/create-shop"
+            prefetch={false}
             variant="contained"
             disableElevation
             sx={{

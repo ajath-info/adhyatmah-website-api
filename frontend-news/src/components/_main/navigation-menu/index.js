@@ -363,6 +363,7 @@ export default function NavigationMenu() {
         <Button
           component={Link}
           href={item.href}
+          prefetch={false}
           onClick={(e) => {
             if (hasChildren) e.preventDefault();
           }}

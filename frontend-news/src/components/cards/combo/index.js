@@ -58,7 +58,7 @@ export default function ComboCard({ combo, compact = false }) {
     return (
         <Card sx={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', borderRadius: '22px', overflow: 'hidden', background: 'rgb(255, 247, 237)', boxShadow: '0 12px 40px rgba(0,0,0,0.13)', border: 'none', transition: 'all .25s ease', '&:hover': { transform: 'translateY(-5px)', boxShadow: '0 16px 40px rgba(0,0,0,0.18)' } }}>
             <Box sx={{ position: 'relative', width: '100%', height: 168, overflow: 'hidden', background: '#f0e0d0', flexShrink: 0 }}>
-                {imageUrl ? <Image alt={combo.name || 'Puja combo'} src={imageUrl} fill sizes={compact ? '(max-width: 600px) 100vw, (max-width: 900px) 50vw, (max-width: 1200px) 33vw, 20vw' : '(max-width: 600px) 100vw, (max-width: 900px) 50vw, (max-width: 1200px) 33vw, 25vw'} style={{ objectFit: 'cover' }} /> : <Stack alignItems="center" justifyContent="center" sx={{ height: '100%', fontSize: 56 }}>🪔</Stack>}
+                {imageUrl ? <Image alt={combo.name || 'Puja combo'} src={imageUrl} fill quality={70} sizes={compact ? '(max-width: 600px) 100vw, (max-width: 900px) 50vw, (max-width: 1200px) 33vw, 260px' : '(max-width: 600px) 100vw, (max-width: 900px) 50vw, (max-width: 1200px) 33vw, 280px'} style={{ objectFit: 'cover' }} /> : <Stack alignItems="center" justifyContent="center" sx={{ height: '100%', fontSize: 56 }}>🪔</Stack>}
                 {saving > 0 && (
                     <Box sx={{ position: 'absolute', top: 10, ...(compact ? { left: 10 } : { right: 10 }), background: '#C42A06', color: '#fff', fontSize: 11, fontWeight: 700, px: 1.2, py: 0.5, borderRadius: '20px', border: '1.5px solid rgba(255,255,255,0.85)', boxShadow: '0 3px 8px rgba(196,42,6,0.35)' }}>
                         {percent > 0 ? `${percent}% OFF` : `SAVE ${inr(saving)}`}
@@ -91,10 +91,10 @@ export default function ComboCard({ combo, compact = false }) {
             </Stack>
 
             <Stack direction="row" spacing={0.8} sx={{ px: '12px', pb: '14px', pt: '12px' }}>
-                <Button fullWidth component={Link} href={href} variant="outlined" aria-label={`View details for ${combo.name || 'puja combo'}`} sx={{ borderRadius: '50px', textTransform: 'none', border: `2px solid ${ORANGE}`, color: ORANGE, fontWeight: 700, fontSize: 12.5, py: 0.9, px: 0.5, '&:hover': { border: `2px solid ${ORANGE}`, background: 'rgba(212,118,58,0.07)' } }}>
+                <Button fullWidth component={Link} href={href} prefetch={false} variant="outlined" aria-label={`View details for ${combo.name || 'puja combo'}`} sx={{ borderRadius: '50px', textTransform: 'none', border: `2px solid ${ORANGE}`, color: ORANGE, fontWeight: 700, fontSize: 12.5, py: 0.9, px: 0.5, '&:hover': { border: `2px solid ${ORANGE}`, background: 'rgba(212,118,58,0.07)' } }}>
                     View Details
                 </Button>
-                <Button fullWidth component={Link} href={bookHref} disabled={outOfStock} variant="contained" aria-label={`Book ${combo.name || 'puja combo'}`} startIcon={<FiUser size={14} />} sx={{ borderRadius: '50px', textTransform: 'none', fontWeight: 700, fontSize: 12.5, py: 0.9, px: 0.5, boxShadow: 'none', background: ORANGE, color: '#fff', '&:hover': { background: '#944100', boxShadow: 'none' }, '&.Mui-disabled': { background: ORANGE, color: '#fff', opacity: 0.55 } }}>
+                <Button fullWidth component={Link} href={bookHref} prefetch={false} disabled={outOfStock} variant="contained" aria-label={`Book ${combo.name || 'puja combo'}`} startIcon={<FiUser size={14} />} sx={{ borderRadius: '50px', textTransform: 'none', fontWeight: 700, fontSize: 12.5, py: 0.9, px: 0.5, boxShadow: 'none', background: ORANGE, color: '#fff', '&:hover': { background: '#944100', boxShadow: 'none' }, '&.Mui-disabled': { background: ORANGE, color: '#fff', opacity: 0.55 } }}>
                     Book Combo
                 </Button>
             </Stack>

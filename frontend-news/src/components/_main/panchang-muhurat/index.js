@@ -69,7 +69,7 @@ import { getPanchang, getPanchangCities } from '@/services/panchang-service';
 // Hero banner slides — auto-rotating, like the old site's moving banner.
 // Add more image paths here any time (drop the file in /public/images and
 // add its path) — the carousel below adapts automatically.
-const HERO_BANNERS = ['/images/panchang-hero-banner.webp', '/images/panchang-hero-banner-2.webp', '/images/panchang-hero-banner-3.webp'];
+const HERO_BANNERS = ['/images/panchang-hero-banner-800.webp', '/images/panchang-hero-banner-2-800.webp', '/images/panchang-hero-banner-3-800.webp'];
 // Alt text for each banner above, in the same order (SEO: images must not be
 // left without descriptive alt). Keep this list the same length as HERO_BANNERS.
 const HERO_BANNER_ALTS = [

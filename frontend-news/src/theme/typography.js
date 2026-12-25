@@ -26,7 +26,6 @@ const typography = {
   fontWeightBlack: 900,
 
   h1: {
-    fontFamily: '"Poppins", "Roboto", "Helvetica", "Arial", sans-serif',
     fontWeight: 700,
     lineHeight: 1.2,
     fontSize: pxToRem(36),
@@ -35,7 +34,6 @@ const typography = {
     ...responsiveFontSizes({ sm: 28, md: 32, lg: 36 })
   },
   h2: {
-    fontFamily: '"Poppins", "Roboto", "Helvetica", "Arial", sans-serif',
     fontWeight: 600,
     lineHeight: 1.3,
     fontSize: pxToRem(24),
@@ -44,7 +42,6 @@ const typography = {
     ...responsiveFontSizes({ sm: 20, md: 22, lg: 24 })
   },
   h3: {
-    fontFamily: '"Poppins", "Roboto", "Helvetica", "Arial", sans-serif',
     fontWeight: 600,
     lineHeight: 1.4,
     fontSize: pxToRem(18),
@@ -53,7 +50,6 @@ const typography = {
     ...responsiveFontSizes({ sm: 16, md: 17, lg: 18 })
   },
   h4: {
-    fontFamily: '"Poppins", "Roboto", "Helvetica", "Arial", sans-serif',
     fontWeight: 600,
     lineHeight: 1.5,
     fontSize: pxToRem(16),
@@ -61,7 +57,6 @@ const typography = {
     textTransform: 'uppercase'
   },
   h5: {
-    fontFamily: '"Poppins", "Roboto", "Helvetica", "Arial", sans-serif',
     fontWeight: 500,
     lineHeight: 1.5,
     fontSize: pxToRem(14),
@@ -69,7 +64,6 @@ const typography = {
     textTransform: 'none'
   },
   h6: {
-    fontFamily: '"Poppins", "Roboto", "Helvetica", "Arial", sans-serif',
     fontWeight: 500,
     lineHeight: 1.5,
     fontSize: pxToRem(13),
@@ -77,7 +71,6 @@ const typography = {
     textTransform: 'none'
   },
   a: {
-    fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
     fontWeight: 400,
     lineHeight: 1.5,
     fontSize: pxToRem(14),
@@ -85,7 +78,6 @@ const typography = {
     textTransform: 'none'
   },
   p: {
-    fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
     fontWeight: 400,
     lineHeight: 1.7,
     fontSize: pxToRem(14),
@@ -93,7 +85,6 @@ const typography = {
     textTransform: 'none'
   },
   subtitle: {
-    fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
     fontWeight: 400,
     lineHeight: 1.5,
     fontSize: pxToRem(16),
@@ -101,7 +92,6 @@ const typography = {
     textTransform: 'none'
   },
   subtitle1: {
-    fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
     fontWeight: 400,
     lineHeight: 1.5,
     fontSize: pxToRem(16),
@@ -109,7 +99,6 @@ const typography = {
     textTransform: 'none'
   },
   subtitle2: {
-    fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
     fontWeight: 400,
     lineHeight: 1.5,
     fontSize: pxToRem(14),
@@ -117,7 +106,6 @@ const typography = {
     textTransform: 'none'
   },
   body: {
-    fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
     fontWeight: 400,
     lineHeight: 1.7,
     fontSize: pxToRem(14),
@@ -125,7 +113,6 @@ const typography = {
     textTransform: 'none'
   },
   body1: {
-    fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
     fontWeight: 400,
     lineHeight: 1.7,
     fontSize: pxToRem(14),
@@ -133,7 +120,6 @@ const typography = {
     textTransform: 'none'
   },
   body2: {
-    fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
     fontWeight: 400,
     lineHeight: 1.6,
     fontSize: pxToRem(13),
@@ -141,7 +127,6 @@ const typography = {
     textTransform: 'none'
   },
   caption: {
-    fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
     fontWeight: 400,
     lineHeight: 1.5,
     fontSize: pxToRem(12),
@@ -149,7 +134,6 @@ const typography = {
     textTransform: 'none'
   },
   overline: {
-    fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
     fontWeight: 400,
     lineHeight: 1.4,
     fontSize: pxToRem(11),
@@ -157,7 +141,6 @@ const typography = {
     textTransform: 'uppercase'
   },
   button: {
-    fontFamily: '"Poppins", "Roboto", "Helvetica", "Arial", sans-serif',
     fontWeight: 700,
     lineHeight: 1.2,
     fontSize: pxToRem(13),
@@ -165,7 +148,6 @@ const typography = {
     textTransform: 'uppercase'
   },
   navigation: {
-    fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
     fontWeight: 400,
     lineHeight: 1.5,
     fontSize: pxToRem(14),
@@ -173,7 +155,6 @@ const typography = {
     textTransform: 'capitalize'
   },
   price: {
-    fontFamily: '"Poppins", "Roboto", "Helvetica", "Arial", sans-serif',
     fontWeight: 700,
     lineHeight: 1.2,
     fontSize: pxToRem(18),
@@ -181,7 +162,6 @@ const typography = {
     textTransform: 'none'
   },
   priceStrikethrough: {
-    fontFamily: '"Poppins", "Roboto", "Helvetica", "Arial", sans-serif',
     fontWeight: 400,
     lineHeight: 1.2,
     fontSize: pxToRem(16),
