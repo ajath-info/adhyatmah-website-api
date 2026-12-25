@@ -1,5 +1,5 @@
 'use client';
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Box, Stack, Typography, Button } from '@mui/material';
 
 // icons
@@ -8,16 +8,105 @@ import { MdVerified } from 'react-icons/md';
 import { BsPeopleFill, BsStarFill, BsShieldFillCheck } from 'react-icons/bs';
 
 const STATS = [
-    { icon: GiPrayerBeads, value: '40+', label: 'Pujas Completed' },
-    { icon: MdVerified, value: '20+', label: 'Verified Pandit Ji' },
-    { icon: BsPeopleFill, value: '2K+', label: 'Happy Devotees' },
-    { icon: BsStarFill, value: '4.8/5', label: 'Average Rating' },
-    { icon: BsShieldFillCheck, value: '99%', label: 'Satisfaction Guarantee' },
+    { icon: GiPrayerBeads, target: 200, decimals: 0, suffix: '+', label: 'Pujas Completed' },
+    { icon: MdVerified, target: 100, decimals: 0, suffix: '+', label: 'Verified Pandit Ji' },
+    { icon: BsPeopleFill, target: 20000, decimals: 0, suffix: '+', label: 'Happy Devotees' },
+    { icon: BsStarFill, target: 4.8, decimals: 1, suffix: '/5', label: 'Average Rating' },
+    { icon: BsShieldFillCheck, target: 100, decimals: 0, suffix: '%', label: 'Satisfaction Guarantee' },
 ];
 
+const DURATION_MS = 1400;
+
+function formatValue(val, decimals, suffix) {
+    return `${decimals > 0 ? val.toFixed(decimals) : Math.round(val)}${suffix}`;
+}
+
+function AnimatedCounter({ target, decimals, suffix, active }) {
+    const [display, setDisplay] = useState(() => formatValue(target, decimals, suffix));
+
+    useEffect(() => {
+        if (!active) return undefined;
+        if (
+            typeof window !== 'undefined' &&
+            window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+        ) {
+            setDisplay(formatValue(target, decimals, suffix));
+            return undefined;
+        }
+
+        let rafId = null;
+        const startTime = performance.now();
+
+        const tick = (now) => {
+            const progress = Math.min((now - startTime) / DURATION_MS, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            setDisplay(formatValue(target * eased, decimals, suffix));
+
+            if (progress < 1) {
+                rafId = requestAnimationFrame(tick);
+            }
+        };
+
+        setDisplay(formatValue(0, decimals, suffix));
+        rafId = requestAnimationFrame(tick);
+
+        return () => {
+            if (rafId !== null) cancelAnimationFrame(rafId);
+        };
+    }, [active, target, decimals, suffix]);
+
+    const finalText = formatValue(target, decimals, suffix);
+
+    return (
+        <>
+            <Box component="span" aria-hidden="true">{display}</Box>
+            <Box
+                component="span"
+                sx={{
+                    position: 'absolute',
+                    width: 1,
+                    height: 1,
+                    overflow: 'hidden',
+                    clip: 'rect(0 0 0 0)',
+                    whiteSpace: 'nowrap'
+                }}
+            >
+                {finalText}
+            </Box>
+        </>
+    );
+}
+
 export default function WhyChooseUs() {
+    const sectionRef = useRef(null);
+    const [startCount, setStartCount] = useState(false);
+
+    useEffect(() => {
+        const el = sectionRef.current;
+        if (!el) return undefined;
+
+        if (typeof IntersectionObserver === 'undefined') {
+            setStartCount(true);
+            return undefined;
+        }
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries.some((entry) => entry.isIntersecting)) {
+                    setStartCount(true);
+                    observer.disconnect();
+                }
+            },
+            { threshold: 0.15 }
+        );
+
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
+
     return (
         <Box
+            ref={sectionRef}
             sx={{
                 bgcolor: '#B34F00',
                 borderRadius: 3,
@@ -121,7 +210,7 @@ export default function WhyChooseUs() {
                         flexWrap: { md: 'wrap' }
                     }}
                 >
-                    {STATS.map(({ icon: Icon, value, label }, i) => {
+                    {STATS.map(({ icon: Icon, target, decimals, suffix, label }, i) => {
                         const isLastOdd = i === STATS.length - 1 && STATS.length % 2 !== 0;
                         return (
                             <Stack
@@ -156,8 +245,22 @@ export default function WhyChooseUs() {
                                 >
                                     <Icon size={36} color="rgba(255,255,255,0.9)" />
                                 </Box>
-                                <Typography sx={{ fontSize: { xs: 19, md: 22 }, fontWeight: 800, color: '#fff', lineHeight: 1 }}>
-                                    {value}
+                                <Typography
+                                    sx={{
+                                        fontSize: { xs: 19, md: 22 },
+                                        fontWeight: 800,
+                                        color: '#fff',
+                                        lineHeight: 1,
+                                        fontVariantNumeric: 'tabular-nums',
+                                        position: 'relative'
+                                    }}
+                                >
+                                    <AnimatedCounter
+                                        target={target}
+                                        decimals={decimals}
+                                        suffix={suffix}
+                                        active={startCount}
+                                    />
                                 </Typography>
                                 <Typography sx={{ fontSize: 12, color: '#FFFFFF', textAlign: 'center', lineHeight: 1.3 }}>
                                     {label}
