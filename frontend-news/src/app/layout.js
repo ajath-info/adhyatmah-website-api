@@ -189,7 +189,6 @@ export default async function RootLayout({ children }) {
               s1.async=true;
               s1.src='https://embed.tawk.to/6989d8ecc95f891c34af9be7/1jh17enc9';
               s1.charset='UTF-8';
-              s1.setAttribute('crossorigin','*');
               s0.parentNode.insertBefore(s1,s0);
             })();
           `}

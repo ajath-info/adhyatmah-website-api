@@ -24,7 +24,7 @@ export const VENDOR_SEO_CONTENT = {
         heading: 'Traditional Puja Services',
         content: [
           `Pt. Ashutosh Pandey performs festival pujas, Navratri rituals, Ram Navami ceremonies, and other traditional Hindu rituals with proper vidhi and spiritual guidance. Families planning devotional gatherings and `,
-          { link: { text: 'home ceremonies', href: 'https://adhyatmah.com/book-pandit-online' } },
+          { link: { text: 'home ceremonies', href: 'https://www.adhyatmah.com/book-pandit-online' } },
           ` can arrange festival pujas, Hanuman rituals, and other important spiritual occasions with proper Vedic practices. He also conducts home pujas focused on devotion, positivity, and spiritual harmony during festivals and family celebrations.`
         ]
       },
@@ -35,7 +35,7 @@ export const VENDOR_SEO_CONTENT = {
         content: [
           `Pt. Ashutosh Pandey is an experienced Vedic pandit known for conducting festival pujas and traditional Hindu rituals according to proper Vedic customs and devotional practices. He specializes in Navratri puja, Ram Navami rituals, Satyanarayan puja, Hanuman puja, and other spiritual ceremonies performed with sincerity and traditional discipline.\n\n`,
           `Families looking for festival pujas, devotional ceremonies, and `,
-          { link: { text: 'home rituals', href: 'https://adhyatmah.com/book-pandit-online' } },
+          { link: { text: 'home rituals', href: 'https://www.adhyatmah.com/book-pandit-online' } },
           ` can conduct traditional spiritual occasions with proper guidance and peaceful devotional practices suited for family gatherings and religious celebrations at home.`
         ]
       },
@@ -81,7 +81,7 @@ export const VENDOR_SEO_CONTENT = {
         heading: 'Pandit Ji Overview',
         content: [
           `Pt. Satyam Dwivedi is an experienced Vedic pandit known for conducting Hindu rituals, havan ceremonies, and `,
-          { link: { text: 'traditional puja services', href: 'https://adhyatmah.com/book-pandit-online' } },
+          { link: { text: 'traditional puja services', href: 'https://www.adhyatmah.com/book-pandit-online' } },
           ` according to proper Vedic customs and discipline. Every ceremony is performed with sincerity, spiritual guidance, and attention to traditional vidhi to help families perform rituals smoothly and peacefully.\n\n`,
           `Families planning home pujas, griha pravesh rituals, and devotional gatherings can conduct traditional Vedic ceremonies with proper guidance and peaceful spiritual practices.`
         ]
@@ -130,7 +130,7 @@ export const VENDOR_SEO_CONTENT = {
       heading: 'Pandit Ji Overview',
       content: [
         `Pt. Anupam Kumar Shukla is an experienced Vedic pandit with over 10 years of involvement in `,
-        { link: { text: 'Hindu rituals and spiritual ceremonies', href: 'https://adhyatmah.com/book-pandit-online' } },
+        { link: { text: 'Hindu rituals and spiritual ceremonies', href: 'https://www.adhyatmah.com/book-pandit-online' } },
         `. He specializes in Satyanarayan Puja, Rudrabhishek, Shiv Puja, and Katha Paath performed according to proper Vedic traditions and ritual discipline.\n\n`,
         `Families looking for Satyanarayan Katha, Rudrabhishek rituals, and home puja ceremonies can perform traditional spiritual rituals with proper guidance and peaceful devotional practices for family occasions and religious gatherings at home.`
       ]
@@ -181,7 +181,7 @@ export const VENDOR_SEO_CONTENT = {
       content: [
         `Pandit Brijesh Shukla is an experienced Vedic pandit with over 25 years of involvement in Hindu rituals and traditional puja ceremonies. He specializes in grah shanti puja, Satyanarayan Katha, griha pravesh rituals, havan ceremonies, and other spiritual practices conducted according to proper Vedic customs and discipline.\n\n`,
         `Families looking for `,
-        { link: { text: 'home puja rituals', href: 'https://adhyatmah.com/book-pandit-online' } },
+        { link: { text: 'home puja rituals', href: 'https://www.adhyatmah.com/book-pandit-online' } },
         ` and traditional Hindu ceremonies can conduct spiritual occasions with proper guidance and peaceful ritual practices suited for family gatherings, devotional ceremonies, and religious functions at home.`
       ]
     },
@@ -230,7 +230,7 @@ export const VENDOR_SEO_CONTENT = {
       heading: 'Pandit Ji Overview',
       content: [
         `Pandit Ashish Shukla is an experienced katha pandit known for conducting Satyanarayan Katha and `,
-        { link: { text: 'traditional Hindu rituals', href: 'https://adhyatmah.com/book-pandit-online' } },
+        { link: { text: 'traditional Hindu rituals', href: 'https://www.adhyatmah.com/book-pandit-online' } },
         ` according to proper Vedic customs and spiritual discipline. He specializes in griha pravesh puja, havan ceremonies, and devotional rituals performed with proper guidance and attention to traditional practices.\n\n`,
         `Families looking for Satyanarayan Katha, home puja rituals, and spiritual ceremonies can participate in traditional devotional occasions with peaceful ritual practices suited for family gatherings and religious functions at home.`
       ]
@@ -270,7 +270,7 @@ export const VENDOR_SEO_CONTENT = {
       heading: 'Traditional Puja Services',
       content: [
         `Pt. Deepak Panday is known for performing grah shanti puja, vastu shanti rituals, and dosh nivaran ceremonies with proper Vedic vidhi and discipline. Families looking to `,
-        { link: { text: 'book pandit for grah shanti puja', href: 'https://adhyatmah.com/book-pandit-online' } },
+        { link: { text: 'book pandit for grah shanti puja', href: 'https://www.adhyatmah.com/book-pandit-online' } },
         ` or home rituals can book traditional puja services performed with care and spiritual guidance. He also conducts havan and other puja ceremonies focused on peace, positivity, and harmony at home.`
       ]
     },
@@ -279,7 +279,7 @@ export const VENDOR_SEO_CONTENT = {
       heading: 'Pandit Ji Overview',
       content: [
         `Pt. Deepak Panday is an experienced pandit with over 25 years of involvement in Hindu rituals and `,
-        { link: { text: 'traditional puja ceremonies', href: 'https://adhyatmah.com/book-pandit-online' } },
+        { link: { text: 'traditional puja ceremonies', href: 'https://www.adhyatmah.com/book-pandit-online' } },
         `. He specializes in grah shanti puja, vastu shanti rituals, dosh nivaran puja, and home havan ceremonies performed with proper vidhi and attention to detail.\n\n`,
         `For families seeking guidance for home rituals and spiritual ceremonies, he offers a calm and traditional approach that helps maintain positivity, balance, and peaceful family surroundings. His services are suited for grah shanti rituals, vastu-related ceremonies, and other important puja occasions at home.`
       ]
@@ -325,7 +325,7 @@ export const VENDOR_SEO_CONTENT = {
       content: [
         `Pt. Sunil Mishra Vyas Ji is known for performing vastu shanti puja and grah shanti rituals with a practical and traditional approach. With years of experience in Hindu rituals and home ceremonies, he ensures every puja is conducted properly while keeping the process simple and comfortable for families.\n\n`,
         `He regularly performs vastu puja, `,
-        { link: { text: 'dosh nivaran puja', href: 'https://adhyatmah.com/book-pandit-online' } },
+        { link: { text: 'dosh nivaran puja', href: 'https://www.adhyatmah.com/book-pandit-online' } },
         `, griha pravesh rituals, and home havan ceremonies with proper Vedic practices. Families planning home rituals and spiritual ceremonies can perform traditional pujas in a peaceful and positive environment with proper Vedic guidance.`
       ]
     },
@@ -362,7 +362,7 @@ export const VENDOR_SEO_CONTENT = {
       heading: 'Traditional Puja Services',
       content: [
         `Dr. Agnivesh Mishra performs traditional Vedic rituals, havan ceremonies, Rudrabhishek, Satyanarayan Puja, and other Hindu rituals with proper vidhi and spiritual guidance. Families planning home pujas and `,
-        { link: { text: 'spiritual ceremonies', href: 'https://adhyatmah.com/book-pandit-online' } },
+        { link: { text: 'spiritual ceremonies', href: 'https://www.adhyatmah.com/book-pandit-online' } },
         ` can participate in traditional rituals guided by proper Vedic practices suited for devotional gatherings and important family occasions.`
       ]
     },
@@ -415,7 +415,7 @@ export const VENDOR_SEO_CONTENT = {
       content: [
         `Pt. Satyam Mishra is an experienced Vedic pandit known for conducting grah shanti puja, vastu puja, and dosh nivaran rituals according to traditional Hindu practices. Every ceremony is performed with sincerity, proper guidance, and attention to traditional vidhi to help families maintain spiritual balance and positive energy at home.\n\n`,
         `Families looking for `,
-        { link: { text: 'grah shanti rituals', href: 'https://adhyatmah.com/book-pandit-online' } },
+        { link: { text: 'grah shanti rituals', href: 'https://www.adhyatmah.com/book-pandit-online' } },
         `, vastu-related ceremonies, and home puja services can arrange traditional pujas and havan ceremonies with proper Vedic guidance for family occasions and spiritual practices.`
       ]
     },
@@ -452,7 +452,7 @@ export const VENDOR_SEO_CONTENT = {
       heading: 'Traditional Puja Services',
       content: [
         `Pt. Shivam Tiwari performs pitru dosh puja, Narayan Bali rituals, Tripindi Shradh ceremonies, and other traditional ancestral rituals with proper vidhi and spiritual guidance. Families planning shradh rituals and `,
-        { link: { text: 'spiritual ceremonies', href: 'https://adhyatmah.com/book-pandit-online' } },
+        { link: { text: 'spiritual ceremonies', href: 'https://www.adhyatmah.com/book-pandit-online' } },
         ` can participate in traditional pujas performed according to proper Vedic practices for ancestral peace and important family observances.`
       ]
     },
@@ -497,7 +497,7 @@ export const VENDOR_SEO_CONTENT = {
       heading: 'Traditional Puja Services',
       content: [
         `Pt. Uday Kumar Dwivedi performs griha pravesh puja, vastu shanti rituals, grah shanti ceremonies, and other traditional Hindu rituals with proper vidhi and spiritual guidance. Families planning `,
-        { link: { text: 'home ceremonies and spiritual occasions', href: 'https://adhyatmah.com/book-pandit-online' } },
+        { link: { text: 'home ceremonies and spiritual occasions', href: 'https://www.adhyatmah.com/book-pandit-online' } },
         ` can participate in traditional pujas conducted with proper Vedic practices for peace, positivity, and harmonious home environments.`
       ]
     },
@@ -541,7 +541,7 @@ export const VENDOR_SEO_CONTENT = {
     heading: 'Traditional Puja Services',
     content: [
       `Pt. Karan Pandey performs vivah sanskar rituals, mundan ceremonies, marriage pujas, and other traditional Hindu family rituals with proper vidhi and spiritual guidance. Families planning `,
-      { link: { text: 'wedding ceremonies and cultural occasions', href: 'https://adhyatmah.com/book-pandit-online' } },
+      { link: { text: 'wedding ceremonies and cultural occasions', href: 'https://www.adhyatmah.com/book-pandit-online' } },
       ` can participate in traditional pujas conducted according to proper Vedic practices for joyful celebrations, family traditions, and meaningful spiritual gatherings.`
     ]
   },
@@ -585,7 +585,7 @@ export const VENDOR_SEO_CONTENT = {
     heading: 'Traditional Puja Services',
     content: [
       `Pandit Anand Dev Pandey performs planetary dosh pujas, Shani rituals, Brihaspati ceremonies, and other traditional Vedic rituals with proper vidhi and spiritual guidance. Families planning `,
-      { link: { text: 'spiritual ceremonies and devotional occasions', href: 'https://adhyatmah.com/book-pandit-online' } },
+      { link: { text: 'spiritual ceremonies and devotional occasions', href: 'https://www.adhyatmah.com/book-pandit-online' } },
       ` can participate in traditional pujas performed with proper Vedic guidance for peace, family wellbeing, and positive spiritual balance.`
     ]
   },
@@ -630,7 +630,7 @@ export const VENDOR_SEO_CONTENT = {
     heading: 'Traditional Puja Services',
     content: [
       `Pt. Ambuj Tiwari performs Hanuman puja, Sundarkand Path, Navratri rituals, and other devotional Hindu ceremonies with proper vidhi and spiritual guidance. Families planning `,
-      { link: { text: 'devotional gatherings and spiritual occasions', href: 'https://adhyatmah.com/book-pandit-online' } },
+      { link: { text: 'devotional gatherings and spiritual occasions', href: 'https://www.adhyatmah.com/book-pandit-online' } },
       ` can participate in traditional pujas guided by proper Vedic practices for devotion, positivity, and meaningful family celebrations.`
     ]
   },

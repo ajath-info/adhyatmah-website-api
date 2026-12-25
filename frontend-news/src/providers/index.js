@@ -86,7 +86,8 @@ const montserrat = localFont({
       style: 'normal'
     }
   ],
-  display: 'swap'
+  display: 'swap',
+  preload: false
 });
 const openSans = localFont({
   src: [
@@ -126,7 +127,8 @@ const openSans = localFont({
       style: 'normal'
     }
   ],
-  display: 'swap'
+  display: 'swap',
+  preload: false
 });
 const roboto = localFont({
   src: [
@@ -166,7 +168,8 @@ const roboto = localFont({
       style: 'normal'
     }
   ],
-  display: 'swap'
+  display: 'swap',
+  preload: false
 });
 export default function index({ children, isAuth, theme, baseCurrency, cloudName, preset, shippingFee, initialThemeMode }) {
   return (

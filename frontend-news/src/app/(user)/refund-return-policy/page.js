@@ -102,7 +102,7 @@ const RefundReturnPolicy = () => {
                 <p><strong>Service</strong> refers to the Application or the Website or both.</p>
               </li>
               <li>
-                <p><strong>Website</strong> refers to Adhyatmah, accessible from <a href="https://adhyatmah.com/" rel="external nofollow noopener" target="_blank">https://adhyatmah.com/</a></p>
+                <p><strong>Website</strong> refers to Adhyatmah, accessible from <a href="https://www.adhyatmah.com/" rel="external nofollow noopener" target="_blank">https://www.adhyatmah.com/</a></p>
               </li>
               <li>
                 <p><strong>You</strong> means the individual accessing or using the Service, or the company, or other legal entity on behalf of which such individual is accessing or using the Service, as applicable.</p>
@@ -117,7 +117,7 @@ const RefundReturnPolicy = () => {
                 <p>By email: info@adhyatmah.com</p>
               </li>
               <li>
-                <p>By visiting this page on our website: <a href="https://adhyatmah.com/contact" rel="external nofollow noopener" target="_blank">https://adhyatmah.com/contact</a></p>
+                <p>By visiting this page on our website: <a href="https://www.adhyatmah.com/contact" rel="external nofollow noopener" target="_blank">https://www.adhyatmah.com/contact</a></p>
               </li>
             </ul>
             <p>We will reimburse You no later than 7 days from the day on which We receive the returned Goods. We will use the same means of payment as You used for the Order, and You will not incur any fees for such reimbursement.</p>
@@ -152,7 +152,7 @@ const RefundReturnPolicy = () => {
                 <p>By email: info@adhyatmah.com</p>
               </li>
               <li>
-                <p>By visiting this page on our website: <a href="https://adhyatmah.com/contact" rel="external nofollow noopener" target="_blank">https://adhyatmah.com/contact</a></p>
+                <p>By visiting this page on our website: <a href="https://www.adhyatmah.com/contact" rel="external nofollow noopener" target="_blank">https://www.adhyatmah.com/contact</a></p>
               </li>
             </ul>
           </Typography>

@@ -34,6 +34,7 @@ async function findMasterService(serviceId) {
 
 const inr = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
 const withPuja = (name) => (/\b(puja|pooja|path|jaap|katha|sanskar|havan|daan)\b/i.test(name) ? name : `${name} Puja`);
+const toWww = (url) => (url ? String(url).replace(/^https?:\/\/adhyatmah\.com\//i, `${CANONICAL_ORIGIN}/`) : '');
 
 export async function generateMetadata({ params }) {
   const { serviceId } = await params;
@@ -56,7 +57,7 @@ export async function generateMetadata({ params }) {
       title,
       description,
       url: canonical,
-      ...(service.image?.url ? { images: [{ url: service.image.url, alt: name }] } : {})
+      ...(service.image?.url ? { images: [{ url: toWww(service.image.url), alt: name }] } : {})
     }
   };
 }
@@ -82,7 +83,7 @@ export default async function OfflinePujaServiceLayout({ children, params }) {
     name: `${name} with a verified pandit`,
     serviceType: name,
     url: canonical,
-    ...(service.image?.url ? { image: service.image.url } : {}),
+    ...(service.image?.url ? { image: toWww(service.image.url) } : {}),
     provider: { '@type': 'Organization', name: 'Adhyatmah', url: `${CANONICAL_ORIGIN}/` },
     areaServed: ['Delhi', 'Noida', 'Greater Noida', 'Ghaziabad', 'Gurugram'].map((city) => ({ '@type': 'City', name: city })),
     ...(Number(service.price) > 0
