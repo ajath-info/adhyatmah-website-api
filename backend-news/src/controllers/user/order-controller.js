@@ -12,6 +12,8 @@ const {
   markCouponUsed,
 } = require("../../utils/coupon-util");
 
+const crypto = require("crypto");
+const Settings = require("../../models/Settings");
 const { sendEmail } = require("../../utils/mailer-util");
 function isExpired(expirationDate) {
   const currentDateTime = new Date();
@@ -64,6 +66,8 @@ const createOrder = async (req, res) => {
       user,
       paymentMethod,
       paymentId,
+      orderId: razorpayOrderId,
+      signature: razorpaySignature,
       couponCode,
       totalItems,
       shipping: shippingFee,
@@ -94,6 +98,39 @@ const createOrder = async (req, res) => {
       return res
         .status(400)
         .json({ success: false, message: "Please Provide Item(s)" });
+    }
+
+    // Verify Razorpay payment signature BEFORE decrementing stock or creating order
+    if (String(paymentMethod || "").toLowerCase() === "razorpay") {
+      if (!razorpayOrderId || !paymentId || !razorpaySignature) {
+        return res.status(400).json({
+          success: false,
+          message: "Missing Razorpay payment verification parameters.",
+        });
+      }
+
+      const settings = await Settings.findOne({}).lean();
+      const razorpayKeySecret =
+        settings?.general?.razorpay?.keySecret || process.env.RAZORPAY_KEY_SECRET;
+      if (!razorpayKeySecret) {
+        return res.status(500).json({
+          success: false,
+          message: "Razorpay credentials are not configured.",
+        });
+      }
+
+      const expectedSig = crypto
+        .createHmac("sha256", razorpayKeySecret)
+        .update(`${razorpayOrderId}|${paymentId}`)
+        .digest("hex");
+      const expBuf = Buffer.from(expectedSig, "utf8");
+      const recBuf = Buffer.from(String(razorpaySignature), "utf8");
+      if (expBuf.length !== recBuf.length || !crypto.timingSafeEqual(expBuf, recBuf)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid Razorpay payment signature.",
+        });
+      }
     }
 
     const products = await Products.find({

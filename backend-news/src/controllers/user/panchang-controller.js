@@ -122,6 +122,12 @@ async function getOrFetchPanchang(location, date, { requireNonEmptyPlanetaryPosi
   try {
     panchang = await fetchPromise;
     return { panchang, cached: false };
+  } catch (err) {
+    // Fall back to any existing cached doc for this date/location (e.g. during
+    // Prokerala 5 req/60s rate-limit bursts) instead of returning 503.
+    const fallback = await Panchang.findOne(baseQuery);
+    if (fallback) return { panchang: fallback, cached: true };
+    throw err;
   } finally {
     inFlightPanchangFetches.delete(key);
   }

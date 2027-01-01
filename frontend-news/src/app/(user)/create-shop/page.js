@@ -18,7 +18,15 @@ export const metadata = {
 
 export default function Page() {
   return (
-    <Container maxWidth="xl">
+    <Container
+      maxWidth="xl"
+      sx={{
+        pb: { xs: 14, md: 10 },
+        '& input, & textarea, & [role="combobox"], & .MuiInputBase-root': {
+          scrollMarginTop: '120px'
+        }
+      }}
+    >
       <Stack gap={3}>
         <HeaderBreadcrumbs heading="Create a pandit profile" headingComponent="h1" links={[{ name: 'Home', href: '/' }, { name: 'Create pandit profile' }]} />
         <Typography variant="body2" color="text.secondary">

@@ -105,7 +105,15 @@ export default function AuthGuard({ children }) {
     if (isInitialized) {
       if (!isAuthenticated) {
         setAuth(false);
-        router.push('/auth/sign-in');
+        const next =
+          typeof window !== 'undefined'
+            ? `${window.location.pathname}${window.location.search}`
+            : '';
+        router.push(
+          next && !next.startsWith('/auth/')
+            ? `/auth/sign-in?redirect=${encodeURIComponent(next)}`
+            : '/auth/sign-in'
+        );
       } else {
         setAuth(true);
       }
