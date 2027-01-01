@@ -73,8 +73,8 @@ export default async function OfflinePujaServiceLayout({ children, params }) {
   // Seed the same React Query key the page uses so the pandit list is in the
   // server HTML. The client hydrates identical data (no visual change).
   const queryClient = new QueryClient();
-  const pandits = await getJson('/api/getAllPandit', 300);
-  if (pandits) queryClient.setQueryData(['get-vendors'], pandits);
+  const pandits = await getJson('/api/getAllPandit?mode=offline', 300);
+  if (pandits) queryClient.setQueryData(['get-vendors', 'offline'], pandits);
 
   const serviceSchema = {
     '@context': 'https://schema.org',

@@ -53,7 +53,7 @@ export default function PujaLivePage() {
 
   // iframe tabhi banao jab data aa jaye, warna refresh par uska 'ready' message kho jata hai
   if (!meeting) {
-    return <p style={{ padding: 32, textAlign: 'center' }}>wait...</p>;
+    return <p style={{ padding: 32, textAlign: 'center' }}>Loading meeting...</p>;
   }
 
   const toggleSite = () => {

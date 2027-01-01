@@ -182,7 +182,7 @@ function CareersHero() {
                     }}
                 >
                     At Adhyatmah, we're on a mission to bring spirituality, trust and authenticity to every
-                    Home. We're looking for passionate, driven people who want to grow with us —
+                    home. We're looking for passionate, driven people who want to grow with us —
                     building products and experiences that touch millions of lives.
                 </Typography>
 
