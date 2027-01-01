@@ -189,7 +189,7 @@ export default function PoojaCard({
                 <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
                     <Typography
                         {...(!isLoading && service?.id && !singleAction && !actionUrl
-                            ? { component: Link, href: `/offline-puja-services/${service.id}`, prefetch: false }
+                            ? { component: Link, href: serviceListingUrl, prefetch: false }
                             : {})}
                         sx={{
                             fontSize: titleFontSize, fontWeight: 700, color: '#2d1a06', lineHeight: 1.3,
@@ -242,7 +242,7 @@ export default function PoojaCard({
                             flexShrink: 0
                         }}>
                             <MdAccessTime size={compact ? 12 : 13} color="#fb8b05" />
-                            <Typography sx={{ fontSize: durationFontSize, fontWeight: 600, color: '#b86000', lineHeight: 1 }}>
+                            <Typography sx={{ fontSize: durationFontSize, fontWeight: 600, color: '#8F4800', lineHeight: 1 }}>
                                 {(isOnlineCard && service?.onlineDuration) || service?.duration || '3 – 4 hrs'}
                             </Typography>
                         </Stack>

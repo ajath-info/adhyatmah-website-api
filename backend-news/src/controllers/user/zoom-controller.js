@@ -243,9 +243,10 @@ const handleZoomWebhook = async (req, res) => {
       booking.zoomMeeting.status = "ended";
 
       // "Don't auto-mark bookings completed unless an env flag is set."
-      const autoComplete =
-        process.env.ZOOM_AUTO_COMPLETE_BOOKING === "true" ||
-        process.env.ZOOM_AUTO_COMPLETE_BOOKING === "1";
+      const autoCompleteFlag = String(process.env.ZOOM_AUTO_COMPLETE_BOOKING || "")
+        .trim()
+        .toLowerCase();
+      const autoComplete = autoCompleteFlag === "true" || autoCompleteFlag === "1";
 
       if (autoComplete) {
         booking.status = "completed";
