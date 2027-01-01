@@ -72,26 +72,40 @@ const BookingSchema =
         default: "2 hours",
       },
 
+      pujaMode: {
+        type: String,
+        enum: ["offline", "online"],
+        default: "offline",
+      },
+
       address: {
 
         streetAddress: {
           type: String,
-          required: true,
+          required: function () {
+            return this.pujaMode !== "online";
+          },
         },
 
         city: {
           type: String,
-          required: true,
+          required: function () {
+            return this.pujaMode !== "online";
+          },
         },
 
         state: {
           type: String,
-          required: true,
+          required: function () {
+            return this.pujaMode !== "online";
+          },
         },
 
         country: {
           type: String,
-          required: true,
+          required: function () {
+            return this.pujaMode !== "online";
+          },
         },
 
         zip: {
@@ -182,6 +196,62 @@ const BookingSchema =
         type: mongoose.Schema.Types.ObjectId,
         ref: "PujaCombo",
         default: null,
+      },
+
+      zoomMeeting: {
+        meetingId: {
+          type: String,
+          default: null,
+          index: true,
+        },
+        joinUrl: {
+          type: String,
+          default: null,
+        },
+        startUrl: {
+          type: String,
+          default: null,
+        },
+        password: {
+          type: String,
+          default: null,
+        },
+        status: {
+          type: String,
+          enum: [
+            "not_created",
+            "created",
+            "started",
+            "ended",
+            "failed",
+            "cancelled",
+          ],
+          default: "not_created",
+        },
+        error: {
+          type: String,
+          default: null,
+        },
+        createdAt: {
+          type: Date,
+          default: null,
+        },
+      },
+
+      // Recording access requests (online puja). Hidden by default so it never
+      // leaks through other booking APIs; use .select("+recordingRequests").
+      recordingRequests: {
+        type: [
+          {
+            user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+            role: { type: String, enum: ["customer", "vendor"], required: true },
+            status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
+            requestedAt: { type: Date, default: Date.now },
+            reviewedAt: { type: Date, default: null },
+          },
+        ],
+        select: false,
+        default: undefined,
       },
 
       bookingID: {

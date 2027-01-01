@@ -9,6 +9,7 @@ import { getCart } from '@/redux/slices/product';
 import ShoppingCart from '@/components/_main/cart/shopping-cart';
 import PaymentSummary from '@/components/_main/cart/payment-summary';
 import { getSyncedCart } from '@/services';
+import CheckoutStepper, { flowSx } from '@/components/_main/checkout/checkout-stepper';
 
 export default function CartMain() {
   const dispatch = useDispatch();
@@ -41,7 +42,10 @@ export default function CartMain() {
 
   return (
     <Box>
-      <Box py={5}>
+      <Box py={5} sx={flowSx}>
+        <Box mb={4}>
+          <CheckoutStepper step={0} />
+        </Box>
         <Grid container spacing={2}>
           <Grid size={{ md: 8, xs: 12 }}>
             <ShoppingCart loading={loading} />

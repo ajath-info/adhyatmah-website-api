@@ -39,7 +39,7 @@ const TRUST_BADGES = [
 
 /* ---------------- QUICK ACCESS CARDS ---------------- */
 const QUICK_CARDS = [
-  { icon: FaHome, title: 'Book Puja', subtitle: 'at Your Place', href: '/offline-puja-services' },
+  { icon: FaHome, title: 'Book Puja', subtitle: 'at Your Home', href: '/offline-puja-services' },
   { icon: FaLaptop, title: 'Online Puja', subtitle: 'from Home', href: '/online-puja-services' },
   { icon: MdLocalShipping, title: 'Puja Samagri', subtitle: 'Delivered', href: '/products' }
 ];

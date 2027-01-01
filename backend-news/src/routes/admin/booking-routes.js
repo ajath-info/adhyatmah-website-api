@@ -35,6 +35,13 @@ router.get(
   getBookingsByCustomerByAdmin
 );
 
+router.put(
+  "/admin/bookings/:id/recording-request/:requestId",
+  verifyToken,
+  getAdmin,
+  require("../../controllers/user/zoom-recording-controller").reviewRecordingRequest
+);
+
 router.put("/admin/bookings/:id", verifyToken, getAdmin, updateBookingByAdmin);
 
 router.delete("/admin/bookings/:id", verifyToken, getAdmin, deleteBookingByAdmin);

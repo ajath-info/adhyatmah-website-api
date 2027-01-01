@@ -1,6 +1,8 @@
+const { toViewerRecording } = require("../../utils/recording-util");
 const Booking = require("../../models/Booking");
 const User = require("../../models/User");
 const Service = require("../../models/Service");
+const ShopForMode = require("../../models/Shop");
 const VendorReview = require("../../models/VendorReview");
 const Settings = require("../../models/Settings");
 const Language = require("../../models/Language");
@@ -17,6 +19,11 @@ const {
   calculateDiscount,
   markCouponUsed,
 } = require("../../utils/coupon-util");
+const {
+  deleteZoomMeeting,
+  createZoomMeetingForBooking,
+  sanitizeBookingForResponse,
+} = require("../../utils/zoom-util");
 
 
 function normalizeAddress(address) {
@@ -117,7 +124,11 @@ const createBooking = async (
       couponCode,
       module,
       variantKey,
+      pujaMode,
     } = req.body;
+
+    const isOnline = pujaMode === "online";
+    const bookingPujaMode = isOnline ? "online" : "offline";
 
     // ------------------------------------
     // Required Fields Validation
@@ -129,7 +140,7 @@ const createBooking = async (
       !package ||
       !dateTime ||
       !duration ||
-      !address ||
+      (!isOnline && !address) ||
       !paymentAmount
     ) {
       return res.status(400).json({
@@ -224,6 +235,7 @@ const createBooking = async (
     }
 
     // ------------------------------------
+    // ------------------------------------
     // Validate Service
     // ------------------------------------
     const service =
@@ -241,6 +253,39 @@ const createBooking = async (
       });
     }
 
+    // The pandit may offer this puja only online or only offline
+    if (
+      service.availableModes &&
+      service.availableModes !== "both" &&
+      service.availableModes !== bookingPujaMode
+    ) {
+      return res.status(400).json({
+        error: true,
+        code: 400,
+        status: 0,
+        message: `This puja is available only ${service.availableModes}`,
+      });
+    }
+
+    // ------------------------------------
+    // Determine Effective Online / Offline Price
+    // ------------------------------------
+    let effectiveOnlinePrice = null;
+    if (isOnline) {
+      if (service.onlinePrice !== null && service.onlinePrice !== undefined) {
+        effectiveOnlinePrice = Number(service.onlinePrice);
+      } else {
+        const masterSvc = await MasterService.findOne({ name: service.poojaType })
+          .select("onlinePrice price")
+          .lean();
+        if (masterSvc && masterSvc.onlinePrice !== null && masterSvc.onlinePrice !== undefined) {
+          effectiveOnlinePrice = Number(masterSvc.onlinePrice);
+        } else {
+          effectiveOnlinePrice = Number(service.price);
+        }
+      }
+    }
+
     // ------------------------------------
     // Optional puja variant (admin-defined option inside a MasterService)
     // ------------------------------------
@@ -252,6 +297,17 @@ const createBooking = async (
     let bookingPoojaType = poojaType;
     let bookingPackage = package;
     let bookingDuration = duration;
+
+    // Online puja can have its own duration (set on the master service).
+    // Empty value or a selected variant keeps the existing behaviour.
+    if (isOnline && !variantKey) {
+      const durationMaster = await MasterService.findOne({ name: service.poojaType })
+        .select("onlineDuration")
+        .lean();
+      if (durationMaster?.onlineDuration) {
+        bookingDuration = durationMaster.onlineDuration;
+      }
+    }
 
     if (variantKey) {
       const variantMaster = await MasterService.findOne({
@@ -270,28 +326,116 @@ const createBooking = async (
         });
       }
 
-      // Kit total from the DB. Product price vs salePrice can differ in
-      // what the storefront shows, so use a min/max range per unit.
-      const kitIds = [
-        ...(Array.isArray(pujaSamagri?.pujaKit) ? pujaSamagri.pujaKit : []),
-        ...(Array.isArray(pujaSamagri?.instantKit)
-          ? pujaSamagri.instantKit
-          : []),
-      ]
-        .filter(Boolean)
-        .map(String);
+      const variantPrice = Number(variant.price);
+      if (isOnline) {
+        // For online puja: full payment required, no advance
+        effectiveOnlinePrice = variantPrice;
+      } else {
+        // Kit total from the DB. Product price vs salePrice can differ in
+        // what the storefront shows, so use a min/max range per unit.
+        const kitIds = [
+          ...(Array.isArray(pujaSamagri?.pujaKit) ? pujaSamagri.pujaKit : []),
+          ...(Array.isArray(pujaSamagri?.instantKit)
+            ? pujaSamagri.instantKit
+            : []),
+        ]
+          .filter(Boolean)
+          .map(String);
 
-      let kitMin = 0;
-      let kitMax = 0;
-      const validKitIds = [...new Set(kitIds)].filter((id) =>
-        VariantObjectId.isValid(id)
-      );
-      if (validKitIds.length) {
-        const kitProducts = await VariantProduct.find({
-          _id: { $in: validKitIds },
-        })
-          .select("price salePrice")
-          .lean();
+        let kitMin = 0;
+        let kitMax = 0;
+        const validKitIds = [...new Set(kitIds)].filter((id) =>
+          VariantObjectId.isValid(id)
+        );
+        if (validKitIds.length) {
+          const kitProducts = await VariantProduct.find({
+            _id: { $in: validKitIds },
+          })
+            .select("price salePrice")
+            .lean();
+          const unitRange = new Map(
+            kitProducts.map((product) => {
+              const prices = [product.price, product.salePrice]
+                .map(Number)
+                .filter((value) => Number.isFinite(value) && value > 0);
+              return [
+                String(product._id),
+                prices.length
+                  ? [Math.min(...prices), Math.max(...prices)]
+                  : [0, 0],
+              ];
+            })
+          );
+          kitIds.forEach((id) => {
+            const range = unitRange.get(id);
+            if (range) {
+              kitMin += range[0];
+              kitMax += range[1];
+            }
+          });
+        }
+
+        // Customer pays EITHER the full price OR the 30% advance (same rule
+        // as the booking page), plus kits. +/-1 for rounding. Any other
+        // amount (e.g. something in between) is rejected.
+        const advancePrice = Math.round(variantPrice * 0.3);
+        const sentAmount = Number(paymentAmount);
+        const matchesMode = (servicePart) =>
+          sentAmount >= servicePart + kitMin - 1 &&
+          sentAmount <= servicePart + kitMax + 1;
+
+        if (
+          !Number.isFinite(sentAmount) ||
+          !(matchesMode(variantPrice) || matchesMode(advancePrice))
+        ) {
+          return res.status(409).json({
+            error: true,
+            code: 409,
+            status: 0,
+            errorCode: "PRICE_CHANGED",
+            message:
+              "The price for this puja option has changed. Please review the updated price and try again.",
+            payload: {
+              variant: {
+                key: variant.key,
+                name: variant.name,
+                price: variantPrice,
+              },
+            },
+          });
+        }
+      }
+
+      bookingPoojaType = variant.name;
+      bookingPackage = variant.name;
+      bookingDuration = variant.duration || variantMaster.duration || duration;
+    }
+
+    // ------------------------------------
+    // Online puja + optional samagri kit add-on
+    // ------------------------------------
+    // Online puja is still full-payment only. If the customer added a
+    // samagri kit, the kit prices are checked against the DB (same
+    // min/max rule as offline) and added on top of the service price.
+    // Without a kit nothing here changes: amount = server service price.
+    let onlineKitAmount = null;
+    let onlineSamagri = { pujaKit: [], instantKit: [] };
+    if (isOnline) {
+      const toIds = (list) =>
+        (Array.isArray(list) ? list : []).filter(Boolean).map(String);
+      const pujaKitIds = toIds(pujaSamagri?.pujaKit);
+      const instantKitIds = toIds(pujaSamagri?.instantKit);
+      const allKitIds = [...pujaKitIds, ...instantKitIds];
+
+      if (allKitIds.length) {
+        const validKitIds = [...new Set(allKitIds)].filter((id) =>
+          VariantObjectId.isValid(id)
+        );
+        const kitProducts = validKitIds.length
+          ? await VariantProduct.find({ _id: { $in: validKitIds } })
+            .select("price salePrice")
+            .lean()
+          : [];
         const unitRange = new Map(
           kitProducts.map((product) => {
             const prices = [product.price, product.salePrice]
@@ -305,49 +449,55 @@ const createBooking = async (
             ];
           })
         );
-        kitIds.forEach((id) => {
+
+        let kitMin = 0;
+        let kitMax = 0;
+        allKitIds.forEach((id) => {
           const range = unitRange.get(id);
           if (range) {
             kitMin += range[0];
             kitMax += range[1];
           }
         });
+
+        if (kitMax > 0) {
+          const hasDeliveryAddress =
+            address &&
+            typeof address === "object" &&
+            [address.streetAddress, address.city, address.state, address.country].every(
+              (v) => typeof v === "string" && v.trim()
+            );
+          if (!hasDeliveryAddress) {
+            return res.status(400).json({
+              error: true,
+              code: 400,
+              status: 0,
+              message: "Delivery address is required when adding a samagri kit",
+            });
+          }
+
+          const sentAmount = Number(paymentAmount);
+          if (
+            !Number.isFinite(sentAmount) ||
+            sentAmount < effectiveOnlinePrice + kitMin - 1 ||
+            sentAmount > effectiveOnlinePrice + kitMax + 1
+          ) {
+            return res.status(409).json({
+              error: true,
+              code: 409,
+              status: 0,
+              errorCode: "PRICE_CHANGED",
+              message:
+                "The price for this puja option has changed. Please review the updated price and try again.",
+            });
+          }
+          onlineKitAmount = sentAmount - effectiveOnlinePrice;
+          onlineSamagri = {
+            pujaKit: pujaKitIds.filter((id) => unitRange.has(id)),
+            instantKit: instantKitIds.filter((id) => unitRange.has(id)),
+          };
+        }
       }
-
-      // Customer pays EITHER the full price OR the 30% advance (same rule
-      // as the booking page), plus kits. +/-1 for rounding. Any other
-      // amount (e.g. something in between) is rejected.
-      const variantPrice = Number(variant.price);
-      const advancePrice = Math.round(variantPrice * 0.3);
-      const sentAmount = Number(paymentAmount);
-      const matchesMode = (servicePart) =>
-        sentAmount >= servicePart + kitMin - 1 &&
-        sentAmount <= servicePart + kitMax + 1;
-
-      if (
-        !Number.isFinite(sentAmount) ||
-        !(matchesMode(variantPrice) || matchesMode(advancePrice))
-      ) {
-        return res.status(409).json({
-          error: true,
-          code: 409,
-          status: 0,
-          errorCode: "PRICE_CHANGED",
-          message:
-            "The price for this puja option has changed. Please review the updated price and try again.",
-          payload: {
-            variant: {
-              key: variant.key,
-              name: variant.name,
-              price: variantPrice,
-            },
-          },
-        });
-      }
-
-      bookingPoojaType = variant.name;
-      bookingPackage = variant.name;
-      bookingDuration = variant.duration || variantMaster.duration || duration;
     }
 
     // ------------------------------------
@@ -371,28 +521,39 @@ const createBooking = async (
     // ------------------------------------
     // Normalize Address
     // ------------------------------------
-    const normalizedAddress =
-      normalizeAddress(address);
+    const normalizedAddress = isOnline
+      ? (address
+        ? normalizeAddress(address)
+        : {
+          streetAddress: "Online via Zoom",
+          city: "Online",
+          state: "Online",
+          country: "India",
+          zip: "000000",
+        })
+      : normalizeAddress(address);
 
     // ------------------------------------
     // Normalize Puja Samagri
     // ------------------------------------
-    const normalizedSamagri = {
+    const normalizedSamagri = isOnline
+      ? onlineSamagri
+      : {
 
-      pujaKit:
-        Array.isArray(
-          pujaSamagri?.pujaKit
-        )
-          ? pujaSamagri.pujaKit.filter(Boolean)
-          : [],
+        pujaKit:
+          Array.isArray(
+            pujaSamagri?.pujaKit
+          )
+            ? pujaSamagri.pujaKit.filter(Boolean)
+            : [],
 
-      instantKit:
-        Array.isArray(
-          pujaSamagri?.instantKit
-        )
-          ? pujaSamagri.instantKit.filter(Boolean)
-          : [],
-    };
+        instantKit:
+          Array.isArray(
+            pujaSamagri?.instantKit
+          )
+            ? pujaSamagri.instantKit.filter(Boolean)
+            : [],
+      };
 
     // ------------------------------------
     // Coupon (optional) - Service Booking OR Pandit Booking module.
@@ -413,6 +574,12 @@ const createBooking = async (
     // fallback for older clients that don't send `module` yet).
     const bookingModule = module === "service" ? "service" : "pandit";
 
+    // For online puja: payment is ALWAYS full service price computed by server from DB.
+    // Advance/partial payment is never allowed; delivery=0, handling=0, platform=0, kits=0.
+    const unadjustedAmount = isOnline
+      ? effectiveOnlinePrice + (onlineKitAmount || 0)
+      : Number(paymentAmount);
+
     if (couponCode) {
       const { valid, message, coupon: couponData } =
         await validateCouponForModule(couponCode, bookingModule);
@@ -426,7 +593,7 @@ const createBooking = async (
         });
       }
 
-      discount = calculateDiscount(couponData, paymentAmount);
+      discount = calculateDiscount(couponData, unadjustedAmount);
       appliedCouponCode = couponCode;
 
       await markCouponUsed(couponCode, customer.email);
@@ -434,7 +601,7 @@ const createBooking = async (
 
     const discountedPaymentAmount = Math.max(
       0,
-      paymentAmount - discount
+      unadjustedAmount - discount
     );
 
     // ------------------------------------
@@ -477,6 +644,12 @@ const createBooking = async (
           appliedCouponCode,
 
         discount,
+
+        pujaMode: bookingPujaMode,
+
+        zoomMeeting: {
+          status: "not_created",
+        },
 
         bookingID:
           `BOOK-${Date.now()}-${Math.floor(
@@ -553,6 +726,15 @@ const createBooking = async (
 
           duration:
             booking.duration,
+
+          pujaMode:
+            booking.pujaMode || "offline",
+
+          zoomMeeting: {
+            status: booking.zoomMeeting?.status || "not_created",
+            meetingId: booking.zoomMeeting?.meetingId,
+            joinUrl: booking.zoomMeeting?.joinUrl,
+          },
 
           address:
             booking.address,
@@ -671,7 +853,9 @@ const bookingPopulate = [
 ];
 
 const formatBooking = (booking) => {
-  const item = booking.toObject();
+  const item = typeof booking.toObject === "function" ? booking.toObject() : { ...booking };
+
+  item.pujaMode = item.pujaMode || "offline";
 
   item.pujaSamagri = {
     pujaKit:
@@ -679,6 +863,20 @@ const formatBooking = (booking) => {
     instantKit:
       item?.pujaSamagri?.instantKit?.map((kit) => kit?.name) || [],
   };
+
+  if (item.pujaMode === "online") {
+    item.remainingAmount = 0;
+  }
+
+  // The host start link must never be exposed in list APIs
+  if (item.zoomMeeting) {
+    delete item.zoomMeeting.startUrl;
+    // Before payment confirmation, never leak Zoom joinUrl
+    if (item.status === "payment_pending") {
+      delete item.zoomMeeting.joinUrl;
+      delete item.zoomMeeting.password;
+    }
+  }
 
   return item;
 };
@@ -705,7 +903,9 @@ const getBookings = async (req, res) => {
 
     if (["admin", "super-admin"].includes(role)) {
       const allBookings = await Booking.find({})
+        .select("+recordingRequests")
         .populate(bookingPopulate)
+        .populate("recordingRequests.user", "firstName lastName email")
         .sort({ createdAt: -1 });
 
       return res.status(200).json({
@@ -718,6 +918,8 @@ const getBookings = async (req, res) => {
         },
       });
     }
+
+    const formatForViewer = (b) => toViewerRecording(formatBooking(b), userId);
 
     const ownerField =
       role === "vendor"
@@ -732,6 +934,7 @@ const getBookings = async (req, res) => {
         },
         dateTime: { $lte: now },
       })
+        .select("+recordingRequests")
         .populate(bookingPopulate)
         .sort({ dateTime: 1 });
 
@@ -749,7 +952,7 @@ const getBookings = async (req, res) => {
 
           return now >= startTime && now <= endTime;
         })
-        .map(formatBooking);
+        .map(formatForViewer);
 
       return res.status(200).json({
         error: false,
@@ -768,6 +971,7 @@ const getBookings = async (req, res) => {
         },
         dateTime: { $gte: now },
       })
+        .select("+recordingRequests")
         .populate(bookingPopulate)
         .sort({ dateTime: 1 });
 
@@ -777,7 +981,7 @@ const getBookings = async (req, res) => {
         status: 1,
         message: "Upcoming bookings fetched successfully",
         payload: {
-          bookings: upcoming.map(formatBooking),
+          bookings: upcoming.map(formatForViewer),
         },
       });
     }
@@ -788,6 +992,7 @@ const getBookings = async (req, res) => {
         status: "pending",
         dateTime: { $gte: now },
       })
+        .select("+recordingRequests")
         .populate(bookingPopulate)
         .sort({ dateTime: 1 });
 
@@ -797,7 +1002,7 @@ const getBookings = async (req, res) => {
         status: 1,
         message: "Pending bookings fetched successfully",
         payload: {
-          bookings: pending.map(formatBooking),
+          bookings: pending.map(formatForViewer),
         },
       });
     }
@@ -807,6 +1012,7 @@ const getBookings = async (req, res) => {
         ...ownerField,
         status: "completed",
       })
+        .select("+recordingRequests")
         .populate(bookingPopulate)
         .sort({ dateTime: -1 });
 
@@ -816,7 +1022,7 @@ const getBookings = async (req, res) => {
         status: 1,
         message: "Previous bookings fetched successfully",
         payload: {
-          bookings: previous.map(formatBooking),
+          bookings: previous.map(formatForViewer),
         },
       });
     }
@@ -826,6 +1032,7 @@ const getBookings = async (req, res) => {
         ...ownerField,
         status: "cancelled",
       })
+        .select("+recordingRequests")
         .populate(bookingPopulate)
         .sort({ dateTime: -1 });
 
@@ -835,7 +1042,7 @@ const getBookings = async (req, res) => {
         status: 1,
         message: "Cancelled bookings fetched successfully",
         payload: {
-          bookings: cancelled.map(formatBooking),
+          bookings: cancelled.map(formatForViewer),
         },
       });
     }
@@ -846,6 +1053,7 @@ const getBookings = async (req, res) => {
         $in: ["pending", "upcoming", "ongoing", "accept"],
       },
     })
+      .select("+recordingRequests")
       .populate(bookingPopulate)
       .sort({ dateTime: 1 });
 
@@ -855,6 +1063,7 @@ const getBookings = async (req, res) => {
         $in: ["completed", "cancelled"],
       },
     })
+      .select("+recordingRequests")
       .populate(bookingPopulate)
       .sort({ dateTime: -1 });
 
@@ -875,20 +1084,20 @@ const getBookings = async (req, res) => {
       );
 
       if (booking.status === "pending") {
-        pending.push(formatBooking(booking));
+        pending.push(formatForViewer(booking));
       } else if (
         booking.status === "upcoming" ||
         booking.status === "accept"
       ) {
-        upcoming.push(formatBooking(booking));
+        upcoming.push(formatForViewer(booking));
       } else if (booking.status === "ongoing") {
         if (
           now >= startTime &&
           now <= endTime
         ) {
-          ongoing.push(formatBooking(booking));
+          ongoing.push(formatForViewer(booking));
         } else if (now < startTime) {
-          upcoming.push(formatBooking(booking));
+          upcoming.push(formatForViewer(booking));
         }
       }
     });
@@ -902,7 +1111,7 @@ const getBookings = async (req, res) => {
         ongoing,
         pending,
         upcoming,
-        previous: previous.map(formatBooking),
+        previous: previous.map(formatForViewer),
       },
     });
 
@@ -1010,6 +1219,15 @@ const updateBookingStatus = async (req, res) => {
         booking.status = normalizedStatus;
       }
       await booking.save();
+      // Online booking confirm ho gayi aur meeting nahi bani, to abhi banao
+      if (booking.status === "upcoming") {
+        try {
+          await createZoomMeetingForBooking(booking._id);
+        } catch (zoomErr) {
+          console.error("[Zoom] Error creating meeting on status update:", zoomErr.message);
+        }
+      }
+
     } else if (role === "user") {
       // Users can complete or cancel their own bookings
       if (booking.customer.toString() !== userId) {
@@ -1039,6 +1257,14 @@ const updateBookingStatus = async (req, res) => {
             status: 0,
             message: "Cannot cancel a completed booking",
           });
+        }
+        if (booking.pujaMode === "online" && booking.zoomMeeting?.meetingId) {
+          try {
+            await deleteZoomMeeting(booking.zoomMeeting.meetingId);
+            booking.zoomMeeting.status = "cancelled";
+          } catch (zoomErr) {
+            console.error("Error deleting Zoom meeting on cancel:", zoomErr.message);
+          }
         }
         booking.status = "cancelled";
         await booking.save();
@@ -1137,6 +1363,7 @@ const createService = async (req, res) => {
           poojaType: service.poojaType,
           description: service.description,
           duration: service.duration,
+          availableModes: service.availableModes || "both",
           price: service.price,
         },
       },
@@ -1405,6 +1632,12 @@ const getPanditProfile = async (req, res) => {
     console.log("Vendor ID:", vendorId);
     console.log("Vendor cover:", vendor.cover);
 
+    // Pandit's registered puja mode (online / offline / both) so the frontend
+    // can skip the mode popup when the pandit offers only one mode.
+    const panditShop = await ShopForMode.findOne({ vendor: vendor._id })
+      .select("pujaServiceMode")
+      .lean();
+
     res.status(200).json({
       error: false,
       code: 200,
@@ -1423,6 +1656,7 @@ const getPanditProfile = async (req, res) => {
           about: vendor.about,
           role: vendor.role,
           referral_code: vendor.referral_code,
+          pujaServiceMode: panditShop?.pujaServiceMode || null,
           services: Array.isArray(vendor.services)
             ? vendor.services.map((service) => ({
               id: service._id,
@@ -1495,6 +1729,29 @@ const getPanditList = async (req, res) => {
     if (sellerVendorIds.length > 0) {
       query._id = { $nin: sellerVendorIds };
     }
+
+    // Optional puja-mode filter (?mode=online | offline). Only pandits who
+    // explicitly chose the OPPOSITE mode in the registration form are hidden:
+    //   offline pandit -> hidden from online list
+    //   online pandit  -> hidden from offline list
+    //   both / not set -> shown in both (keeps old pandits working)
+    // When `mode` is not sent, nothing changes for existing callers.
+    const requestedMode = req.query.mode;
+    if (requestedMode === "online" || requestedMode === "offline") {
+      const oppositeMode = requestedMode === "online" ? "offline" : "online";
+      const oppositeShops = await ShopForMode.find({
+        pujaServiceMode: oppositeMode,
+      })
+        .select("vendor")
+        .lean();
+      const hiddenVendorIds = oppositeShops.map((shop) => shop.vendor);
+      if (hiddenVendorIds.length > 0) {
+        query._id = {
+          ...(query._id || {}),
+          $nin: [...(query._id?.$nin || []), ...hiddenVendorIds],
+        };
+      }
+    }
     if (name) {
       query.$or = [
         {
@@ -1549,7 +1806,7 @@ const getPanditList = async (req, res) => {
       )
       .populate({
         path: "services",
-        select: "poojaType description duration price",
+        select: "poojaType description duration price availableModes",
       });
 
     // Apply pagination only if page & limit are provided
@@ -1589,8 +1846,15 @@ const getPanditList = async (req, res) => {
           " Types of Pooja",
         views: randomViews,
 
+        // In the online/offline lists, leave out services that the pandit
+        // offers only in the other mode
         services: vendor.services
-          ? vendor.services.map((service) => {
+          ? vendor.services.filter((service) =>
+            !["online", "offline"].includes(requestedMode) ||
+            !service.availableModes ||
+            service.availableModes === "both" ||
+            service.availableModes === requestedMode
+          ).map((service) => {
             const matchedService = allServices.find(
               (item) =>
                 item.name?.toLowerCase().trim() ===
@@ -1820,6 +2084,8 @@ const getAllPanditServices = async (req, res) => {
       description: service.description,
       duration: service.duration,
       price: service.price,
+      onlinePrice: service.onlinePrice !== undefined ? service.onlinePrice : null,
+      onlineOriginalPrice: service.onlineOriginalPrice !== undefined ? service.onlineOriginalPrice : null,
       vendor: {
         id: service.vendor._id,
         firstName: service.vendor.firstName,
@@ -1925,6 +2191,8 @@ const getPanditServices = async (req, res) => {
           description: service.description,
           duration: service.duration,
           price: service.price,
+          onlinePrice: service.onlinePrice !== undefined ? service.onlinePrice : null,
+          onlineOriginalPrice: service.onlineOriginalPrice !== undefined ? service.onlineOriginalPrice : null,
           createdAt: service.createdAt,
         })),
       },
@@ -2060,6 +2328,46 @@ const getBookingById = async (req, res) => {
         ) || [],
     };
 
+    // Determine viewer authorization for Zoom meeting details and host start link
+    let viewerUser = req.user;
+    if (!viewerUser && req.headers.authorization && process.env.JWT_SECRET) {
+      try {
+        const token = req.headers.authorization.replace("Bearer ", "");
+        const jwt = require("jsonwebtoken");
+        viewerUser = jwt.verify(token, process.env.JWT_SECRET);
+      } catch (e) { }
+    }
+
+    // Only the customer, assigned pandit, or admin can view Zoom meeting details.
+    // Only Adhyatmah admin can host. The token has no role, so read it from the DB.
+    const viewerId = viewerUser?._id ? String(viewerUser._id) : null;
+    const viewer = viewerId
+      ? await User.findById(viewerId).select("role").lean()
+      : null;
+    const isHost = ["admin", "super-admin"].includes(viewer?.role);
+    const isParticipant = Boolean(
+      viewerId &&
+      (String(booking.customer?._id || booking.customer) === viewerId ||
+        String(booking.vendor?._id || booking.vendor) === viewerId)
+    );
+    const canViewZoom = isHost || isParticipant;
+
+    let sanitizedZoomMeeting = null;
+    if (booking.zoomMeeting && canViewZoom) {
+      const isPaid = booking.status !== "payment_pending";
+      sanitizedZoomMeeting = {
+        meetingId: isPaid ? booking.zoomMeeting.meetingId : null,
+        joinUrl: isPaid ? booking.zoomMeeting.joinUrl : null,
+        password: isPaid ? booking.zoomMeeting.password : null,
+        status: booking.zoomMeeting.status || "not_created",
+        error: isPaid ? booking.zoomMeeting.error : null,
+        createdAt: booking.zoomMeeting.createdAt,
+      };
+      if (isHost && isPaid) {
+        sanitizedZoomMeeting.startUrl = booking.zoomMeeting.startUrl;
+      }
+    }
+
     return res.status(200).json({
       error: false,
       code: 200,
@@ -2071,6 +2379,9 @@ const getBookingById = async (req, res) => {
         booking: {
           id: booking._id,
           bookingID: booking.bookingID,
+          pujaMode: booking.pujaMode || "offline",
+          remainingAmount: booking.pujaMode === "online" ? 0 : undefined,
+          zoomMeeting: sanitizedZoomMeeting,
           poojaType: booking.poojaType,
           package: booking.package,
           dateTime: booking.dateTime,
@@ -2186,6 +2497,15 @@ const cancelBooking = async (req, res) => {
         status: 0,
         message: "Cannot cancel completed booking",
       });
+    }
+
+    if (booking.pujaMode === "online" && booking.zoomMeeting?.meetingId) {
+      try {
+        await deleteZoomMeeting(booking.zoomMeeting.meetingId);
+        booking.zoomMeeting.status = "cancelled";
+      } catch (zoomErr) {
+        console.error("Error deleting Zoom meeting on cancel:", zoomErr.message);
+      }
     }
 
     booking.status = "cancel";

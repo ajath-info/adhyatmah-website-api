@@ -1,7 +1,8 @@
 'use client';
 
 import PropTypes from 'prop-types';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
 import {
   Dialog,
   DialogTitle,
@@ -18,6 +19,21 @@ import * as api from 'src/services';
 import BookingDetailsContent from './booking-details-content';
 
 export default function BookingDetailsModal({ open, onClose, bookingId }) {
+  const queryClient = useQueryClient();
+
+  const retryZoomMutation = useMutation({
+    mutationFn: () => api.retryZoomMeeting(bookingId),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['booking-detail', bookingId] });
+      queryClient.invalidateQueries({ queryKey: ['user-bookings'] });
+      toast.success(data?.message || 'Zoom meeting created successfully!');
+    },
+    onError: (err) => {
+      console.error('Failed to retry Zoom meeting:', err);
+      toast.error(err?.response?.data?.message || 'Failed to create Zoom meeting.');
+    }
+  });
+
   const {
     data: booking,
     isPending,
@@ -91,7 +107,13 @@ export default function BookingDetailsModal({ open, onClose, bookingId }) {
 
         {!isPending && !isError && booking && (
           <Box>
-            <BookingDetailsContent booking={booking} showCustomer compact />
+            <BookingDetailsContent
+              booking={booking}
+              showCustomer
+              compact
+              onRetryZoom={retryZoomMutation.mutate}
+              retryLoading={retryZoomMutation.isPending}
+            />
           </Box>
         )}
 

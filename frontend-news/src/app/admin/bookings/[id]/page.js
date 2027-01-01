@@ -66,7 +66,7 @@ export default function BookingDetail(props) {
 
       <Grid container direction={{ xs: 'row', md: 'row-reverse' }} spacing={2}>
         <Grid size={{ md: 4, xs: 12 }}>
-          <BookingDetails data={booking} isLoading={isLoading} />
+          <BookingDetails data={booking} isLoading={isLoading} showMeetingLink />
         </Grid>
         <Grid size={{ md: 8, xs: 12 }}>
           <BookingTableCard data={booking} isLoading={isLoading} />

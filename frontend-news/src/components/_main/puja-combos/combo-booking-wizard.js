@@ -48,6 +48,8 @@ const prettyDate = (s) => {
     return `${d} ${MONTHS[m - 1].slice(0, 3)} ${y}`;
 };
 
+import { loadAddress, saveAddress } from '@/utils/saved-address';
+
 const EMPTY_ADDRESS = { type: 'Home', street: '', landmark: '', city: '', state: '', zip: '', country: 'India', save: true };
 
 const fadeUp = keyframes`
@@ -193,9 +195,9 @@ const PERIODS = [
 ];
 const weekdayLong = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-function DateTimeStep({ date, setDate, time, setTime, slots, slotsLoading }) {
+export function DateTimeStep({ date, setDate, time, setTime, slots, slotsLoading, maxDays = MAX_DAYS }) {
     const today = startOfToday();
-    const maxDate = new Date(today.getTime() + MAX_DAYS * 86400000);
+    const maxDate = new Date(today.getTime() + maxDays * 86400000);
     const base = date ? new Date(`${date}T00:00:00`) : today;
     const [view, setView] = React.useState({ y: base.getFullYear(), m: base.getMonth() });
     const [showAll, setShowAll] = React.useState(false);
@@ -695,11 +697,17 @@ export default function ComboBookingWizard({ slug }) {
         };
     }, [slug]);
 
+    // account wala saved address (progress mein pehle se bhara ho to wahi rehta hai)
+    React.useEffect(() => {
+        loadAddress(isAuthenticated).then((saved) => {
+            if (saved?.street) setAddress((a) => (a.street ? a : { ...EMPTY_ADDRESS, ...saved }));
+        });
+    }, [isAuthenticated]);
+
     // restore progress (survives the login redirect) + last saved address
     React.useEffect(() => {
         try {
             const raw = sessionStorage.getItem(storeKey);
-            const saved = localStorage.getItem('combo-saved-address');
             if (raw) {
                 const s = JSON.parse(raw);
                 const validDate = !!s.date && new Date(`${s.date}T00:00:00`) >= startOfToday();
@@ -711,8 +719,6 @@ export default function ComboBookingWizard({ slug }) {
                 if (s.mode) setMode(s.mode);
                 if (s.panditId) setPanditId(s.panditId);
                 if (validDate && s.time && Number.isInteger(s.step)) setStep(s.step);
-            } else if (saved) {
-                setAddress({ ...EMPTY_ADDRESS, ...JSON.parse(saved) });
             }
         } catch (e) {
             /* ignore bad storage */
@@ -869,7 +875,10 @@ export default function ComboBookingWizard({ slug }) {
             if (!url) throw new Error('Payment URL not found');
 
             try {
-                if (address.save) localStorage.setItem('combo-saved-address', JSON.stringify({ ...address, save: true }));
+                if (address.save) {
+                    const { save, ...fields } = address;
+                    await saveAddress(fields, true);
+                }
                 sessionStorage.removeItem(storeKey);
             } catch (e) {
                 /* ignore */

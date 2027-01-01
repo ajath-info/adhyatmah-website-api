@@ -837,23 +837,40 @@ export default function VendorDetailPage() {
                           localImage ||
                           '';
 
+                        const currentServiceId = service._id || service.id;
+                        const currentVendorId = vendor?.id || vendorData?.payload?.vendor?.id || vendorId;
+
                         return (
-                          <Grid key={service._id || service.id} size={{ xs: 12, sm: 6, md: 4 }}>
+                          <Grid key={currentServiceId} size={{ xs: 12, sm: 6, md: 4 }}>
                             <PoojaCard
                               isLoading={false}
                               singleAction
+                              allowedMode={vendor?.pujaServiceMode}
                               actionLabel="View Details & Book"
-                              actionUrl={`/${slug}/services/${service._id || service.id}`}
-                              variants={variantsByName[service.poojaType] || null}
-                              onVariantSelect={(variant) =>
-                                router.push(
-                                  `/${slug}/services/${service._id || service.id}?variant=${encodeURIComponent(variant.key)}`
-                                )
+                              actionUrl={`/${slug}/services/${currentServiceId}`}
+                              getActionUrl={(mode) =>
+                                mode === 'online'
+                                  ? `/vendors/${currentVendorId}/services/${currentServiceId}?mode=online`
+                                  : `/${slug}/services/${currentServiceId}`
                               }
+                              variants={variantsByName[service.poojaType] || null}
+                              onVariantSelect={(variant, mode = 'offline') => {
+                                if (mode === 'online') {
+                                  router.push(
+                                    `/vendors/${currentVendorId}/services/${currentServiceId}?mode=online&variant=${encodeURIComponent(variant.key)}`
+                                  );
+                                } else {
+                                  router.push(
+                                    `/${slug}/services/${currentServiceId}?variant=${encodeURIComponent(variant.key)}`
+                                  );
+                                }
+                              }}
                               service={{
-                                id: service._id || service.id,
+                                id: currentServiceId,
                                 name: service.poojaType,
                                 price: service.price,
+                                onlinePrice: service.onlinePrice,
+                                onlineOriginalPrice: service.onlineOriginalPrice,
                                 originalPrice: service.originalPrice || Math.round((service.price || 0) * 1.13),
                                 duration: service.duration,
                                 views: service.views || 2800,

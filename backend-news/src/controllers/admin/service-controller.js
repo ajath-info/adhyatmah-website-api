@@ -27,7 +27,7 @@ const getServicesByAdmin = async (req, res) => {
       ...matchQuery,
     })
       .populate('vendor', 'firstName lastName email phone')
-      .select("poojaType description duration price vendor createdAt")
+      .select("poojaType description duration price onlinePrice onlineOriginalPrice vendor createdAt")
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit);
@@ -99,6 +99,9 @@ const createServiceByAdmin = async (req, res) => {
       description,
       duration,
       price: masterService.price,
+      onlinePrice: masterService.onlinePrice ?? null,
+      onlineOriginalPrice: masterService.onlineOriginalPrice ?? null,
+      availableModes: req.body.availableModes || "both",
       vendor: vendor,
     });
 
@@ -223,6 +226,10 @@ const updateServiceByAdmin = async (req, res) => {
 
     if (vendor) {
       updateData.vendor = vendor;
+    }
+
+    if (req.body.availableModes) {
+      updateData.availableModes = req.body.availableModes;
     }
 
     const updatedService = await Service.findByIdAndUpdate(

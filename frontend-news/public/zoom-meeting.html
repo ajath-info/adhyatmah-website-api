@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adhyatmah Online Puja</title>
+</head>
+<body>
+<script src="https://source.zoom.us/6.10.5/lib/vendor/react.min.js"></script>
+<script src="https://source.zoom.us/6.10.5/lib/vendor/react-dom.min.js"></script>
+<script src="https://source.zoom.us/6.10.5/lib/vendor/redux.min.js"></script>
+<script src="https://source.zoom.us/6.10.5/lib/vendor/redux-thunk.min.js"></script>
+<script src="https://source.zoom.us/6.10.5/lib/vendor/lodash.min.js"></script>
+<script src="https://source.zoom.us/zoom-meeting-6.10.5.min.js"></script>
+<script>
+  ZoomMtg.setZoomJSLib('https://source.zoom.us/6.10.5/lib', '/av');
+  ZoomMtg.preLoadWasm();
+  ZoomMtg.prepareWebSDK();
+
+  var started = false;
+  var fail = function (e) {
+    console.error(e);
+    alert('Meeting could not be opened: ' + (e.errorMessage || e.reason || 'unknown error'));
+  };
+
+  window.addEventListener('message', function (event) {
+    if (event.origin !== location.origin || !event.data || event.data.type !== 'join' || started) return;
+    started = true;
+    var m = event.data.meeting;
+    ZoomMtg.init({
+      leaveUrl: location.origin + '/zoom-meeting.html?left=1',
+      patchJsMedia: true,
+      success: function () {
+        ZoomMtg.join({
+          sdkKey: m.sdkKey,
+          signature: m.signature,
+          meetingNumber: m.meetingNumber,
+          passWord: m.passWord,
+          userName: m.userName,
+          error: fail
+        });
+      },
+      error: fail
+    });
+  });
+  // Leave ke baad poora page wapas le jao, iframe ke andar website na khule
+  window.parent.postMessage({ type: location.search === '?left=1' ? 'left' : 'ready' }, location.origin);
+</script>
+</body>
+</html>

@@ -29,6 +29,7 @@ import { MdOutlineSpa } from 'react-icons/md';
 import { HiOutlineShoppingBag } from 'react-icons/hi2';
 
 import { searchPanditsByName, getHomepagePoojaServicesAll, search as searchProductsApi } from '@/services';
+import PujaModeDialog from '@/components/dialog/puja-mode-dialog';
 
 const COLLECTION_OPTIONS = [
   { value: 'all', label: 'All Collection' },
@@ -51,6 +52,8 @@ export default function SearchEnhanced() {
   // ---- Pandit Ji / Puja Service suggestions (new, additive) ----
   const [suggestionsOpen, setSuggestionsOpen] = React.useState(false);
   const [suggestionsLoading, setSuggestionsLoading] = React.useState(false);
+  const [modeDialogOpen, setModeDialogOpen] = React.useState(false);
+  const [selectedServiceForMode, setSelectedServiceForMode] = React.useState(null);
   const [panditResults, setPanditResults] = React.useState([]);
   const [serviceResults, setServiceResults] = React.useState([]);
   const [productResults, setProductResults] = React.useState([]);
@@ -150,9 +153,19 @@ export default function SearchEnhanced() {
 
   const handleServiceSelect = (service) => {
     setSuggestionsOpen(false);
-    if (service?.id) {
-      router.push(`/offline-puja-services/${service.id}?name=${encodeURIComponent(service.name || '')}`);
+    const serviceId = service?.id || service?._id;
+    if (serviceId) {
+      setSelectedServiceForMode(service);
+      setModeDialogOpen(true);
     }
+  };
+
+  const handleModeSelect = (mode) => {
+    setModeDialogOpen(false);
+    if (!selectedServiceForMode) return;
+    const serviceId = selectedServiceForMode?.id || selectedServiceForMode?._id;
+    const basePath = mode === 'online' ? '/online-puja-services' : '/offline-puja-services';
+    router.push(`${basePath}/${serviceId}?name=${encodeURIComponent(selectedServiceForMode.name || '')}`);
   };
 
   const handleProductSelect = (product) => {
@@ -457,6 +470,13 @@ export default function SearchEnhanced() {
         )}
       </Paper>
     )}
+
+    <PujaModeDialog
+      open={modeDialogOpen}
+      onClose={() => setModeDialogOpen(false)}
+      serviceName={selectedServiceForMode?.name}
+      onSelectMode={handleModeSelect}
+    />
     </Box>
     </ClickAwayListener>
   );

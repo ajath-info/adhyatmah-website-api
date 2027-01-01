@@ -170,7 +170,14 @@ export default function MasterServiceRow({
                 {isLoading ? (
                     <Skeleton variant="text" />
                 ) : (
-                    fCurrency(row?.price, currency)
+                    <Stack>
+                        <Typography variant="body2">{fCurrency(row?.price, currency)}</Typography>
+                        {row?.onlinePrice != null && (
+                            <Typography variant="caption" sx={{ color: '#16a34a', fontWeight: 600 }}>
+                                Zoom: {fCurrency(row?.onlinePrice, currency)}
+                            </Typography>
+                        )}
+                    </Stack>
                 )}
             </TableCell>
 

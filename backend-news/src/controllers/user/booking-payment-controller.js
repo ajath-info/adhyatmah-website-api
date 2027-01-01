@@ -3,6 +3,7 @@ const Booking = require("../../models/Booking");
 const User = require("../../models/User");
 const Service = require("../../models/Service");
 const Settings = require("../../models/Settings");
+const { createZoomMeetingForBooking } = require("../../utils/zoom-util");
 
 // /**
 //  * Create Stripe Payment Link for Booking Payment
@@ -708,6 +709,17 @@ const verifyBookingPayment = async (req, res) => {
 
       if (booking.status === "upcoming" || booking.status === "completed") {
         console.log("[Razorpay Verify - Booking] Booking already paid");
+        if (
+          booking.status === "upcoming" &&
+          booking.pujaMode === "online" &&
+          (!booking.zoomMeeting?.meetingId || booking.zoomMeeting?.status === "failed")
+        ) {
+          try {
+            await createZoomMeetingForBooking(booking._id);
+          } catch (zoomErr) {
+            console.error("[Zoom] Error creating meeting for already paid booking:", zoomErr.message);
+          }
+        }
         return res.status(200).json({
           error: false,
           code: 200,
@@ -797,6 +809,15 @@ const verifyBookingPayment = async (req, res) => {
       await booking.save();
 
       console.log("[Razorpay Verify - Booking] ✓ Booking status updated");
+
+      // Auto-create Zoom meeting if online booking
+      if (booking.pujaMode === "online") {
+        try {
+          await createZoomMeetingForBooking(booking._id);
+        } catch (zoomErr) {
+          console.error("[Zoom] Error creating meeting on verifyBookingPayment:", zoomErr.message);
+        }
+      }
 
       return res.status(200).json({
         error: false,

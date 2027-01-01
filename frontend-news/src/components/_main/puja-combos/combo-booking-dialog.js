@@ -25,9 +25,9 @@ const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
 
 const TIME_SLOTS = (() => {
     const slots = [];
-    for (let hour = 6; hour <= 18; hour++) {
+    for (let hour = 6; hour <= 19; hour++) {
         ['00', '30'].forEach((min) => {
-            if (hour === 18 && min === '30') return;
+            if (hour === 19 && min === '30') return;
             const h12 = hour > 12 ? hour - 12 : hour;
             slots.push({ value: `${String(hour).padStart(2, '0')}:${min}`, label: `${String(h12).padStart(2, '0')}:${min} ${hour < 12 ? 'AM' : 'PM'}` });
         });

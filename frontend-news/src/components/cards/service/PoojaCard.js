@@ -2,18 +2,51 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from '@bprogress/next';
-import { Typography, Card, Box, Skeleton, Stack, Button } from '@mui/material';
+import { Typography, Card, Box, Skeleton, Stack, Button, Chip } from '@mui/material';
 import Image from '@/components/blur-image';
 import { FiEye } from 'react-icons/fi';
-import { MdAccessTime } from 'react-icons/md';
+import { MdAccessTime, MdVideocam } from 'react-icons/md';
 import { getPricingInfo } from '@/utils/pricing-utils';
 import PujaVariantsDialog from '@/components/dialog/puja-variants-dialog';
+import PujaModeDialog from '@/components/dialog/puja-mode-dialog';
 
-export default function PoojaCard({ service, isLoading, singleAction = false, actionLabel = 'View Details & Book', actionUrl = '', compact = false, variants = null, onVariantSelect = null }) {
+export default function PoojaCard({
+    service,
+    isLoading,
+    singleAction = false,
+    actionLabel = 'View Details & Book',
+    actionUrl = '',
+    getActionUrl = null,
+    compact = false,
+    variants = null,
+    onVariantSelect = null,
+    mode: modeProp = null,
+    // Pandit's registered preference ('online' | 'offline' | 'both'). Only used on
+    // pandit profile pages. online/offline => skip the mode popup and go straight there.
+    allowedMode = null
+}) {
+    const mode = modeProp || (allowedMode === 'online' || allowedMode === 'offline' ? allowedMode : null);
     const router = useRouter();
     const serviceName = service?.name || '';
-    const serviceListingUrl = `/offline-puja-services/${service?.id}?name=${encodeURIComponent(serviceName)}`;
-    const targetUrl = actionUrl || serviceListingUrl;
+    const [modeDialogOpen, setModeDialogOpen] = useState(false);
+    const [selectedMode, setSelectedMode] = useState(mode);
+
+    const effectiveMode = mode || selectedMode || 'offline';
+    const basePath = effectiveMode === 'online' ? '/online-puja-services' : '/offline-puja-services';
+    const serviceListingUrl = `${basePath}/${service?.id}?name=${encodeURIComponent(serviceName)}`;
+
+    const resolveActionUrl = (m) => {
+        if (typeof getActionUrl === 'function') {
+            return getActionUrl(m);
+        }
+        if (actionUrl) {
+            return m ? `${actionUrl}${actionUrl.includes('?') ? '&' : '?'}mode=${m}` : actionUrl;
+        }
+        const destPath = m === 'online' ? '/online-puja-services' : '/offline-puja-services';
+        return `${destPath}/${service?.id}?name=${encodeURIComponent(serviceName)}`;
+    };
+
+    const targetUrl = resolveActionUrl(effectiveMode);
 
     // Pujas that have admin-defined options (e.g. Navratri) open a popup first.
     // 1) Puja listing cards: options come with the service (service.variants).
@@ -26,15 +59,47 @@ export default function PoojaCard({ service, isLoading, singleAction = false, ac
     const listingVariants =
         !actionUrl && !singleAction && Array.isArray(service?.variants) ? service.variants : [];
     const hasVariants = profileVariants.length > 0 || listingVariants.length > 0;
-    const handleOpen = () => (hasVariants ? setVariantsOpen(true) : router.push(targetUrl));
+
+    const handleOpen = () => {
+        // If mode is not specified (e.g. clicked from home page or generic browse),
+        // ask customer whether they want Home or Online Puja via Zoom popup.
+        if (!mode) {
+            setModeDialogOpen(true);
+            return;
+        }
+
+        if (hasVariants) {
+            setVariantsOpen(true);
+        } else {
+            router.push(targetUrl);
+        }
+    };
+
+    const handleModeSelect = (chosenMode) => {
+        setSelectedMode(chosenMode);
+        if (hasVariants) {
+            setVariantsOpen(true);
+        } else {
+            router.push(resolveActionUrl(chosenMode));
+        }
+    };
     const imageUrl = service?.image?.url || service?.imageUrl || service?.thumbnail || '';
 
     const views = service?.views >= 1000
         ? (service.views / 1000).toFixed(1) + 'K'
         : service?.views || '2.8K';
 
-    const price = service?.price || 5100;
-    const originalPrice = service?.originalPrice || Math.round(price * 1.13);
+    const isOnlineCard = effectiveMode === 'online';
+    const effectivePrice = isOnlineCard && service?.onlinePrice != null && service?.onlinePrice !== ''
+        ? Number(service.onlinePrice)
+        : (service?.price || 5100);
+
+    const effectiveOriginalPrice = isOnlineCard && service?.onlineOriginalPrice != null && service?.onlineOriginalPrice !== ''
+        ? Number(service.onlineOriginalPrice)
+        : (service?.originalPrice || Math.round(effectivePrice * 1.13));
+
+    const price = effectivePrice;
+    const originalPrice = effectiveOriginalPrice;
 
     // Use pricing utility for consistent discount calculation
     const pricingInfo = getPricingInfo({
@@ -75,6 +140,23 @@ export default function PoojaCard({ service, isLoading, singleAction = false, ac
 
             {/* ── IMAGE ── */}
             <Box sx={{ position: 'relative', width: '100%', height: imageHeight, overflow: 'hidden' }}>
+                {effectiveMode === 'online' && !isLoading && (
+                    <Box sx={{ position: 'absolute', top: 10, left: 10, zIndex: 2 }}>
+                        <Chip
+                            icon={<MdVideocam size={14} color="#fff" />}
+                            label="Online Puja"
+                            size="small"
+                            sx={{
+                                bgcolor: '#B8400E',
+                                color: '#fff',
+                                fontWeight: 700,
+                                fontSize: '11px',
+                                boxShadow: '0 2px 8px rgba(184,64,14,0.4)',
+                                '& .MuiChip-icon': { color: '#fff' }
+                            }}
+                        />
+                    </Box>
+                )}
                 {isLoading
                     ? <Skeleton variant="rectangular" width="100%" height={imageHeight} />
                     : (
@@ -160,8 +242,8 @@ export default function PoojaCard({ service, isLoading, singleAction = false, ac
                             flexShrink: 0
                         }}>
                             <MdAccessTime size={compact ? 12 : 13} color="#fb8b05" />
-                            <Typography sx={{ fontSize: durationFontSize, fontWeight: 600, color: '#8F4800', lineHeight: 1 }}>
-                                {service?.duration || '3 – 4 hrs'}
+                            <Typography sx={{ fontSize: durationFontSize, fontWeight: 600, color: '#b86000', lineHeight: 1 }}>
+                                {(isOnlineCard && service?.onlineDuration) || service?.duration || '3 – 4 hrs'}
                             </Typography>
                         </Stack>
                     )}
@@ -250,9 +332,26 @@ export default function PoojaCard({ service, isLoading, singleAction = false, ac
                     open={variantsOpen}
                     onClose={() => setVariantsOpen(false)}
                     service={service}
-                    {...(profileVariants.length > 0 ? { variants: profileVariants, onSelect: onVariantSelect } : {})}
+                    mode={effectiveMode}
+                    {...(profileVariants.length > 0
+                        ? {
+                            variants: profileVariants,
+                            onSelect: (variant) => {
+                                if (typeof onVariantSelect === 'function') {
+                                    onVariantSelect(variant, effectiveMode);
+                                }
+                            }
+                        }
+                        : {})}
                 />
             )}
+
+            <PujaModeDialog
+                open={modeDialogOpen}
+                onClose={() => setModeDialogOpen(false)}
+                serviceName={serviceName}
+                onSelectMode={handleModeSelect}
+            />
         </Card>
     );
 }

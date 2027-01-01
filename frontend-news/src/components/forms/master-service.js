@@ -121,8 +121,11 @@ export default function MasterServiceForm({
             slug: currentMasterService?.slug || '',
             description: currentMasterService?.description || '',
             duration: currentMasterService?.duration || '',
+            onlineDuration: currentMasterService?.onlineDuration || '',
             price: currentMasterService?.price ?? '',
             originalPrice: currentMasterService?.originalPrice ?? '',
+            onlinePrice: currentMasterService?.onlinePrice ?? '',
+            onlineOriginalPrice: currentMasterService?.onlineOriginalPrice ?? '',
             image: currentMasterService?.image || null,
             status: currentMasterService?.status || 'active'
         },
@@ -133,7 +136,13 @@ export default function MasterServiceForm({
             const payload = {
                 ...values,
                 price: parseFloat(values.price),
-                originalPrice: values.originalPrice === '' ? 0 : parseFloat(values.originalPrice)
+                originalPrice: values.originalPrice === '' ? 0 : parseFloat(values.originalPrice),
+                onlinePrice: values.onlinePrice === '' || values.onlinePrice === null || values.onlinePrice === undefined
+                    ? null
+                    : parseFloat(values.onlinePrice),
+                onlineOriginalPrice: values.onlineOriginalPrice === '' || values.onlineOriginalPrice === null || values.onlineOriginalPrice === undefined
+                    ? null
+                    : parseFloat(values.onlineOriginalPrice)
             };
 
             // Variants are sent only if the admin touched them.
@@ -277,77 +286,166 @@ export default function MasterServiceForm({
                                             />
                                         )}
                                     </Stack>
-                                    <Grid container spacing={2}>
-                                        <Grid size={{ xs: 12, sm: 4 }}>
-                                            <Stack gap={1}>
-                                                {masterServiceLoading ? (
-                                                    <Skeleton variant="text" width={80} />
-                                                ) : (
-                                                    <Typography variant="overline" color="text.primary" htmlFor="price" component={'label'}>
-                                                        Price (₹)
-                                                    </Typography>
-                                                )}
-                                                {masterServiceLoading ? (
-                                                    <Skeleton variant="rounded" width="100%" height={56} />
-                                                ) : (
-                                                    <TextField
-                                                        id="price"
-                                                        type="number"
-                                                        fullWidth
-                                                        {...getFieldProps('price')}
-                                                        error={Boolean(touched.price && errors.price)}
-                                                        helperText={touched.price && errors.price}
-                                                    />
-                                                )}
-                                            </Stack>
+                                    <Box sx={{ p: 2.5, bgcolor: '#fff7ed', borderRadius: 2, border: '1px solid #fed7aa' }}>
+                                        <Typography variant="subtitle2" fontWeight={700} color="#c2410c" sx={{ mb: 0.5 }}>
+                                            Offline Puja (Home)
+                                        </Typography>
+                                        <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 2 }}>
+                                            Pricing and duration for pujas performed at the customer’s place.
+                                        </Typography>
+                                        <Grid container spacing={2}>
+                                            <Grid size={{ xs: 12, sm: 4 }}>
+                                                <Stack gap={1}>
+                                                    {masterServiceLoading ? (
+                                                        <Skeleton variant="text" width={80} />
+                                                    ) : (
+                                                        <Typography variant="overline" color="text.primary" htmlFor="price" component={'label'}>
+                                                            Price (₹)
+                                                        </Typography>
+                                                    )}
+                                                    {masterServiceLoading ? (
+                                                        <Skeleton variant="rounded" width="100%" height={56} />
+                                                    ) : (
+                                                        <TextField
+                                                            id="price"
+                                                            type="number"
+                                                            fullWidth
+                                                            {...getFieldProps('price')}
+                                                            error={Boolean(touched.price && errors.price)}
+                                                            helperText={touched.price && errors.price}
+                                                        />
+                                                    )}
+                                                </Stack>
+                                            </Grid>
+                                            <Grid size={{ xs: 12, sm: 4 }}>
+                                                <Stack gap={1}>
+                                                    {masterServiceLoading ? (
+                                                        <Skeleton variant="text" width={110} />
+                                                    ) : (
+                                                        <Typography variant="overline" color="text.primary" htmlFor="originalPrice" component={'label'}>
+                                                            Original Price (₹)
+                                                        </Typography>
+                                                    )}
+                                                    {masterServiceLoading ? (
+                                                        <Skeleton variant="rounded" width="100%" height={56} />
+                                                    ) : (
+                                                        <TextField
+                                                            id="originalPrice"
+                                                            type="number"
+                                                            fullWidth
+                                                            {...getFieldProps('originalPrice')}
+                                                            error={Boolean(touched.originalPrice && errors.originalPrice)}
+                                                            helperText={touched.originalPrice && errors.originalPrice}
+                                                        />
+                                                    )}
+                                                </Stack>
+                                            </Grid>
+                                            <Grid size={{ xs: 12, sm: 4 }}>
+                                                <Stack gap={1}>
+                                                    {masterServiceLoading ? (
+                                                        <Skeleton variant="text" width={80} />
+                                                    ) : (
+                                                        <Typography variant="overline" color="text.primary" htmlFor="duration" component={'label'}>
+                                                            Duration
+                                                        </Typography>
+                                                    )}
+                                                    {masterServiceLoading ? (
+                                                        <Skeleton variant="rounded" width="100%" height={56} />
+                                                    ) : (
+                                                        <TextField
+                                                            id="duration"
+                                                            fullWidth
+                                                            {...getFieldProps('duration')}
+                                                            error={Boolean(touched.duration && errors.duration)}
+                                                            helperText={touched.duration && errors.duration}
+                                                            placeholder="e.g. 2-3 Hrs"
+                                                        />
+                                                    )}
+                                                </Stack>
+                                            </Grid>
                                         </Grid>
-                                        <Grid size={{ xs: 12, sm: 4 }}>
-                                            <Stack gap={1}>
-                                                {masterServiceLoading ? (
-                                                    <Skeleton variant="text" width={110} />
-                                                ) : (
-                                                    <Typography variant="overline" color="text.primary" htmlFor="originalPrice" component={'label'}>
-                                                        Original Price (₹)
-                                                    </Typography>
-                                                )}
-                                                {masterServiceLoading ? (
-                                                    <Skeleton variant="rounded" width="100%" height={56} />
-                                                ) : (
-                                                    <TextField
-                                                        id="originalPrice"
-                                                        type="number"
-                                                        fullWidth
-                                                        {...getFieldProps('originalPrice')}
-                                                        error={Boolean(touched.originalPrice && errors.originalPrice)}
-                                                        helperText={touched.originalPrice && errors.originalPrice}
-                                                    />
-                                                )}
-                                            </Stack>
+                                    </Box>
+
+                                    <Box sx={{ p: 2.5, bgcolor: '#f0fdf4', borderRadius: 2, border: '1px solid #bbf7d0' }}>
+                                        <Typography variant="subtitle2" fontWeight={700} color="#15803d" sx={{ mb: 0.5 }}>
+                                            Online Puja (Zoom)
+                                        </Typography>
+                                        <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 2 }}>
+                                            Leave a field empty to use the offline price or duration.
+                                        </Typography>
+                                        <Grid container spacing={2}>
+                                            <Grid size={{ xs: 12, sm: 4 }}>
+                                                <Stack gap={1}>
+                                                    {masterServiceLoading ? (
+                                                        <Skeleton variant="text" width={80} />
+                                                    ) : (
+                                                        <Typography variant="overline" color="text.primary" htmlFor="onlinePrice" component={'label'}>
+                                                            Online Price (₹)
+                                                        </Typography>
+                                                    )}
+                                                    {masterServiceLoading ? (
+                                                        <Skeleton variant="rounded" width="100%" height={56} />
+                                                    ) : (
+                                                        <TextField
+                                                            id="onlinePrice"
+                                                            type="number"
+                                                            fullWidth
+                                                            {...getFieldProps('onlinePrice')}
+                                                            error={Boolean(touched.onlinePrice && errors.onlinePrice)}
+                                                            helperText={touched.onlinePrice && errors.onlinePrice}
+                                                        />
+                                                    )}
+                                                </Stack>
+                                            </Grid>
+                                            <Grid size={{ xs: 12, sm: 4 }}>
+                                                <Stack gap={1}>
+                                                    {masterServiceLoading ? (
+                                                        <Skeleton variant="text" width={110} />
+                                                    ) : (
+                                                        <Typography variant="overline" color="text.primary" htmlFor="onlineOriginalPrice" component={'label'}>
+                                                            Online Original Price (₹)
+                                                        </Typography>
+                                                    )}
+                                                    {masterServiceLoading ? (
+                                                        <Skeleton variant="rounded" width="100%" height={56} />
+                                                    ) : (
+                                                        <TextField
+                                                            id="onlineOriginalPrice"
+                                                            type="number"
+                                                            fullWidth
+                                                            {...getFieldProps('onlineOriginalPrice')}
+                                                            error={Boolean(touched.onlineOriginalPrice && errors.onlineOriginalPrice)}
+                                                            helperText={touched.onlineOriginalPrice && errors.onlineOriginalPrice}
+                                                        />
+                                                    )}
+                                                </Stack>
+                                            </Grid>
+                                            <Grid size={{ xs: 12, sm: 4 }}>
+                                                <Stack gap={1}>
+                                                    {masterServiceLoading ? (
+                                                        <Skeleton variant="text" width={80} />
+                                                    ) : (
+                                                        <Typography variant="overline" color="text.primary" htmlFor="onlineDuration" component={'label'}>
+                                                            Online Duration
+                                                        </Typography>
+                                                    )}
+                                                    {masterServiceLoading ? (
+                                                        <Skeleton variant="rounded" width="100%" height={56} />
+                                                    ) : (
+                                                        <TextField
+                                                            id="onlineDuration"
+                                                            fullWidth
+                                                            {...getFieldProps('onlineDuration')}
+                                                            error={Boolean(touched.onlineDuration && errors.onlineDuration)}
+                                                            helperText={touched.onlineDuration && errors.onlineDuration}
+                                                            placeholder="Empty = same as offline"
+                                                        />
+                                                    )}
+                                                </Stack>
+                                            </Grid>
                                         </Grid>
-                                        <Grid size={{ xs: 12, sm: 4 }}>
-                                            <Stack gap={1}>
-                                                {masterServiceLoading ? (
-                                                    <Skeleton variant="text" width={80} />
-                                                ) : (
-                                                    <Typography variant="overline" color="text.primary" htmlFor="duration" component={'label'}>
-                                                        Duration
-                                                    </Typography>
-                                                )}
-                                                {masterServiceLoading ? (
-                                                    <Skeleton variant="rounded" width="100%" height={56} />
-                                                ) : (
-                                                    <TextField
-                                                        id="duration"
-                                                        fullWidth
-                                                        {...getFieldProps('duration')}
-                                                        error={Boolean(touched.duration && errors.duration)}
-                                                        helperText={touched.duration && errors.duration}
-                                                        placeholder="e.g. 2-3 Hrs"
-                                                    />
-                                                )}
-                                            </Stack>
-                                        </Grid>
-                                    </Grid>
+                                    </Box>
+
                                     {currentMasterService && (
                                         <Typography variant="caption" color="text.secondary">
                                             Changing the price here will automatically update this price on every

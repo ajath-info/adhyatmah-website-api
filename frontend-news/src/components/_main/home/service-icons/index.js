@@ -17,7 +17,7 @@ const SERVICES = [
     {
         icon: GiFireBowl,
         title: 'Puja Booking',
-        subtitle: 'Book Offline Puja at your place with verified Pandit Ji',
+        subtitle: 'Book Offline Puja at your Home with verified Pandit Ji',
         cta: 'Book Now',
         href: '/offline-puja-services'
     },

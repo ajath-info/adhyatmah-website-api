@@ -6,10 +6,10 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
 import { sum } from 'lodash';
-import { useFormik, Form, FormikProvider } from 'formik';
+import { useFormik, Form, FormikProvider, setNestedObjectValues } from 'formik';
 
 // MUI
-import { Box, Collapse, Grid, Button, Typography } from '@mui/material';
+import { Box, Collapse, Grid, Button, Typography, Card, CardContent, Stack, Divider } from '@mui/material';
 
 // API & Redux
 import * as api from 'src/services';
@@ -22,6 +22,10 @@ import ShipmentCheckoutForm from '@/components/forms/shipment-address';
 import PaymentInfo from '@/components/_main/checkout/payment-info';
 import PaymentMethodCard from '@/components/_main/checkout/payment-methods';
 import CartItemsCard from '@/components/cards/cart-Items';
+import SaveAddressCheck from '@/components/_main/checkout/save-address-check';
+import { loadAddress, saveAddress } from '@/utils/saved-address';
+import CheckoutStepper, { flowSx, orangeBtn } from './checkout-stepper';
+import { useCurrencyFormat } from '@/hooks/use-currency-format';
 
 // Hooks & Data
 import { useCurrencyConvert } from '@/hooks/use-currency';
@@ -39,7 +43,10 @@ const CheckoutMain = ({ isActiveStripe, isActivePaypal, paypalClientId, isActive
   const { user: userData } = useSelector((state) => state.user);
   const { cart, total, shipping } = checkout;
 
+  const fCurrency = useCurrencyFormat();
+  const [step, setStep] = useState(1); // 1: Address, 2: Review & Pay
   const [paymentMethod, setPaymentMethod] = useState('COD');
+  const [rememberAddress, setRememberAddress] = useState(true);
   const [checked, setChecked] = useState(false);
   const [couponCode, setCouponCode] = useState(null);
   const [checkoutError, setCheckoutError] = useState(null);
@@ -366,11 +373,68 @@ const CheckoutMain = ({ isActiveStripe, isActivePaypal, paypalClientId, isActive
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasPlacedOrder]);
 
+  // Saved address pehle se bhar do; user ne kuch badal diya ho to nahi chhedte
+  useEffect(() => {
+    loadAddress(Boolean(userData)).then((saved) => {
+      if (!saved?.street) return;
+      formik.setValues((v) => {
+        if (v.address && v.address !== (userData?.address || '')) return v;
+        return {
+          ...v,
+          address: saved.street,
+          city: saved.city || '',
+          state: saved.state || '',
+          zip: saved.zip || '',
+          country: saved.country || 'India'
+        };
+      });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userData]);
+
+  const goToStep = (next) => {
+    if (next === 0) return router.push('/cart');
+    setStep(next);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const continueToReview = async () => {
+    const formErrors = await formik.validateForm();
+    if (Object.keys(formErrors).length) {
+      formik.setTouched(setNestedObjectValues(formErrors, true));
+      toast.error('Please fill all required details');
+      return;
+    }
+    if (rememberAddress) {
+      const { address, city, state, zip, country } = formik.values;
+      saveAddress({ street: address, city, state, zip, country }, Boolean(userData));
+    }
+    goToStep(2);
+  };
+
+  // Address step par Enter dabane se order place na ho
+  const onFormSubmit = (e) => {
+    if (step === 1) {
+      e.preventDefault();
+      continueToReview();
+      return;
+    }
+    handleSubmit(e);
+  };
+
+  const fullAddress = (a) => [a.address, a.city, a.state, a.zip, a.country].filter(Boolean).join(', ');
+  const show = (n) => ({ display: step === n ? undefined : 'none' });
+
   return (
     <FormikProvider value={formik}>
-      <Form autoComplete="off" noValidate onSubmit={handleSubmit}>
-        <Box py={5}>
-          <Grid container spacing={2}>
+      <Form autoComplete="off" noValidate onSubmit={onFormSubmit}>
+        <Box py={5} sx={flowSx}>
+          <Box mb={4}>
+            <CheckoutStepper step={step} onStep={goToStep} />
+          </Box>
+
+          {/* Step 2: Address */}
+          <Grid container spacing={2} sx={show(1)}>
             <Grid size={{ md: 8, xs: 12 }}>
               <CheckoutForm
                 getFieldProps={getFieldProps}
@@ -381,6 +445,7 @@ const CheckoutMain = ({ isActiveStripe, isActivePaypal, paypalClientId, isActive
                 checked={checked}
                 phone={values.phone}
               />
+              <SaveAddressCheck checked={rememberAddress} onChange={setRememberAddress} />
               <Collapse in={checked}>
                 <ShipmentCheckoutForm getFieldProps={getFieldProps} touched={touched} errors={errors} />
               </Collapse>
@@ -388,7 +453,61 @@ const CheckoutMain = ({ isActiveStripe, isActivePaypal, paypalClientId, isActive
 
             <Grid size={{ md: 4, xs: 12 }}>
               <CartItemsCard cart={cart} loading={loading} />
-              <PaymentInfo loading={loading} setCouponCode={setCouponCode} setTotal={setTotalWithDiscount} />
+              <Card>
+                <CardContent>
+                  <Stack direction="row" justifyContent="space-between" mb={2}>
+                    <Typography variant="subtitle1">Total</Typography>
+                    <Typography variant="subtitle1">{fCurrency(cCurrency(totalWithDiscount || total))}</Typography>
+                  </Stack>
+                  <Button type="button" fullWidth size="large" sx={orangeBtn} disabled={loading} onClick={continueToReview}>
+                    Continue
+                  </Button>
+                  <Button type="button" fullWidth color="inherit" sx={{ mt: 1 }} onClick={() => goToStep(0)}>
+                    Back to cart
+                  </Button>
+                </CardContent>
+              </Card>
+            </Grid>
+          </Grid>
+
+          {/* Step 3: Review & Pay (mounted rehta hai taaki coupon na hate) */}
+          <Grid container spacing={2} sx={show(2)}>
+            <Grid size={{ md: 8, xs: 12 }}>
+              <Card sx={{ mb: 2 }}>
+                <CardContent>
+                  <Stack direction="row" justifyContent="space-between" alignItems="center">
+                    <Typography variant="h4">Delivery details</Typography>
+                    <Button type="button" onClick={() => goToStep(1)}>
+                      Edit
+                    </Button>
+                  </Stack>
+                  <Typography variant="subtitle2" mt={1}>
+                    {values.firstName} {values.lastName} | {values.phone}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {values.email}
+                  </Typography>
+                  <Typography variant="body2" mt={1}>
+                    {checked ? 'Billing: ' : ''}
+                    {fullAddress(values)}
+                  </Typography>
+                  {checked && (
+                    <>
+                      <Divider sx={{ my: 1 }} />
+                      <Typography variant="body2">
+                        Ship to: {values.shippingAddress.firstName} {values.shippingAddress.lastName},{' '}
+                        {fullAddress(values.shippingAddress)}
+                      </Typography>
+                    </>
+                  )}
+                  {values.note && (
+                    <Typography variant="body2" color="text.secondary" mt={1}>
+                      Note: {values.note}
+                    </Typography>
+                  )}
+                </CardContent>
+              </Card>
+              <CartItemsCard cart={cart} loading={loading} />
               <PaymentMethodCard
                 isActiveStripe={false}
                 isActivePaypal={isActivePaypal}
@@ -399,8 +518,10 @@ const CheckoutMain = ({ isActiveStripe, isActivePaypal, paypalClientId, isActive
                 error={checkoutError}
                 isAnyDigital={Boolean(digitalProducts.length)}
               />
-              <br />
+            </Grid>
 
+            <Grid size={{ md: 4, xs: 12 }}>
+              <PaymentInfo loading={loading} setCouponCode={setCouponCode} setTotal={setTotalWithDiscount} />
               <Collapse in={isActivePaypal && paymentMethod === 'paypal' && paypalClientId}>
                 {paypalClientId ? (
                   <PayPalScriptProvider
@@ -435,6 +556,7 @@ const CheckoutMain = ({ isActiveStripe, isActivePaypal, paypalClientId, isActive
                   fullWidth
                   size="large"
                   type="submit"
+                  sx={orangeBtn}
                   disabled={isLoading || isProcessing || loading}
                 >
                   {isLoading || isProcessing ? 'Processing...' : 'Place Order'}

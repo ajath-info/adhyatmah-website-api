@@ -19,7 +19,8 @@ PujaVariantsDialog.propTypes = {
     // go next via onSelect. Without these the dialog fetches the options itself
     // and continues to the pandit list (puja listing flow).
     variants: PropTypes.array,
-    onSelect: PropTypes.func
+    onSelect: PropTypes.func,
+    mode: PropTypes.oneOf(['offline', 'online'])
 };
 
 const formatPrice = (value) => `₹${Number(value || 0).toLocaleString('en-IN')}`;
@@ -30,7 +31,7 @@ const formatPrice = (value) => `₹${Number(value || 0).toLocaleString('en-IN')}
  * the normal pandit list for that puja - the same pandits are shown for every
  * option and the existing booking flow takes over from there.
  */
-export default function PujaVariantsDialog({ open, onClose, service, variants: presetVariants, onSelect }) {
+export default function PujaVariantsDialog({ open, onClose, service, variants: presetVariants, onSelect, mode = 'offline' }) {
     const router = useRouter();
     const [selectedKey, setSelectedKey] = useState('');
 
@@ -55,7 +56,8 @@ export default function PujaVariantsDialog({ open, onClose, service, variants: p
     const loadingVariants = onSelect ? false : isPending;
     const selected = variants.find((variant) => variant.key === selectedKey) || null;
 
-    const baseUrl = `/offline-puja-services/${service?.id}?name=${encodeURIComponent(service?.name || '')}`;
+    const listingBasePath = mode === 'online' ? '/online-puja-services' : '/offline-puja-services';
+    const baseUrl = `${listingBasePath}/${service?.id}?name=${encodeURIComponent(service?.name || '')}`;
 
     const handleContinue = () => {
         if (onSelect) {

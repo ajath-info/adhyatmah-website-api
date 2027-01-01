@@ -885,8 +885,8 @@ export const getRazorpayBookingPaymentStatus = async (bookingId) => {
 };
 
 // Booking and Vendor APIs
-export const getAllPandit = async () => {
-  const { data } = await http.get(`/getAllPandit`);
+export const getAllPandit = async (mode) => {
+  const { data } = await http.get(`/getAllPandit${mode ? `?mode=${mode}` : ''}`);
   return data;
 };
 
@@ -961,6 +961,11 @@ export const getBookingById = async (bookingId) => {
 
 export const updateBookingStatus = async ({ bookingId, status }) => {
   const { data } = await http.post(`/updateBookingStatus`, { bookingId, status });
+  return data;
+};
+
+export const retryZoomMeeting = async (bookingId) => {
+  const { data } = await http.post('/retryZoomMeeting', { bookingId });
   return data;
 };
 
@@ -1496,5 +1501,14 @@ export const getPujaCombos = async (params = '') => {
 };
 export const getPujaComboBySlug = async (slug) => {
   const { data } = await http.get(`/puja-combos/${encodeURIComponent(slug)}`);
+  return data;
+};
+export const requestRecording = async (bookingId) => {
+  const { data } = await http.post(`/bookings/${bookingId}/recording-request`);
+  return data;
+};
+
+export const reviewRecordingRequest = async ({ bookingId, requestId, action }) => {
+  const { data } = await http.put(`/admin/bookings/${bookingId}/recording-request/${requestId}`, { action });
   return data;
 };

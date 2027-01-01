@@ -2,6 +2,9 @@ const Booking = require("../../models/Booking");
 const User = require("../../models/User");
 const Service = require("../../models/Service");
 const mongoose = require("mongoose");
+const { deleteZoomMeeting, sanitizeBookingForResponse, createZoomMeetingForBooking } = require("../../utils/zoom-util");
+
+const { toViewerRecording } = require("../../utils/recording-util");
 
 const adminBookingPopulate = [
   { path: "customer", select: "firstName lastName email phone image" },
@@ -22,11 +25,20 @@ const buildRefOwnerMatch = (field, id) => {
   };
 };
 
-const fetchAdminBookings = async (matchQuery) =>
-  Booking.find(matchQuery)
+const fetchAdminBookings = async (matchQuery) => {
+  const docs = await Booking.find(matchQuery)
     .populate(adminBookingPopulate)
     .sort({ createdAt: -1 })
     .lean();
+
+  return docs.map((doc) => {
+    doc.pujaMode = doc.pujaMode || "offline";
+    if (doc.zoomMeeting) {
+      delete doc.zoomMeeting.startUrl;
+    }
+    return doc;
+  });
+};
 
 const aggregateBookingsPipeline = (matchQuery) => [
   { $match: matchQuery },
@@ -40,6 +52,14 @@ const aggregateBookingsPipeline = (matchQuery) => [
     $project: {
       _id: 1,
       bookingID: 1,
+      pujaMode: 1,
+      zoomMeeting: {
+        meetingId: 1,
+        joinUrl: 1,
+        status: 1,
+        error: 1,
+        createdAt: 1,
+      },
       poojaType: 1,
       package: 1,
       dateTime: 1,
@@ -104,9 +124,17 @@ const getBookingsByVendor = async (req, res) => {
       { $unwind: "$service" },
       {
         $project: {
-          _id: 1, bookingID: 1, poojaType: 1, package: 1,
+          _id: 1, bookingID: 1, pujaMode: 1,
+          zoomMeeting: {
+            meetingId: 1,
+            joinUrl: 1,
+            status: 1,
+            error: 1,
+            createdAt: 1,
+          },
+          poojaType: 1, package: 1,
           dateTime: 1, duration: 1, address: 1, pujaSamagri: 1,
-          status: 1, paymentAmount: 1, createdAt: 1,
+          status: 1, paymentAmount: 1, createdAt: 1, recordingRequests: 1,
           customer: { _id: 1, firstName: 1, lastName: 1, email: 1, phone: 1 },
           vendor: { _id: 1, firstName: 1, lastName: 1 },
           service: { _id: 1, poojaType: 1, description: 1, price: 1 }
@@ -120,7 +148,7 @@ const getBookingsByVendor = async (req, res) => {
     res.status(200).json({
       success: true,
       data: {
-        data: bookings,
+        data: bookings.map((b) => toViewerRecording(b, req.vendor._id)),
         total: totalBookings,
         count: Math.ceil(totalBookings / limit),
         currentPage: page,
@@ -225,6 +253,9 @@ const getOneBookingByVendor = async (req, res) => {
 
     const item = booking.toObject();
 
+    // Host start link is for Adhyatmah admin only
+    delete item.zoomMeeting?.startUrl;
+
     item.pujaSamagri = {
       pujaKit:
         item?.pujaSamagri?.pujaKit?.map((kit) => kit?.name).filter(Boolean) || [],
@@ -263,11 +294,28 @@ const updateBookingStatusByVendor = async (req, res) => {
 
     const finalStatus = status === "accepted" ? "upcoming" : status;
 
-    const updatedBooking = await Booking.findByIdAndUpdate(
-      id,
-      { status: finalStatus },
-      { new: true, runValidators: true }
-    )
+    if (finalStatus === "cancelled" && booking.pujaMode === "online" && booking.zoomMeeting?.meetingId) {
+      try {
+        await deleteZoomMeeting(booking.zoomMeeting.meetingId);
+        booking.zoomMeeting.status = "cancelled";
+        await booking.save();
+      } catch (zoomErr) {
+        console.error("Error deleting Zoom meeting on vendor cancel:", zoomErr.message);
+      }
+    }
+
+    await Booking.findByIdAndUpdate(id, { status: finalStatus }, { runValidators: true });
+
+    // Online booking confirm ho gayi aur meeting nahi bani, to abhi banao
+    if (finalStatus === "upcoming") {
+      try {
+        await createZoomMeetingForBooking(id);
+      } catch (zoomErr) {
+        console.error("[Zoom] Error creating meeting on status update:", zoomErr.message);
+      }
+    }
+
+    const updatedBooking = await Booking.findById(id)
       .populate('customer', 'firstName lastName email phone')
       .populate('vendor', 'firstName lastName email phone')
       .populate('service', 'poojaType description price duration');
@@ -275,7 +323,7 @@ const updateBookingStatusByVendor = async (req, res) => {
     res.status(200).json({
       success: true,
       message: "Booking status updated successfully",
-      data: updatedBooking,
+      data: sanitizeBookingForResponse(updatedBooking, req.vendor, true),
     });
   } catch (error) {
     res.status(400).json({ success: false, message: error.message });
@@ -371,6 +419,15 @@ const updateBookingByAdmin = async (req, res) => {
         });
       }
       booking.status = status === "accept" ? "upcoming" : status;
+
+      if (booking.status === "cancelled" && booking.pujaMode === "online" && booking.zoomMeeting?.meetingId) {
+        try {
+          await deleteZoomMeeting(booking.zoomMeeting.meetingId);
+          booking.zoomMeeting.status = "cancelled";
+        } catch (zoomErr) {
+          console.error("Error deleting Zoom meeting on admin cancel:", zoomErr.message);
+        }
+      }
     }
 
     if (vendor !== undefined) {
@@ -398,6 +455,15 @@ const updateBookingByAdmin = async (req, res) => {
 
     await booking.save();
 
+    // Online booking confirm ho gayi aur meeting nahi bani, to abhi banao
+    if (status !== undefined && booking.status === "upcoming") {
+      try {
+        await createZoomMeetingForBooking(booking._id);
+      } catch (zoomErr) {
+        console.error("[Zoom] Error creating meeting on status update:", zoomErr.message);
+      }
+    }
+
     const updated = await Booking.findById(id)
       .populate("customer", "firstName lastName email phone image")
       .populate("vendor", "firstName lastName email phone image")
@@ -417,11 +483,21 @@ const updateBookingByAdmin = async (req, res) => {
 const deleteBookingByAdmin = async (req, res) => {
   try {
     const { id } = req.params;
-    const booking = await Booking.findByIdAndDelete(id);
 
-    if (!booking) {
+    const existing = await Booking.findById(id);
+    if (!existing) {
       return res.status(404).json({ success: false, message: "Booking not found" });
     }
+
+    if (existing.pujaMode === "online" && existing.zoomMeeting?.meetingId) {
+      try {
+        await deleteZoomMeeting(existing.zoomMeeting.meetingId);
+      } catch (zoomErr) {
+        console.error("Error deleting Zoom meeting on admin delete:", zoomErr.message);
+      }
+    }
+
+    await Booking.findByIdAndDelete(id);
 
     res.status(200).json({
       success: true,

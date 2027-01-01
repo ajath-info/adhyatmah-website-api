@@ -3,6 +3,7 @@ const Booking = require('../../models/Booking');
 const User = require('../../models/User');
 const Service = require('../../models/Service');
 const Settings = require('../../models/Settings');
+const { createZoomMeetingForBooking } = require('../../utils/zoom-util');
 
 /**
  * Create Razorpay Order for Booking Payment
@@ -259,6 +260,15 @@ const verifyBookingPayment = async (req, res) => {
     booking.paidAt = new Date();
 
     await booking.save();
+
+    // Auto-create Zoom meeting if online booking
+    if (booking.pujaMode === 'online') {
+      try {
+        await createZoomMeetingForBooking(booking._id);
+      } catch (zoomErr) {
+        console.error('[Zoom] Error creating meeting on Razorpay verify:', zoomErr.message);
+      }
+    }
 
     return res.status(200).json({
       error: false,

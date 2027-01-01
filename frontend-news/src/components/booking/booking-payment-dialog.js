@@ -33,7 +33,8 @@ import {
   MdInfoOutline,
   MdReceipt,
   MdLocalOffer,
-  MdClose
+  MdClose,
+  MdVideocam
 } from 'react-icons/md';
 
 // api
@@ -128,6 +129,7 @@ export default function BookingPaymentDialog({ open, onClose, bookingData, onSuc
     try {
       const response = await api.createBooking({
         ...bookingData,
+        pujaMode: bookingData?.pujaMode || 'offline',
         // `module` tells the server which origin ('service' or 'pandit')
         // this booking started from, so it validates the coupon against
         // the correct module only.
@@ -266,13 +268,15 @@ export default function BookingPaymentDialog({ open, onClose, bookingData, onSuc
   );
   const addonsTotal = poojaKitTotal + instantItemsTotal;
 
+  const isOnlineBooking = bookingData?.pujaMode === 'online';
+
   // ✅ FIX: Grand total = base service amount + addons
   // totalAmount from props is the base service price (without addons)
   // We need to add addons to get the correct grand total
-  const grandTotal = totalAmount + addonsTotal;
+  const grandTotal = isOnlineBooking ? advanceAmount : (totalAmount + addonsTotal);
 
   // ✅ FIX: Remaining = grandTotal - advanceAmount (was: totalAmount - advanceAmount)
-  const remainingAmount = grandTotal - advanceAmount;
+  const remainingAmount = isOnlineBooking ? 0 : (grandTotal - advanceAmount);
 
   // ── Coupon discount preview (display only) ──
   // Authoritative discount is always recalculated server-side in createBooking.
@@ -336,6 +340,25 @@ export default function BookingPaymentDialog({ open, onClose, bookingData, onSuc
                 <Typography variant="body2" fontWeight={500} sx={{ color: '#1a1a1a' }}>{bookingData.poojaType}</Typography>
               </Stack>
 
+              {/* Mode */}
+              <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ py: 0.75 }}>
+                <Stack direction="row" alignItems="center" spacing={1}>
+                  <MdVideocam size={16} color={bookingData?.pujaMode === 'online' ? '#2563eb' : '#f97316'} />
+                  <Typography variant="body2" sx={{ color: '#555' }}>Mode</Typography>
+                </Stack>
+                <Chip
+                  label={bookingData?.pujaMode === 'online' ? 'Online Puja' : 'Home (Offline)'}
+                  size="small"
+                  sx={{
+                    height: 22,
+                    fontSize: 11,
+                    fontWeight: 700,
+                    bgcolor: bookingData?.pujaMode === 'online' ? '#dbeafe' : '#ffedd5',
+                    color: bookingData?.pujaMode === 'online' ? '#1d4ed8' : '#c2410c'
+                  }}
+                />
+              </Stack>
+
               {/* Date & Time */}
               <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ py: 0.75 }}>
                 <Stack direction="row" alignItems="center" spacing={1}>
@@ -357,66 +380,70 @@ export default function BookingPaymentDialog({ open, onClose, bookingData, onSuc
                 <Typography variant="body2" sx={{ color: '#1a1a1a' }}>{bookingData.duration}</Typography>
               </Stack>
 
-              {/* Platform Fee */}
-              <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ py: 0.75 }}>
-                <Stack direction="row" alignItems="center" spacing={1}>
-                  <MdCreditCard size={16} color="#22c55e" />
-                  <Typography variant="body2" sx={{ color: '#555' }}>Platform Fee</Typography>
-                </Stack>
-                <Chip
-                  label="FREE"
-                  size="small"
-                  sx={{ height: 20, fontSize: 10, fontWeight: 'bold', bgcolor: '#dcfce7', color: '#16a34a', border: '1px solid #86efac', '& .MuiChip-label': { px: 1 } }}
-                />
-              </Stack>
+              {!isOnlineBooking && (
+                <>
+                  {/* Platform Fee */}
+                  <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ py: 0.75 }}>
+                    <Stack direction="row" alignItems="center" spacing={1}>
+                      <MdCreditCard size={16} color="#22c55e" />
+                      <Typography variant="body2" sx={{ color: '#555' }}>Platform Fee</Typography>
+                    </Stack>
+                    <Chip
+                      label="FREE"
+                      size="small"
+                      sx={{ height: 20, fontSize: 10, fontWeight: 'bold', bgcolor: '#dcfce7', color: '#16a34a', border: '1px solid #86efac', '& .MuiChip-label': { px: 1 } }}
+                    />
+                  </Stack>
 
-              {/* Delivery charge */}
-              <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ py: 0.75 }}>
-                <Stack direction="row" alignItems="center" spacing={1}>
-                  <MdDeliveryDining size={16} color="#6366f1" />
-                  <Typography variant="body2" sx={{ color: '#555' }}>
-                    Delivery charge
-                  </Typography>
-                </Stack>
+                  {/* Delivery charge */}
+                  <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ py: 0.75 }}>
+                    <Stack direction="row" alignItems="center" spacing={1}>
+                      <MdDeliveryDining size={16} color="#6366f1" />
+                      <Typography variant="body2" sx={{ color: '#555' }}>
+                        Delivery charge
+                      </Typography>
+                    </Stack>
 
-                <Chip
-                  label="FREE"
-                  size="small"
-                  sx={{
-                    height: 20,
-                    fontSize: 10,
-                    fontWeight: 'bold',
-                    bgcolor: '#dcfce7',
-                    color: '#16a34a',
-                    border: '1px solid #86efac',
-                    '& .MuiChip-label': { px: 1 }
-                  }}
-                />
-              </Stack>
+                    <Chip
+                      label="FREE"
+                      size="small"
+                      sx={{
+                        height: 20,
+                        fontSize: 10,
+                        fontWeight: 'bold',
+                        bgcolor: '#dcfce7',
+                        color: '#16a34a',
+                        border: '1px solid #86efac',
+                        '& .MuiChip-label': { px: 1 }
+                      }}
+                    />
+                  </Stack>
 
-              {/* Handling charge */}
-              <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ py: 0.75 }}>
-                <Stack direction="row" alignItems="center" spacing={1}>
-                  <MdInventory2 size={16} color="#0ea5e9" />
-                  <Typography variant="body2" sx={{ color: '#555' }}>
-                    Handling charge
-                  </Typography>
-                </Stack>
+                  {/* Handling charge */}
+                  <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ py: 0.75 }}>
+                    <Stack direction="row" alignItems="center" spacing={1}>
+                      <MdInventory2 size={16} color="#0ea5e9" />
+                      <Typography variant="body2" sx={{ color: '#555' }}>
+                        Handling charge
+                      </Typography>
+                    </Stack>
 
-                <Chip
-                  label="FREE"
-                  size="small"
-                  sx={{
-                    height: 20,
-                    fontSize: 10,
-                    fontWeight: 'bold',
-                    bgcolor: '#dcfce7',
-                    color: '#16a34a',
-                    border: '1px solid #86efac',
-                    '& .MuiChip-label': { px: 1 }
-                  }}
-                />
-              </Stack>
+                    <Chip
+                      label="FREE"
+                      size="small"
+                      sx={{
+                        height: 20,
+                        fontSize: 10,
+                        fontWeight: 'bold',
+                        bgcolor: '#dcfce7',
+                        color: '#16a34a',
+                        border: '1px solid #86efac',
+                        '& .MuiChip-label': { px: 1 }
+                      }}
+                    />
+                  </Stack>
+                </>
+              )}
 
               {/* ── Pooja Kit add-on (with quantity) ── */}
               {poojaKit && (
@@ -454,14 +481,16 @@ export default function BookingPaymentDialog({ open, onClose, bookingData, onSuc
                 </Stack>
               ))}
 
-              {/* ✅ FIX: Remaining on completion now uses grandTotal */}
-              <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ py: 0.75 }}>
-                <Stack direction="row" alignItems="center" spacing={1}>
-                  <MdAccessTime size={16} color="#a78bfa" />
-                  <Typography variant="body2" sx={{ color: '#555' }}>Remaining (on completion)</Typography>
+              {/* Remaining on completion (only for offline booking) */}
+              {!isOnlineBooking && (
+                <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ py: 0.75 }}>
+                  <Stack direction="row" alignItems="center" spacing={1}>
+                    <MdAccessTime size={16} color="#a78bfa" />
+                    <Typography variant="body2" sx={{ color: '#555' }}>Remaining (on completion)</Typography>
+                  </Stack>
+                  <Typography variant="body2" sx={{ color: '#888' }}>₹{remainingAmount}</Typography>
                 </Stack>
-                <Typography variant="body2" sx={{ color: '#888' }}>₹{remainingAmount}</Typography>
-              </Stack>
+              )}
             </Stack>
 
             <Divider sx={{ borderStyle: 'dashed', borderColor: 'rgba(249,115,22,0.3)', mx: 2.5 }} />

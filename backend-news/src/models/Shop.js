@@ -108,6 +108,11 @@ const ShopSchema = new mongoose.Schema(
       default: [],
     },
     experience: { type: String },
+    // Which kind of puja the pandit is willing to perform
+    pujaServiceMode: {
+      type: String,
+      enum: ["online", "offline", "both"],
+    },
     pincode: { type: String },
     referralCode: { type: String },
     rating: {

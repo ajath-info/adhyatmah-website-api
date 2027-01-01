@@ -12,14 +12,16 @@ import {
   IconButton,
   Tooltip,
   Chip,
-  Avatar
+  Avatar,
+  Badge
 } from '@mui/material';
 
 // redux
 import { fDateShort } from '@/utils/format-time';
 
 // icons
-import { MdEdit } from 'react-icons/md';
+import { MdEdit, MdVideocam } from 'react-icons/md';
+import { RecordingRequestButton } from '@/components/booking/recording-request';
 import { IoEye } from 'react-icons/io5';
 
 import { useSelector } from '@/redux';
@@ -63,7 +65,7 @@ const getStatusLabel = (status) => {
   }
 };
 
-export default function BookingRow({ isLoading, row, handleClickOpen, isVendor, hideVendor }) {
+export default function BookingRow({ isLoading, row, handleClickOpen, isVendor, hideVendor, onRecording, onWatch }) {
   const router = useRouter();
   const { currency } = useSelector((state) => state.settings);
   const fCurrency = useCurrencyFormat('base');
@@ -153,9 +155,22 @@ export default function BookingRow({ isLoading, row, handleClickOpen, isVendor, 
           <Skeleton variant="text" />
         ) : (
           <Box>
-            <Typography variant="body2" noWrap sx={{ maxWidth: 200 }}>
-              {row?.poojaType}
-            </Typography>
+            <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" gap={0.5}>
+              <Typography variant="body2" noWrap sx={{ maxWidth: 160 }}>
+                {row?.poojaType}
+              </Typography>
+              <Chip
+                size="small"
+                label={row?.pujaMode === 'online' ? 'Online' : 'Home'}
+                sx={{
+                  height: 18,
+                  fontSize: 10,
+                  fontWeight: 700,
+                  bgcolor: row?.pujaMode === 'online' ? '#dbeafe' : '#ffedd5',
+                  color: row?.pujaMode === 'online' ? '#1d4ed8' : '#c2410c'
+                }}
+              />
+            </Stack>
             <Typography variant="caption" color="text.secondary">
               {row?.package}
             </Typography>
@@ -228,9 +243,23 @@ export default function BookingRow({ isLoading, row, handleClickOpen, isVendor, 
                   <MdEdit />
                 </IconButton>
               </Tooltip>
+              {onRecording && row?.pujaMode === 'online' && row?.status === 'completed' && (
+                <Tooltip title="Recording requests">
+                  <IconButton onClick={() => onRecording(row._id)} size="small" aria-label="Recording requests">
+                    <Badge variant="dot" color="error" invisible={!row.recordingRequests?.some((r) => r.status === 'pending')}>
+                      <MdVideocam />
+                    </Badge>
+                  </IconButton>
+                </Tooltip>
+              )}
             </>
           )}
         </Stack>
+        {!isLoading && isVendor && onWatch && (
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 0.5 }}>
+            <RecordingRequestButton booking={row} onWatch={onWatch} />
+          </Box>
+        )}
       </TableCell>
     </TableRow>
   );
@@ -255,5 +284,7 @@ BookingRow.propTypes = {
     createdAt: PropTypes.instanceOf(Date).isRequired
   }).isRequired,
   handleClickOpen: PropTypes.func.isRequired,
-  isVendor: PropTypes.bool
+  isVendor: PropTypes.bool,
+  onRecording: PropTypes.func,
+  onWatch: PropTypes.func
 };

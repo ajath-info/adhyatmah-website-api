@@ -93,6 +93,22 @@ const ServiceSchema = new mongoose.Schema(
       type: Number,
       required: [true, "Price is required"],
     },
+    onlinePrice: {
+      type: Number,
+      default: null,
+      min: 0,
+    },
+    onlineOriginalPrice: {
+      type: Number,
+      default: null,
+      min: 0,
+    },
+    // Which puja modes this pandit offers for this service
+    availableModes: {
+      type: String,
+      enum: ["online", "offline", "both"],
+      default: "both",
+    },
     vendor: {
       type: mongoose.Types.ObjectId,
       ref: "User",

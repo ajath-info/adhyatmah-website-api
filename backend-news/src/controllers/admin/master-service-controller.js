@@ -33,8 +33,11 @@ const findVariantNameClash = async (variants, ownMasterId = null) => {
  * plain sequential update and reports the outcome honestly either way -
  * it never silently claims success on failure.
  */
-const cascadePriceToServices = async (poojaTypeName, newPrice) => {
+const cascadePriceToServices = async (poojaTypeName, priceUpdate) => {
     const matchQuery = { poojaType: poojaTypeName };
+    const setFields = typeof priceUpdate === "object" && priceUpdate !== null
+        ? priceUpdate
+        : { price: priceUpdate };
 
     // Attempt 1: transaction (works when Mongo is a replica set / mongos)
     const session = await mongoose.startSession();
@@ -43,7 +46,7 @@ const cascadePriceToServices = async (poojaTypeName, newPrice) => {
         await session.withTransaction(async () => {
             result = await Service.updateMany(
                 matchQuery,
-                { $set: { price: newPrice } },
+                { $set: setFields },
                 { session }
             );
         });
@@ -64,7 +67,7 @@ const cascadePriceToServices = async (poojaTypeName, newPrice) => {
         // happened safely.
         try {
             const result = await Service.updateMany(matchQuery, {
-                $set: { price: newPrice },
+                $set: setFields,
             });
 
             return {
@@ -96,6 +99,9 @@ const createMasterServiceByAdmin = async (req, res) => {
             duration,
             price,
             originalPrice,
+            onlinePrice,
+            onlineOriginalPrice,
+            onlineDuration,
             image,
             status,
             variants,
@@ -106,6 +112,30 @@ const createMasterServiceByAdmin = async (req, res) => {
                 success: false,
                 message: "Name, duration and price are required",
             });
+        }
+
+        let cleanOnlinePrice = null;
+        if (onlinePrice !== undefined && onlinePrice !== null && onlinePrice !== "") {
+            const val = Number(onlinePrice);
+            if (isNaN(val) || val < 0) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Online price must be a valid number >= 0",
+                });
+            }
+            cleanOnlinePrice = val;
+        }
+
+        let cleanOnlineOriginalPrice = null;
+        if (onlineOriginalPrice !== undefined && onlineOriginalPrice !== null && onlineOriginalPrice !== "") {
+            const val = Number(onlineOriginalPrice);
+            if (isNaN(val) || val < 0) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Online original price must be a valid number >= 0",
+                });
+            }
+            cleanOnlineOriginalPrice = val;
         }
 
         const finalSlug = slugify(slug || name);
@@ -145,6 +175,9 @@ const createMasterServiceByAdmin = async (req, res) => {
             duration,
             price: Number(price),
             originalPrice: originalPrice ? Number(originalPrice) : 0,
+            onlinePrice: cleanOnlinePrice,
+            onlineOriginalPrice: cleanOnlineOriginalPrice,
+            onlineDuration: String(onlineDuration || "").trim(),
             image: image || { url: "", altText: "" },
             status: status || "active",
             ...(cleanVariants && cleanVariants.length
@@ -238,6 +271,9 @@ const updateMasterServiceByAdmin = async (req, res) => {
             duration,
             price,
             originalPrice,
+            onlinePrice,
+            onlineOriginalPrice,
+            onlineDuration,
             image,
             status,
             variants,
@@ -256,6 +292,8 @@ const updateMasterServiceByAdmin = async (req, res) => {
         // that is what existing vendor Service records were created with.
         const poojaTypeNameForCascade = masterService.name;
         const oldPrice = masterService.price;
+        const oldOnlinePrice = masterService.onlinePrice;
+        const oldOnlineOriginalPrice = masterService.onlineOriginalPrice;
 
         if (name && name !== masterService.name) {
             const duplicateName = await MasterService.findOne({
@@ -290,8 +328,41 @@ const updateMasterServiceByAdmin = async (req, res) => {
 
         if (description !== undefined) masterService.description = description;
         if (duration !== undefined) masterService.duration = duration;
+        if (onlineDuration !== undefined)
+            masterService.onlineDuration = String(onlineDuration || "").trim();
         if (originalPrice !== undefined)
             masterService.originalPrice = Number(originalPrice);
+
+        if (onlinePrice !== undefined) {
+            if (onlinePrice === null || onlinePrice === "") {
+                masterService.onlinePrice = null;
+            } else {
+                const val = Number(onlinePrice);
+                if (isNaN(val) || val < 0) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "Online price must be a valid number >= 0",
+                    });
+                }
+                masterService.onlinePrice = val;
+            }
+        }
+
+        if (onlineOriginalPrice !== undefined) {
+            if (onlineOriginalPrice === null || onlineOriginalPrice === "") {
+                masterService.onlineOriginalPrice = null;
+            } else {
+                const val = Number(onlineOriginalPrice);
+                if (isNaN(val) || val < 0) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "Online original price must be a valid number >= 0",
+                    });
+                }
+                masterService.onlineOriginalPrice = val;
+            }
+        }
+
         if (image !== undefined) masterService.image = image;
         if (status !== undefined) masterService.status = status;
 
@@ -334,7 +405,11 @@ const updateMasterServiceByAdmin = async (req, res) => {
 
         await masterService.save();
 
-        // Only run the cascade if the price actually changed
+        const priceChanged = newPrice !== oldPrice;
+        const onlinePriceChanged = masterService.onlinePrice !== oldOnlinePrice;
+        const onlineOriginalPriceChanged = masterService.onlineOriginalPrice !== oldOnlineOriginalPrice;
+
+        // Only run the cascade if prices actually changed
         let cascadeResult = {
             cascadeSucceeded: true,
             usedTransaction: false,
@@ -343,10 +418,14 @@ const updateMasterServiceByAdmin = async (req, res) => {
             skipped: true,
         };
 
-        if (newPrice !== oldPrice) {
+        if (priceChanged || onlinePriceChanged || onlineOriginalPriceChanged) {
             cascadeResult = await cascadePriceToServices(
                 poojaTypeNameForCascade,
-                newPrice
+                {
+                    price: masterService.price,
+                    onlinePrice: masterService.onlinePrice,
+                    onlineOriginalPrice: masterService.onlineOriginalPrice,
+                }
             );
         }
 

@@ -109,6 +109,12 @@ export default function AdminUserBookingRow({
         <TableCell sx={{ maxWidth: 220 }}>
           {isLoading ? (
             <Skeleton width={180} />
+          ) : row?.pujaMode === 'online' ? (
+            <Chip
+              size="small"
+              label="Online Puja"
+              sx={{ height: 20, fontSize: 10, bgcolor: '#dbeafe', color: '#1d4ed8', fontWeight: 600 }}
+            />
           ) : (
             <Typography variant="body2" noWrap title={location}>
               {location}

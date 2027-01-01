@@ -9,9 +9,17 @@ function verifyToken(req, res, next) {
       .json({ success: false, message: "No Token Provided" });
   }
 
+  const jwtSecret = process.env.JWT_SECRET;
+  if (!jwtSecret) {
+    return res.status(500).json({
+      success: false,
+      message: "Server authentication is not configured",
+    });
+  }
+
   jwt.verify(
     token.replace("Bearer ", ""),
-    process.env.JWT_SECRET || "123456",
+    jwtSecret,
     (err, decoded) => {
       if (err) {
         if (err.name === "TokenExpiredError") {

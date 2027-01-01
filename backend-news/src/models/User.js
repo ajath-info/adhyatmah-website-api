@@ -110,6 +110,19 @@ const UserSchema = new mongoose.Schema(
       default: "active",
       index: true,
     },
+    // Booking / checkout ka saved address (har device par milta hai)
+    savedAddress: {
+      type: {
+        type: String,
+      },
+      street: String,
+      landmark: String,
+      city: String,
+      district: String,
+      state: String,
+      zip: String,
+      country: String,
+    },
     address: {
       type: String,
     },

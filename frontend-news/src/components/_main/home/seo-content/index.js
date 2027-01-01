@@ -52,7 +52,7 @@ const ceremonies = [
   {
     icon: GiFireworkRocket,
     title: 'Festival & Vrat Puja at Home',
-    body: 'Navratri, Diwali Lakshmi Puja, Ganesh Puja and Vishwakarma Puja — book puja at home with samagri delivered to your doorstep.'
+    body: 'Navratri, Diwali Lakshmi Puja, Ganesh Puja and Vishwakarma Puja — book puja at home with samagri delivered to your Home.'
   }
 ];
 
@@ -261,7 +261,7 @@ export default function HomeSeoContent() {
                       <Typography sx={{ fontSize: { xs: 12.5, md: 13 }, color: '#5C5C5C', lineHeight: 1.7 }}>
                         Adhyatmah makes online pandit booking simple. Whether you need a pandit for Griha Pravesh, a
                         Satyanarayan Katha at home, Rudrabhishek or a wedding ceremony, you can book pandit online in
-                        minutes and have an experienced purohit reach your doorstep at the right muhurat. Every pandit ji
+                        minutes and have an experienced purohit reach your Home at the right muhurat. Every pandit ji
                         is verified for Vedic training and experience, so your rituals are performed exactly as tradition
                         requires — no phone calls, no searching for a &ldquo;pandit near me&rdquo;, and no uncertainty about pricing.
                       </Typography>

@@ -73,6 +73,7 @@ const userFestivalRoutes = require("./user/festival-routes");
 const userKundaliRoutes = require("./user/kundali-routes");
 const userKundaliMatchingRoutes = require("./user/kundali-matching-routes");
 const userPujaComboRoutes = require("./user/puja-combo-routes");
+const zoomRoutes = require("./user/zoom-routes");
 
 /////////////// vendor routes //////////////////////
 const vendorDashboardRoutes = require("./vendor/dashboard-routes");
@@ -159,6 +160,7 @@ router.use("/api", userFestivalRoutes);
 router.use("/api", userKundaliRoutes);
 router.use("/api", userKundaliMatchingRoutes);
 router.use("/api", userPujaComboRoutes);
+router.use("/api", zoomRoutes);
 router.use("/", shopifyRoutes);
 /////////////// vendor routes //////////////////////
 router.use("/api", vendorDashboardRoutes);

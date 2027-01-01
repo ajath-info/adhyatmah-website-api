@@ -8,6 +8,7 @@ import { Box, Container, Grid, Stack, Typography } from '@mui/material';
 
 import HeaderBreadcrumbs from '@/components/header-breadcrumbs';
 import VendorCardLarge from 'src/components/cards/vendor/vendor-card-large';
+import PujaModeSwitch from '@/components/common/puja-mode-switch';
 import * as api from 'src/services';
 import { useInitialData } from 'src/components/seo/initial-data-context';
 
@@ -24,8 +25,8 @@ function PoojaServicePanditsPage() {
   const variantLabel = searchParams.get('vname') || '';
 
   const { data, isPending: isLoading } = useQuery({
-    queryKey: ['get-vendors'],
-    queryFn: () => api.getAllPandit()
+    queryKey: ['get-vendors', 'offline'],
+    queryFn: () => api.getAllPandit('offline')
   });
 
   const vendors = data?.payload?.vendors || [];
@@ -72,6 +73,13 @@ function PoojaServicePanditsPage() {
           ]}
         />
 
+        <PujaModeSwitch
+          activeMode="offline"
+          serviceId={serviceId}
+          searchParamsString={searchParams.toString()}
+          sx={{ my: 1 }}
+        />
+
         <Box>
           <Grid container spacing={2} justifyContent="start" alignItems="center" mb={3}>
             {(isLoading ? Array.from(new Array(12)) : filteredVendors).map((vendor, index) => {
@@ -82,7 +90,7 @@ function PoojaServicePanditsPage() {
               // the Service coupon module instead of the Pandit one.
               const bookingHref =
                 !isLoading && vendor
-                  ? (vendorServiceId ? `/vendors/${vendor.id}/services/${vendorServiceId}?from=service${variantKey ? `&variant=${encodeURIComponent(variantKey)}` : ''}` : `/vendors/${vendor.id}`)
+                  ? (vendorServiceId ? `/vendors/${vendor.id}/services/${vendorServiceId}?from=service&mode=offline${variantKey ? `&variant=${encodeURIComponent(variantKey)}` : ''}` : `/vendors/${vendor.id}`)
                   : undefined;
 
               return (

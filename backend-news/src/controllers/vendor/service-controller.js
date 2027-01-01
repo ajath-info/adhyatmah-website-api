@@ -46,7 +46,7 @@ const getServicesByVendor = async (req, res) => {
 /*     Create Service by Vendor    */
 const createServiceByVendor = async (req, res) => {
   try {
-    const { poojaType, description, duration } = req.body;
+    const { poojaType, description, duration, availableModes } = req.body;
 
     // poojaType must match an ACTIVE Master Service (exact match).
     // Price is NEVER trusted from the frontend - it is always derived
@@ -82,6 +82,7 @@ const createServiceByVendor = async (req, res) => {
       description,
       duration,
       price: masterService.price,
+      availableModes: availableModes || "both",
       vendor: req.vendor._id.toString(),
     });
 
@@ -130,7 +131,7 @@ const getOneServiceByVendor = async (req, res) => {
 const updateServiceByVendor = async (req, res) => {
   try {
     const { id } = req.params;
-    const { poojaType, description, duration } = req.body;
+    const { poojaType, description, duration, availableModes } = req.body;
 
     // Check if service exists and belongs to vendor
     const existingService = await Service.findOne({
@@ -187,6 +188,7 @@ const updateServiceByVendor = async (req, res) => {
         description,
         duration,
         price: derivedPrice,
+        availableModes: availableModes || existingService.availableModes || "both",
       },
       { new: true, runValidators: true }
     );
@@ -241,4 +243,3 @@ module.exports = {
   updateServiceByVendor,
   deleteServiceByVendor,
 };
-

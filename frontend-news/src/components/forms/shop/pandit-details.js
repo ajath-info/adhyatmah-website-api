@@ -39,6 +39,12 @@ const DESIGNATION_OPTIONS = [
   'धर्माचार्य'
 ];
 
+const PUJA_MODE_OPTIONS = [
+  { value: 'online', label: 'Online Puja' },
+  { value: 'offline', label: 'Offline Puja' },
+  { value: 'both', label: 'Both (Online & Offline)' }
+];
+
 const FALLBACK_LANGUAGE_OPTIONS = [
   'hindi',
   'english',
@@ -542,6 +548,33 @@ export default function PanditDetailsForm({ formik, isLoading, showPassword: sho
             <Stack gap={1}>
               {renderLabel('Total Experience')}
               {renderTextField('experience', { ...getFieldProps('experience') })}
+            </Stack>
+          </Grid>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <Stack gap={1}>
+              {renderLabel('Puja Service Mode', true)}
+              {fieldsLoading ? (
+                <Skeleton variant="rounded" height={56} width="100%" />
+              ) : (
+                <TextField
+                  id="pujaServiceMode"
+                  select
+                  fullWidth
+                  SelectProps={{ displayEmpty: true }}
+                  {...getFieldProps('pujaServiceMode')}
+                  error={Boolean(touched?.pujaServiceMode && errors?.pujaServiceMode)}
+                  helperText={touched?.pujaServiceMode && errors?.pujaServiceMode}
+                >
+                  <MenuItem value="">
+                    <Typography color="text.disabled">Select Puja Mode</Typography>
+                  </MenuItem>
+                  {PUJA_MODE_OPTIONS.map((option) => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {option.label}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              )}
             </Stack>
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>

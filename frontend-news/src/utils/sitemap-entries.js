@@ -60,6 +60,7 @@ const STATIC_ROUTES = [
   url('/offline-puja-services', 0.85, 'weekly'),
   url('/puja-combos', 0.85, 'weekly'),
   // /online-puja-services is "Coming Soon" and noindexed - re-add this line when it goes live.
+  url('/online-puja-services', 0.7, 'monthly'),
   url('/popular-puja', 0.85, 'weekly'),
   url('/brands', 0.8, 'weekly'),
   url('/blogs', 0.8, 'daily'),

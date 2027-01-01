@@ -52,6 +52,11 @@ import {
   MdClose
 } from 'react-icons/md';
 
+import SaveAddressCheck from '@/components/_main/checkout/save-address-check';
+import { loadAddress, saveAddress } from '@/utils/saved-address';
+import CheckoutStepper, { flowSx, orangeBtn } from '@/components/_main/checkout/checkout-stepper';
+import { DateTimeStep } from '@/components/_main/puja-combos/combo-booking-wizard';
+
 const MAX_KIT_LIMIT = 5;
 
 const createVendorSlug = (vendor) => {
@@ -99,8 +104,24 @@ function VendorServiceBookingPage() {
   const [zip, setZip] = useState('');
   const [zipLoading, setZipLoading] = useState(false);
   const [zipError, setZipError] = useState('');
+
+  // Saved address pehle se bhar do; user ka likha hua kabhi overwrite nahi hota
+  React.useEffect(() => {
+    loadAddress(isAuthenticated).then((saved) => {
+      if (!saved?.street) return;
+      setStreetAddress((v) => v || saved.street);
+      setLandmark((v) => v || saved.landmark || '');
+      setCity((v) => v || saved.city || '');
+      setDistrict((v) => v || saved.district || '');
+      setState((v) => v || saved.state || '');
+      setZip((v) => v || saved.zip || '');
+      setCountry(saved.country || 'India');
+    });
+  }, [isAuthenticated]);
   const [paymentMode, setPaymentMode] = useState('full');
   const [formError, setFormError] = useState('');
+  const [rememberAddress, setRememberAddress] = useState(true);
+  const [step, setStep] = useState(0); // 0: Date & Time, 1: Address, 2: Review & Pay
   const [timeAnchorEl, setTimeAnchorEl] = useState(null);
 
   // ── Pooja Kit state ──
@@ -119,9 +140,9 @@ function VendorServiceBookingPage() {
 
   const timeSlots = useMemo(() => {
     const slots = [];
-    for (let hour = 6; hour <= 18; hour++) {
+    for (let hour = 6; hour <= 19; hour++) {
       ['00', '30'].forEach((min) => {
-        if (hour === 18 && min === '30') return;
+        if (hour === 19 && min === '30') return;
         const h24 = String(hour).padStart(2, '0');
         const h12 = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour;
         const ampm = hour < 12 ? 'AM' : 'PM';
@@ -232,7 +253,6 @@ function VendorServiceBookingPage() {
       tomorrow.setDate(tomorrow.getDate() + 1);
       setSelectedDate(tomorrow.toISOString().split('T')[0]);
     }
-    if (!selectedTime) setSelectedTime('10:00');
   }, [selectedDate, selectedTime]);
 
   // ── autofillAddressFromPincode ──
@@ -369,6 +389,32 @@ function VendorServiceBookingPage() {
   const instantKitTotal = !instantKitSkipped && instantKit.price != null ? instantKit.price * instantKitCount : 0;
   const grandTotal = payableAmount + DELIVERY_CHARGE + HANDLING_CHARGE + poojaKitTotal + instantKitTotal;
 
+  // 3-step flow (combo jaisa)
+  const wizard = true;
+  const at = (n) => !wizard || step === n;
+  const hide = (n) => ({ display: at(n) ? undefined : 'none' });
+
+  const goToStep = (n) => {
+    setFormError('');
+    setStep(n);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const nextStep = () => {
+    if (step === 0) {
+      if (!selectedDate || !selectedTime) return setFormError('Please select a date and a time slot');
+      if (new Date(`${selectedDate}T${selectedTime}`) <= new Date()) return setFormError('Please select a future date and time');
+    }
+    if (step === 1 && true) {
+      if (![streetAddress, city, district, state, country].every((v) => v.trim()))
+        return setFormError('Please fill street address, city, district, state and country');
+    }
+    if (step === 1 && rememberAddress && streetAddress.trim() && city.trim()) {
+      saveAddress({ street: streetAddress, landmark, city, district, state, zip, country }, isAuthenticated);
+    }
+    goToStep(step + 1);
+  };
+
   // ── Reusable qty counter UI ──
   const KitQtyControls = ({ count, onDecrement, onIncrement, accentColor, borderColor }) => (
     <Stack
@@ -432,11 +478,30 @@ function VendorServiceBookingPage() {
             the title, before the user decides whether to book */}
         <ServiceRatingSummaryCard serviceId={resolvedServiceId} />
 
-        <Grid container spacing={3}>
+        {wizard && <CheckoutStepper step={step} onStep={goToStep} labels={['Date & Time', 'Kit & Address', 'Review & Pay']} />}
+
+        <Grid container spacing={3} sx={wizard ? { ...flowSx, width: '100%', maxWidth: 1000, mx: 'auto' } : undefined}>
+          {wizard && step === 0 && selectedDate && (
+            <Grid size={12}>
+              <DateTimeStep
+                date={selectedDate}
+                setDate={setSelectedDate}
+                time={selectedTime}
+                setTime={setSelectedTime}
+                slots={timeSlots.map((t) => ({
+                  time: t.value,
+                  label: t.label,
+                  available: new Date(`${selectedDate}T${t.value}`) > new Date()
+                }))}
+                slotsLoading={false}
+                maxDays={365}
+              />
+            </Grid>
+          )}
           {/* ── LEFT COLUMN ── */}
-          <Grid size={{ xs: 12, md: 6 }}>
+          <Grid size={{ xs: 12, md: wizard ? 12 : 6 }}>
             {/* Service Details Card */}
-            <Card>
+            <Card sx={hide(0)}>
               <CardContent>
                 <Typography variant="h5" gutterBottom>
                   Service Details
@@ -470,6 +535,8 @@ function VendorServiceBookingPage() {
                 </Typography>
               </CardContent>
             </Card>
+
+            <Box sx={hide(1)}>
 
             {/* ── POOJA KIT CARD ── */}
             {kitImageUrl && !kitImageBroken && (
@@ -860,16 +927,19 @@ function VendorServiceBookingPage() {
                 )}
               </>
             )}
+            </Box>
           </Grid>
 
           {/* ── RIGHT COLUMN — Book Service ── */}
-          <Grid size={{ xs: 12, md: 6 }}>
-            <Card>
+          <Grid size={{ xs: 12, md: wizard ? 12 : 6 }}>
+            <Card sx={wizard && step === 0 ? { display: 'none' } : undefined}>
               <CardContent>
                 <Typography variant="h5" gutterBottom>
-                  Book Service
+                  {!wizard ? 'Book Service' : step === 2 ? 'Review & Pay' : 'Address'}
                 </Typography>
 
+                {!wizard && (
+                  <>
                 <TextField
                   fullWidth
                   label="Select Date"
@@ -958,6 +1028,10 @@ function VendorServiceBookingPage() {
                     })}
                   </Box>
                 </Popover>
+                  </>
+                )}
+
+                <Box sx={hide(1)}>
 
                 <TextField
                   fullWidth
@@ -1041,6 +1115,42 @@ function VendorServiceBookingPage() {
                   placeholder="Enter nearby landmark (optional)"
                   sx={{ mb: 2 }}
                 />
+                <SaveAddressCheck checked={rememberAddress} onChange={setRememberAddress} />
+                </Box>
+
+                <Box sx={hide(2)}>
+                {wizard && (
+                  <Stack spacing={1.5} sx={{ mb: 2 }}>
+                    {[
+                      ['Pandit Ji', `${vendor.firstName} ${vendor.lastName}`],
+                      ['Puja', activeService.poojaType],
+                      [
+                        'Date & Time',
+                        selectedDate && selectedTime
+                          ? new Date(`${selectedDate}T${selectedTime}`).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })
+                          : '',
+                        0
+                      ],
+                      ['Location', [streetAddress, landmark, city, district, state, zip, country].filter(Boolean).join(', '), 1]
+                    ].map(([label, value, editStep]) => (
+                      <Stack key={label} direction="row" justifyContent="space-between" alignItems="center" spacing={2}>
+                        <Box>
+                          <Typography variant="caption" color="text.secondary">
+                            {label}
+                          </Typography>
+                          <Typography variant="subtitle2">{value}</Typography>
+                        </Box>
+                        {editStep !== undefined && (
+                          <Button size="small" onClick={() => goToStep(editStep)}>
+                            Edit
+                          </Button>
+                        )}
+                      </Stack>
+                    ))}
+                    <Divider />
+                  </Stack>
+                )}
+
 
                 <FormControl sx={{ mb: 2 }} fullWidth>
                   <FormLabel id="payment-mode-label">Payment Option</FormLabel>
@@ -1288,9 +1398,10 @@ function VendorServiceBookingPage() {
                 {/* ── End Payment Summary Box ── */}
 
                 <Stack direction="row" justifyContent="flex-end" spacing={1}>
-                  <Button onClick={() => router.push(`/${slug}`)}>Back</Button>
+                  <Button onClick={() => (wizard ? goToStep(1) : router.push(`/${slug}`))}>Back</Button>
                   <Button
                     variant="contained"
+                    sx={wizard ? { ...orangeBtn, px: 3 } : undefined}
                     onClick={handleProceedToPayment}
                     disabled={
                       !selectedDate || !selectedTime || !streetAddress || !city || !district || !state || !country
@@ -1299,9 +1410,26 @@ function VendorServiceBookingPage() {
                     Proceed to Payment
                   </Button>
                 </Stack>
+                </Box>
               </CardContent>
             </Card>
           </Grid>
+
+          {wizard && step < 2 && (
+            <Grid size={12}>
+              {formError && (
+                <Alert severity="error" sx={{ mb: 2 }}>
+                  {formError}
+                </Alert>
+              )}
+              <Stack direction="row" justifyContent="space-between">
+                <Button onClick={() => (step === 0 ? router.push(`/${slug}`) : goToStep(0))}>Back</Button>
+                <Button sx={{ ...orangeBtn, px: 5 }} onClick={nextStep}>
+                  Continue
+                </Button>
+              </Stack>
+            </Grid>
+          )}
         </Grid>
 
         {/* ── Reviews Section ── */}

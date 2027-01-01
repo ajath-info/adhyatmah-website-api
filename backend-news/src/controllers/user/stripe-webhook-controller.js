@@ -1,6 +1,7 @@
 const Stripe = require('stripe');
 const Booking = require('../../models/Booking');
 const Settings = require('../../models/Settings');
+const { createZoomMeetingForBooking } = require('../../utils/zoom-util');
 
 /**
  * Stripe Webhook Handler for Booking Payments
@@ -70,6 +71,15 @@ const handlePaymentIntentSucceeded = async (paymentIntent) => {
         await booking.save();
         
         console.log(`Booking ${booking.bookingID} status updated to 'upcoming' after successful payment`);
+        
+        // Auto-create Zoom meeting if online booking
+        if (booking.pujaMode === 'online') {
+          try {
+            await createZoomMeetingForBooking(booking._id);
+          } catch (zoomErr) {
+            console.error('[Zoom] Error creating meeting on Stripe webhook:', zoomErr.message);
+          }
+        }
         
         // Here you could also send confirmation emails, notifications, etc.
         // await sendBookingConfirmationEmail(booking);

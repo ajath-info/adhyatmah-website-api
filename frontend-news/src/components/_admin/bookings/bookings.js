@@ -6,6 +6,8 @@ import Table from 'src/components/table/table';
 import BookingRow from '@/components/table/rows/booking';
 import BookingPanditReassignDialog from './booking-pandit-reassign-dialog';
 import BookingStatusUpdateDialog from './booking-status-update-dialog';
+import RecordingAccessDialog from './recording-access-dialog';
+import { RecordingWatchDialog } from '@/components/booking/recording-request';
 import * as api from 'src/services';
 import { useQuery } from '@tanstack/react-query';
 
@@ -47,6 +49,9 @@ function AdminBookingsMain({ isVendor = false }) {
 
   const [reassignBookingId, setReassignBookingId] = useState(null);
 
+  const [recordingBookingId, setRecordingBookingId] = useState(null);
+  const [watchBookingId, setWatchBookingId] = useState(null);
+
   const { data, isPending: isLoading } = useQuery({
     queryKey: isVendor
       ? ['vendor-bookings', statusParam, searchParam, currentPage]
@@ -62,7 +67,9 @@ function AdminBookingsMain({ isVendor = false }) {
       }
       return api.getUserBookings('all');
     },
-    retry: 1
+    retry: 1,
+    // admin ko nayi recording request bina reload ke dikhe
+    refetchInterval: isVendor ? false : 30000
   });
 
   const transformedData = useMemo(() => {
@@ -131,10 +138,21 @@ function AdminBookingsMain({ isVendor = false }) {
         row={BookingRow}
         handleClickOpen={(id) => setReassignBookingId(id)}
         isVendor={isVendor}
+        onRecording={isVendor ? undefined : setRecordingBookingId}
+        onWatch={isVendor ? setWatchBookingId : undefined}
         isSearch
         filters={[STATUS_FILTER]}
         onPageChange={handlePageChange} 
       />
+
+      {isVendor ? (
+        <RecordingWatchDialog bookingId={watchBookingId} onClose={() => setWatchBookingId(null)} />
+      ) : (
+        <RecordingAccessDialog
+          booking={data?.payload?.bookings?.find((b) => b._id === recordingBookingId) || null}
+          onClose={() => setRecordingBookingId(null)}
+        />
+      )}
 
       {isVendor ? (
         <BookingStatusUpdateDialog

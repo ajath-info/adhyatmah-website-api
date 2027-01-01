@@ -111,6 +111,7 @@ export default function ServiceForm({
       description: currentService?.description || '',
       duration: currentService?.duration || '',
       price: currentService?.price || '',
+      availableModes: currentService?.availableModes || 'both',
       vendor: currentService?.vendor?._id || currentService?.vendor || ''
     },
     onSubmit: async (values) => {
@@ -245,6 +246,16 @@ export default function ServiceForm({
                 {touched.duration && errors.duration && (
                   <FormHelperText>{errors.duration}</FormHelperText>
                 )}
+              </FormControl>
+
+              <FormControl fullWidth>
+                <InputLabel>Puja Mode</InputLabel>
+                <Select {...getFieldProps('availableModes')} label="Puja Mode">
+                  <MenuItem value="both">Online &amp; Offline (Both)</MenuItem>
+                  <MenuItem value="online">Online only</MenuItem>
+                  <MenuItem value="offline">Offline only (Home)</MenuItem>
+                </Select>
+                <FormHelperText>Choose how customers can book this puja.</FormHelperText>
               </FormControl>
 
               <TextField

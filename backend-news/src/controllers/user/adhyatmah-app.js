@@ -1906,6 +1906,11 @@ const getHomepagePoojaServices = async (req, res) => {
           price: service.price || 0,
           originalPrice:
             service.originalPrice || 0,
+          onlineDuration: service.onlineDuration || "",
+          onlinePrice:
+            service.onlinePrice !== undefined ? service.onlinePrice : null,
+          onlineOriginalPrice:
+            service.onlineOriginalPrice !== undefined ? service.onlineOriginalPrice : null,
           duration:
             service.duration || "2-3 Hrs",
         };
@@ -2100,6 +2105,11 @@ const getHomepagePoojaServicesAll =
             originalPrice:
               service.originalPrice ||
               0,
+            onlineDuration: service.onlineDuration || "",
+            onlinePrice:
+              service.onlinePrice !== undefined ? service.onlinePrice : null,
+            onlineOriginalPrice:
+              service.onlineOriginalPrice !== undefined ? service.onlineOriginalPrice : null,
 
             duration:
               service.duration ||

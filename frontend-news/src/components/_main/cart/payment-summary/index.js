@@ -11,6 +11,7 @@ import { CardContent, Typography, Stack, Divider, Skeleton, Box, Button } from '
 import { useCurrencyConvert } from '@/hooks/use-currency';
 import { useCurrencyFormat } from '@/hooks/use-currency-format';
 import RootStyled from './styled';
+import { orangeBtn } from '@/components/_main/checkout/checkout-stepper';
 // images
 import paymentImg from 'public/images/payment-method.png';
 
@@ -73,13 +74,13 @@ export default function PaymentSummary({ loading, cart }) {
             variant="contained"
             fullWidth
             size="large"
-            sx={{ borderRadius: '8px' }}
+            sx={orangeBtn}
             disabled={isEmptyCart}
             loading={loading}
             component={Link}
             href="/checkout"
           >
-            Checkout
+            Continue
           </Button>
         </Box>
       </CardContent>

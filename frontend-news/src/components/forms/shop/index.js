@@ -177,100 +177,102 @@ export default function ShopForm({ isShopLoading, shop, type }) {
     initialValues: {
       ...(isCreatingShop
         ? {
-            logo: null,
-            designation: [],
-            firstName: '',
-            lastName: '',
-            phone: '',
-            email: '',
-            password: '',
-            dateOfBirth: '',
-            gender: '',
-            gotra: '',
-            pravar: '',
-            veda: '',
-            shakha: '',
-            pankti: '',
-            sutra: '',
-            aadharNumber: '',
-            services: [],
-            language: [],
-            experience: '',
-            address: {
-              streetAddress: '',
-              country: 'India',
-              state: '',
-              city: ''
-            },
-            pincode: '',
-            referralCode: ''
-          }
+          logo: null,
+          designation: [],
+          firstName: '',
+          lastName: '',
+          phone: '',
+          email: '',
+          password: '',
+          dateOfBirth: '',
+          gender: '',
+          gotra: '',
+          pravar: '',
+          veda: '',
+          shakha: '',
+          pankti: '',
+          sutra: '',
+          aadharNumber: '',
+          services: [],
+          language: [],
+          experience: '',
+          pujaServiceMode: '',
+          address: {
+            streetAddress: '',
+            country: 'India',
+            state: '',
+            city: ''
+          },
+          pincode: '',
+          referralCode: ''
+        }
         : {
-            logo: shop?.logo,
-            name: shop?.name ?? '',
-            slug: shop?.slug ?? '',
-            metaTitle: shop?.metaTitle ?? '',
-            description: shop?.description ?? '',
-            metaDescription: shop?.metaDescription ?? '',
-            registrationNumber: shop?.registrationNumber ?? '',
-            address: {
-              country: shop?.address?.country ?? '',
-              city: shop?.address?.city ?? '',
-              state: shop?.address?.state ?? '',
-              streetAddress: shop?.address?.streetAddress ?? ''
-            },
-            contactPerson: shop?.contactPerson ?? '',
-            shopEmail: shop?.shopEmail ?? '',
-            shopPhone: shop?.shopPhone ?? '',
-            website: shop?.website ?? '',
-            taxIdentificationNumber: shop?.taxIdentificationNumber ?? '',
-            vatRegistrationNumber: shop?.vatRegistrationNumber ?? '',
-            identityVerification: {
-              governmentId: shop?.identityVerification?.governmentId ?? null,
-              proofOfAddress: shop?.identityVerification?.proofOfAddress ?? null
-            },
+          logo: shop?.logo,
+          name: shop?.name ?? '',
+          slug: shop?.slug ?? '',
+          metaTitle: shop?.metaTitle ?? '',
+          description: shop?.description ?? '',
+          metaDescription: shop?.metaDescription ?? '',
+          registrationNumber: shop?.registrationNumber ?? '',
+          address: {
+            country: shop?.address?.country ?? '',
+            city: shop?.address?.city ?? '',
+            state: shop?.address?.state ?? '',
+            streetAddress: shop?.address?.streetAddress ?? ''
+          },
+          contactPerson: shop?.contactPerson ?? '',
+          shopEmail: shop?.shopEmail ?? '',
+          shopPhone: shop?.shopPhone ?? '',
+          website: shop?.website ?? '',
+          taxIdentificationNumber: shop?.taxIdentificationNumber ?? '',
+          vatRegistrationNumber: shop?.vatRegistrationNumber ?? '',
+          identityVerification: {
+            governmentId: shop?.identityVerification?.governmentId ?? null,
+            proofOfAddress: shop?.identityVerification?.proofOfAddress ?? null
+          },
 
-            // Pandit sign-up / personal details (editable by admin & vendor)
-            designation: Array.isArray(shop?.designation)
-              ? shop.designation
-              : shop?.designation
-                ? [shop.designation]
-                : [],
-            firstName: shop?.firstName ?? '',
-            lastName: shop?.lastName ?? '',
-            phone: shop?.phone ?? '',
-            email: shop?.email ?? '',
-            dateOfBirth: shop?.dateOfBirth ? String(shop.dateOfBirth).slice(0, 10) : '',
-            gender: shop?.gender ?? '',
-            gotra: shop?.gotra ?? '',
-            pravar: shop?.pravar ?? '',
-            veda: shop?.veda ?? '',
-            shakha: shop?.shakha ?? '',
-            pankti: shop?.pankti ?? '',
-            sutra: shop?.sutra ?? '',
-            aadharNumber: shop?.aadharNumber ?? '',
-            services: shop?.services ?? [],
-            language: shop?.language ?? [],
-            experience: shop?.experience ?? '',
-            pincode: shop?.pincode ?? '',
-            referralCode: shop?.referralCode ?? ''
-          }),
+          // Pandit sign-up / personal details (editable by admin & vendor)
+          designation: Array.isArray(shop?.designation)
+            ? shop.designation
+            : shop?.designation
+              ? [shop.designation]
+              : [],
+          firstName: shop?.firstName ?? '',
+          lastName: shop?.lastName ?? '',
+          phone: shop?.phone ?? '',
+          email: shop?.email ?? '',
+          dateOfBirth: shop?.dateOfBirth ? String(shop.dateOfBirth).slice(0, 10) : '',
+          gender: shop?.gender ?? '',
+          gotra: shop?.gotra ?? '',
+          pravar: shop?.pravar ?? '',
+          veda: shop?.veda ?? '',
+          shakha: shop?.shakha ?? '',
+          pankti: shop?.pankti ?? '',
+          sutra: shop?.sutra ?? '',
+          aadharNumber: shop?.aadharNumber ?? '',
+          services: shop?.services ?? [],
+          language: shop?.language ?? [],
+          experience: shop?.experience ?? '',
+          pujaServiceMode: shop?.pujaServiceMode ?? '',
+          pincode: shop?.pincode ?? '',
+          referralCode: shop?.referralCode ?? ''
+        }),
       financialDetails: isVendor
         ? {
-            paymentMethod: shop?.financialDetails?.paymentMethod ?? 'paypal',
-            paypal: {
-              email: shop?.financialDetails?.paypal?.email ?? ''
-            },
-            bank: {
-              accountNumber: shop?.financialDetails?.bank?.accountNumber ?? '',
-              bankName: shop?.financialDetails?.bank?.bankName ?? '',
-              holderName: shop?.financialDetails?.bank?.holderName ?? '',
-              holderEmail: shop?.financialDetails?.bank?.holderEmail ?? '',
-              address: shop?.financialDetails?.bank?.address ?? '',
-              routingNumber: shop?.financialDetails?.bank?.routingNumber ?? '',
-              swiftCode: shop?.financialDetails?.bank?.swiftCode ?? ''
-            }
+          paymentMethod: shop?.financialDetails?.paymentMethod ?? 'paypal',
+          paypal: {
+            email: shop?.financialDetails?.paypal?.email ?? ''
+          },
+          bank: {
+            accountNumber: shop?.financialDetails?.bank?.accountNumber ?? '',
+            bankName: shop?.financialDetails?.bank?.bankName ?? '',
+            holderName: shop?.financialDetails?.bank?.holderName ?? '',
+            holderEmail: shop?.financialDetails?.bank?.holderEmail ?? '',
+            address: shop?.financialDetails?.bank?.address ?? '',
+            routingNumber: shop?.financialDetails?.bank?.routingNumber ?? '',
+            swiftCode: shop?.financialDetails?.bank?.swiftCode ?? ''
           }
+        }
         : undefined,
 
       ...(isAdmin && {
@@ -458,29 +460,29 @@ export default function ShopForm({ isShopLoading, shop, type }) {
                       {(values.status === 'cancel' ||
                         values.status === 'closed' ||
                         values.status === 'action required') && (
-                        <Stack gap={1}>
-                          {isShopLoading ? (
-                            <Skeleton variant="text" width={150} />
-                          ) : (
-                            <Typography variant="overline" component={'label'} htmlFor="message">
-                              Message
-                            </Typography>
-                          )}
-                          {isShopLoading ? (
-                            <Skeleton variant="rectangular" width="100%" height={240} />
-                          ) : (
-                            <TextField
-                              id="message"
-                              fullWidth
-                              {...getFieldProps('message')}
-                              error={Boolean(touched.message && errors.message)}
-                              helperText={touched.message && errors.message}
-                              rows={4}
-                              multiline
-                            />
-                          )}
-                        </Stack>
-                      )}
+                          <Stack gap={1}>
+                            {isShopLoading ? (
+                              <Skeleton variant="text" width={150} />
+                            ) : (
+                              <Typography variant="overline" component={'label'} htmlFor="message">
+                                Message
+                              </Typography>
+                            )}
+                            {isShopLoading ? (
+                              <Skeleton variant="rectangular" width="100%" height={240} />
+                            ) : (
+                              <TextField
+                                id="message"
+                                fullWidth
+                                {...getFieldProps('message')}
+                                error={Boolean(touched.message && errors.message)}
+                                helperText={touched.message && errors.message}
+                                rows={4}
+                                multiline
+                              />
+                            )}
+                          </Stack>
+                        )}
                     </Stack>
                   </CardContent>
                 </Card>

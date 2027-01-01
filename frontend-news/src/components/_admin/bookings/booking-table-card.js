@@ -3,7 +3,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 
 // mui
-import { Typography, Skeleton, Divider, Table, TableHead, TableBody, TableRow, TableCell, Stack, Box, Card, TableContainer } from '@mui/material';
+import { Typography, Skeleton, Divider, Table, TableHead, TableBody, TableRow, TableCell, Stack, Box, Card, TableContainer, Chip } from '@mui/material';
 import { styled, alpha } from '@mui/material/styles';
 
 const RootStyled = styled(Card)(({ theme }) => ({
@@ -63,9 +63,22 @@ export default function BookingTableCard({ data, isLoading }) {
                 <>
                   <TableRow>
                     <TableCell>
-                      <Typography variant="subtitle2" color="primary.main">
-                        {data?.poojaType || data?.package || 'Pooja Service'}
-                      </Typography>
+                      <Stack direction="row" spacing={1} alignItems="center">
+                        <Typography variant="subtitle2" color="primary.main">
+                          {data?.poojaType || data?.package || 'Pooja Service'}
+                        </Typography>
+                        <Chip
+                          size="small"
+                          label={data?.pujaMode === 'online' ? 'Online Puja' : 'Home'}
+                          sx={{
+                            height: 20,
+                            fontSize: 10,
+                            fontWeight: 700,
+                            bgcolor: data?.pujaMode === 'online' ? '#dbeafe' : '#ffedd5',
+                            color: data?.pujaMode === 'online' ? '#1d4ed8' : '#c2410c'
+                          }}
+                        />
+                      </Stack>
                     </TableCell>
                     <TableCell>
                       {data?.duration && <Typography variant="body2">Duration: {data.duration}</Typography>}

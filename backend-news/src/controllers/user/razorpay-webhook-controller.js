@@ -2,6 +2,7 @@ const Razorpay = require('razorpay');
 const Booking = require('../../models/Booking');
 const Settings = require('../../models/Settings');
 const crypto = require('crypto');
+const { createZoomMeetingForBooking } = require('../../utils/zoom-util');
 
 /**
  * Razorpay Webhook Handler for Booking Payments
@@ -85,6 +86,15 @@ const handlePaymentCaptured = async (payment) => {
 
     await booking.save();
     console.log('Booking updated successfully:', booking._id);
+
+    // Auto-create Zoom meeting if online booking
+    if (booking.pujaMode === 'online') {
+      try {
+        await createZoomMeetingForBooking(booking._id);
+      } catch (zoomErr) {
+        console.error('[Zoom] Error creating meeting on Razorpay payment.captured:', zoomErr.message);
+      }
+    }
   } catch (error) {
     console.error('Error handling payment captured:', error);
   }
@@ -138,6 +148,15 @@ const handleOrderPaid = async (order) => {
 
     await booking.save();
     console.log('Booking updated for order paid:', booking._id);
+
+    // Auto-create Zoom meeting if online booking
+    if (booking.pujaMode === 'online') {
+      try {
+        await createZoomMeetingForBooking(booking._id);
+      } catch (zoomErr) {
+        console.error('[Zoom] Error creating meeting on Razorpay order.paid:', zoomErr.message);
+      }
+    }
   } catch (error) {
     console.error('Error handling order paid:', error);
   }

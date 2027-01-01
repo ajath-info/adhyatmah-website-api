@@ -419,6 +419,9 @@ const panditProfileSchema = Yup.object().shape({
   services: Yup.array().of(Yup.string()),
   language: Yup.array().of(Yup.string()),
   experience: Yup.string(),
+  pujaServiceMode: Yup.string()
+    .oneOf(['online', 'offline', 'both'], 'Please select a valid option')
+    .required('Please select how you will perform puja'),
   address: Yup.object().shape({
     streetAddress: Yup.string(),
     country: Yup.string(),

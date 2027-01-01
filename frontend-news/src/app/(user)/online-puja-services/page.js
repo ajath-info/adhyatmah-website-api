@@ -1,45 +1,67 @@
 import React from 'react';
-
-// mui
-import { Container } from '@mui/material';
-
-// component
+import { Stack, Box, Typography, Grid, Container } from '@mui/material';
+import PoojaCard from 'src/components/cards/service/PoojaCard';
 import HeaderBreadcrumbs from '@/components/header-breadcrumbs';
-import ComingSoon from 'src/components/_main/coming-soon';
+import PujaModeSwitch from '@/components/common/puja-mode-switch';
 import { canonicalMeta } from 'src/utils/seo';
+
+const baseUrl = process.env.NEXT_PUBLIC_API_URL;
 
 // SEO
 export const metadata = {
-    ...canonicalMeta('/online-puja-services'),
-    title: 'Online Puja | Adhyatmah — Coming Soon',
-    description:
-        'Book a live-streamed Online Puja performed by a verified Pandit Ji from anywhere, with your whole family joining virtually from home. Coming soon to Adhyatmah.'
+  ...canonicalMeta('/online-puja-services'),
+  title: 'Online Puja Services | Live E-Puja by Verified Pandits',
+  description:
+    'Book online puja performed live by verified Vedic pandits. Participate with your family virtually from anywhere with authentic Vedic rituals and sankalp.'
 };
 
-// OPTIONAL
 export const dynamic = 'force-dynamic';
-export const revalidate = 0;
 
-// PAGE
-export default function Page() {
-    return (
-        <Container maxWidth="xl">
-            <HeaderBreadcrumbs
-                heading="Online Puja"
-                headingComponent="p"
-                links={[
-                    { name: 'Home', href: '/' },
-                    { name: 'Online Puja' }
-                ]}
-            />
-
-            <ComingSoon
-                eyebrow="Coming Soon"
-                title="Online Puja Is Coming Soon"
-                titleComponent="h1"
-                description="Soon you'll be able to book a live-streamed Puja performed by a verified Pandit Ji on your behalf, with your whole family joining in from anywhere. It'll be live soon, right here on Adhyatmah."
-                topics={['Live Puja Streaming', 'Verified Pandit Ji', 'Family Video Join']}
-            />
-        </Container>
+async function getAllServices() {
+  try {
+    const res = await fetch(
+      `${baseUrl}/api/getHomepagePoojaServicesAll?page=1&limit=100`,
+      { next: { revalidate: 60 } }
     );
+
+    if (!res.ok) return [];
+
+    const json = await res.json();
+    return json?.data || [];
+  } catch (error) {
+    return [];
+  }
+}
+
+export default async function OnlinePujaServicesPage() {
+  const allServices = await getAllServices();
+
+  return (
+    <Container maxWidth="xl" sx={{ pb: { xs: 5, md: 7 } }}>
+      {/* ── BANNER ── */}
+      <HeaderBreadcrumbs
+        heading="Online Puja Services"
+        headingComponent="h1"
+        links={[
+          { name: 'Home', href: '/' },
+          { name: 'Online Puja' }
+        ]}
+        sx={{ mb: 2 }}
+      />
+
+      {/* ── 99pandit-style Home / E-Puja Switch ── */}
+      <PujaModeSwitch activeMode="online" />
+
+      <Stack gap={4}>
+        {/* ── CARDS GRID ── */}
+        <Grid container spacing={2.5}>
+          {allServices.map((service, i) => (
+            <Grid size={{ lg: 3, md: 4, sm: 6, xs: 12 }} key={'online-service-' + i}>
+              <PoojaCard service={service} isLoading={false} mode="online" />
+            </Grid>
+          ))}
+        </Grid>
+      </Stack>
+    </Container>
+  );
 }

@@ -1,9 +1,5 @@
 const mongoose = require("mongoose");
 
-// MasterService = single source of truth for the public/common
-// service catalog AND service price. This is separate from the
-// vendor/pandit-specific `Service` model, which continues to be
-// managed via Admin -> Pandit Services as before.
 const MasterServiceSchema = new mongoose.Schema(
     {
         name: {
@@ -35,6 +31,22 @@ const MasterServiceSchema = new mongoose.Schema(
         originalPrice: {
             type: Number,
             default: 0,
+        },
+        onlinePrice: {
+            type: Number,
+            default: null,
+            min: 0,
+        },
+        // Duration for online puja; empty = same as `duration`.
+        onlineDuration: {
+            type: String,
+            default: "",
+            trim: true,
+        },
+        onlineOriginalPrice: {
+            type: Number,
+            default: null,
+            min: 0,
         },
         image: {
             url: {

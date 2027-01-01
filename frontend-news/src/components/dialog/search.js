@@ -29,6 +29,7 @@ import FormControl from '@mui/material/FormControl';
 import Select from '@mui/material/Select';
 import { useCurrencyConvert } from '@/hooks/use-currency';
 import { useCurrencyFormat } from '@/hooks/use-currency-format';
+import PujaModeDialog from '@/components/dialog/puja-mode-dialog';
 // api
 import * as api from 'src/services';
 
@@ -84,6 +85,8 @@ export default function Search({ ...props }) {
   });
 
   const [focus, setFocus] = React.useState(true);
+  const [modeDialogOpen, setModeDialogOpen] = React.useState(false);
+  const [selectedServiceForMode, setSelectedServiceForMode] = React.useState(null);
 
   // ---- Pandit Ji / Puja Service suggestions (additive, same as web search bar) ----
   // Only shown for the plain search flow. The admin `multiSelect` product-picker
@@ -161,8 +164,17 @@ export default function Search({ ...props }) {
   const handleServiceSelect = (service) => {
     const serviceId = service?.id || service?._id;
     if (!serviceId) return;
-    !mobile && onClose(service);
-    router.push(`/offline-puja-services/${serviceId}?name=${encodeURIComponent(service.name || '')}`);
+    setSelectedServiceForMode(service);
+    setModeDialogOpen(true);
+  };
+
+  const handleModeSelect = (mode) => {
+    setModeDialogOpen(false);
+    if (!selectedServiceForMode) return;
+    const serviceId = selectedServiceForMode?.id || selectedServiceForMode?._id;
+    !mobile && onClose(selectedServiceForMode);
+    const basePath = mode === 'online' ? '/online-puja-services' : '/offline-puja-services';
+    router.push(`${basePath}/${serviceId}?name=${encodeURIComponent(selectedServiceForMode.name || '')}`);
   };
 
   const hasSuggestions = !multiSelect && (panditResults.length > 0 || serviceResults.length > 0);
@@ -487,6 +499,13 @@ export default function Search({ ...props }) {
           </Stack>
         )}
       </Box>
+
+      <PujaModeDialog
+        open={modeDialogOpen}
+        onClose={() => setModeDialogOpen(false)}
+        serviceName={selectedServiceForMode?.name}
+        onSelectMode={handleModeSelect}
+      />
     </>
   );
 }

@@ -4,9 +4,12 @@ import React from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@bprogress/next';
 import { Box, Tabs, Tab, Stack, Card, CardContent, Typography, Chip, Grid, Button, CircularProgress } from '@mui/material';
-import { MdStar } from 'react-icons/md';
+import { MdStar, MdVideocam, MdRefresh } from 'react-icons/md';
+import toast from 'react-hot-toast';
 import * as api from 'src/services';
 import BookingDetailsModal from '@/components/booking/booking-details-modal';
+import { RecordingRequestButton, RecordingWatchDialog } from '@/components/booking/recording-request';
+import JoinLinkNote from '@/components/booking/join-link-note';
 
 // Mirrors the slug logic already used on the pandit profile page
 // (VendorProfileClient's createVendorSlug), so "Write Review" always lands
@@ -26,10 +29,29 @@ const createVendorSlug = (vendor) => {
   return slug;
 };
 
-function BookingCard({ booking, onOpenDetails, showWriteReview }) {
+function BookingCard({ booking, onOpenDetails, showWriteReview, onWatch }) {
   const queryClient = useQueryClient();
   const vendor = booking.vendor || {};
   const customer = booking.customer || {};
+  const isOnline = booking.pujaMode === 'online';
+  const zoomMeeting = booking.zoomMeeting;
+
+  const retryZoomMutation = useMutation({
+    mutationFn: () => api.retryZoomMeeting(booking._id),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['user-bookings'] });
+      toast.success(data?.message || 'Zoom meeting created successfully!');
+    },
+    onError: (error) => {
+      console.error('Failed to retry Zoom meeting:', error);
+      toast.error(error?.response?.data?.message || 'Failed to create Zoom meeting. Please try again.');
+    }
+  });
+
+  const handleRetryZoom = (e) => {
+    e.stopPropagation();
+    retryZoomMutation.mutate();
+  };
 
   const updateStatusMutation = useMutation({
     mutationFn: api.updateBookingStatus,
@@ -120,13 +142,32 @@ function BookingCard({ booking, onOpenDetails, showWriteReview }) {
       }}
     >
       <CardContent>
-        <Stack direction={{ xs: 'column', sm: 'row' }} gap={2} alignItems={{ sm: 'center' }} justifyContent="space-between">
+        <Stack direction={{ xs: 'column', sm: 'row' }} gap={2} alignItems={{ sm: 'flex-start' }} justifyContent="space-between">
           <Stack direction="row" gap={2} alignItems="center">
             <div>
-              <Typography fontWeight={600}>{booking.poojaType} — {booking.package}</Typography>
+              <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.5, flexWrap: 'wrap', gap: 0.5 }}>
+                <Typography fontWeight={600}>{booking.poojaType}{booking.package && booking.package.trim().toLowerCase() !== booking.poojaType?.trim().toLowerCase() ? ` — ${booking.package}` : ''}</Typography>
+                <Chip
+                  size="small"
+                  label={isOnline ? 'Online Puja' : 'Home'}
+                  sx={{
+                    height: 20,
+                    fontSize: 10,
+                    fontWeight: 700,
+                    bgcolor: isOnline ? '#dbeafe' : '#ffedd5',
+                    color: isOnline ? '#1d4ed8' : '#c2410c'
+                  }}
+                />
+              </Stack>
               <Typography variant="body2" color="text.secondary">Pandit: {vendor.firstName} {vendor.lastName}</Typography>
               <Typography variant="body2" color="text.secondary">Customer: {customer.firstName} {customer.lastName}</Typography>
-              <Typography variant="body2" color="text.secondary">Address: {booking.address?.streetAddress}, {booking.address?.city}</Typography>
+              {isOnline ? (
+                <Typography variant="body2" sx={{ color: '#2563eb', fontWeight: 600, mt: 0.5 }}>
+                  Mode: Online Puja
+                </Typography>
+              ) : (
+                <Typography variant="body2" color="text.secondary">Address: {booking.address?.streetAddress}, {booking.address?.city}</Typography>
+              )}
             </div>
           </Stack>
           <Stack gap={1} alignItems={{ xs: 'flex-start', sm: 'flex-end' }}>
@@ -134,7 +175,30 @@ function BookingCard({ booking, onOpenDetails, showWriteReview }) {
             <Typography variant="body2">{new Intl.DateTimeFormat(undefined, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(booking.dateTime))}</Typography>
             <Typography variant="subtitle2">₹{booking.paymentAmount}</Typography>
             <Chip size="small" variant="outlined" label={booking.status} />
+
+            {/* Online Zoom Actions */}
+            {isOnline && booking.status === 'payment_pending' && (
+              <Typography variant="caption" sx={{ color: '#2563eb', fontWeight: 500 }}>
+                Link will be available after payment
+              </Typography>
+            )}
+
+            {isOnline && booking.status !== 'payment_pending' && zoomMeeting?.status === 'failed' && (
+              <Button
+                variant="outlined"
+                size="small"
+                color="warning"
+                startIcon={<MdRefresh size={16} />}
+                onClick={handleRetryZoom}
+                disabled={retryZoomMutation.isPending}
+                sx={{ minWidth: 120, textTransform: 'none' }}
+              >
+                {retryZoomMutation.isPending ? <CircularProgress size={14} /> : 'Retry Zoom'}
+              </Button>
+            )}
+
             {getActionButton()}
+            <RecordingRequestButton booking={booking} onWatch={onWatch} />
             {showWriteReview && (
               <Button
                 variant="contained"
@@ -148,6 +212,33 @@ function BookingCard({ booking, onOpenDetails, showWriteReview }) {
             )}
           </Stack>
         </Stack>
+
+        {/* Meeting join section: poori card ki chaudai mein */}
+        {isOnline && zoomMeeting?.joinUrl && !['payment_pending', 'completed', 'cancel', 'cancelled'].includes(booking.status) && (
+          <Stack gap={1.5} sx={{ mt: 2, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
+            {isOnline && booking.status !== 'payment_pending' && !['completed', 'cancel', 'cancelled'].includes(booking?.status) && zoomMeeting?.joinUrl && (
+              <Button
+                variant="contained"
+                fullWidth
+                startIcon={<MdVideocam size={16} />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  window.location.assign(`/puja-live/${booking._id}`);
+                }}
+                sx={{
+                  py: 1,
+                  bgcolor: '#2563eb',
+                  '&:hover': { bgcolor: '#1d4ed8' },
+                  textTransform: 'none',
+                  fontWeight: 600
+                }}
+              >
+                Join on Zoom
+              </Button>
+            )}
+            <JoinLinkNote url={zoomMeeting?.joinUrl} status={booking?.status} />
+          </Stack>
+        )}
       </CardContent>
     </Card>
   );
@@ -170,6 +261,8 @@ export default function BookingHistory() {
     previous: payload.previous || []
   };
 
+  const [watchBookingId, setWatchBookingId] = React.useState(null);
+
   const handleOpenDetails = (id) => setDetailsBookingId(id);
   const handleCloseDetails = () => setDetailsBookingId(null);
 
@@ -190,6 +283,7 @@ export default function BookingHistory() {
               <BookingCard
                 booking={bk}
                 onOpenDetails={handleOpenDetails}
+                onWatch={setWatchBookingId}
                 showWriteReview={tab === 'previous' && bk.status === 'completed'}
               />
             </Grid>
@@ -205,6 +299,8 @@ export default function BookingHistory() {
           )}
         </Grid>
       )}
+
+      <RecordingWatchDialog bookingId={watchBookingId} onClose={() => setWatchBookingId(null)} />
 
       <BookingDetailsModal
         open={Boolean(detailsBookingId)}
