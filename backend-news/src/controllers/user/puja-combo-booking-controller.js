@@ -46,7 +46,7 @@ const getBusyBookings = async (vendorIds, from, to) => {
     return Booking.find({
         vendor: { $in: vendorIds },
         dateTime: { $gt: from, $lt: to },
-        status: { $nin: ["cancel", "completed"] },
+        status: { $nin: ["cancel", "cancelled", "completed"] },
         $or: [{ status: { $ne: "payment_pending" } }, { createdAt: { $gte: new Date(Date.now() - PENDING_HOLD_MS) } }],
     })
         .select("vendor dateTime")

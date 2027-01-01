@@ -140,6 +140,7 @@ const getUsersByAdmin = async (req, res) => {
     const totalUserCounts = await User.countDocuments(query);
 
     const users = await User.find(query)
+      .select("-password -otp")
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit)
@@ -148,7 +149,7 @@ const getUsersByAdmin = async (req, res) => {
     const usersWithOrders = await Promise.all(
       users.map(async (user) => {
         const orderCount = await Order.countDocuments({
-          "user._id": user._id,
+          $or: [{ "user._id": user._id }, { "user._id": String(user._id) }],
         });
         return { ...user, totalOrders: orderCount };
       })
@@ -178,7 +179,7 @@ const getUserOrdersByAdmin = async (req, res) => {
     const { limit = 10, page = 1 } = req.query;
     const skip = parseInt(limit) * (parseInt(page) - 1) || 0;
 
-    const currentUser = await User.findById(id).select("-password").lean();
+    const currentUser = await User.findById(id).select("-password -otp").lean();
     if (!currentUser) {
       return res
         .status(404)
@@ -192,9 +193,13 @@ const getUserOrdersByAdmin = async (req, res) => {
       shop = await Shop.findOne({ vendor: id }).lean();
     }
 
-    const totalOrders = await Order.countDocuments({ "user._id": id });
+    const userIdMatch = mongoose.Types.ObjectId.isValid(id)
+      ? { $or: [{ "user._id": new mongoose.Types.ObjectId(id) }, { "user._id": String(id) }] }
+      : { "user._id": String(id) };
+
+    const totalOrders = await Order.countDocuments(userIdMatch);
     const [orders, savedAddresses, allOrderAddrs, allBookingAddrs] = await Promise.all([
-      Order.find({ "user._id": id }, null, {
+      Order.find(userIdMatch, null, {
         skip: skip,
         limit: parseInt(limit),
       }).sort({
@@ -203,7 +208,7 @@ const getUserOrdersByAdmin = async (req, res) => {
       Address.find({ customer: id })
         .sort({ isDefault: -1, createdAt: -1 })
         .lean(),
-      Order.find({ "user._id": id })
+      Order.find(userIdMatch)
         .select("user orderNo createdAt")
         .sort({ createdAt: -1 })
         .limit(100)

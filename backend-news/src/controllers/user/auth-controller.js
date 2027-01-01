@@ -30,12 +30,18 @@ const signUp = async (req, res) => {
     });
 
     const user = await User.create({
-      ...request,
+      firstName: request.firstName,
+      lastName: request.lastName,
+      email: request.email,
+      password: request.password,
+      phone: request.phone,
+      ...(request.gender ? { gender: request.gender } : {}),
       deviceType: request.deviceType || request.devicetype || request.device_type,
       deviceToken: request.deviceToken || request.devicetoken || request.device_token,
       otp,
       status: "inactive",
-      role: UserCount ? request.role || "user" : "super-admin",
+      isVerified: false,
+      role: UserCount ? "user" : "super-admin",
     });
 
     const token = jwt.sign({ _id: user._id, email: user.email }, process.env.JWT_SECRET, {
@@ -65,12 +71,15 @@ const signUp = async (req, res) => {
       });
     }
 
+    const safeUser = user.toObject();
+    delete safeUser.password;
+    delete safeUser.otp;
+
     res.status(201).json({
       success: true,
       message: "Created User Successfully",
-      otp,
       token,
-      user,
+      user: safeUser,
     });
   } catch (error) {
     res.status(400).json({

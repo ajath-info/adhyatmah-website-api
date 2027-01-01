@@ -2001,7 +2001,7 @@ const getAvailableTimeSlots = async (req, res) => {
         $gte: startOfDay,
         $lte: endOfDay,
       },
-      status: { $nin: ["cancel", "completed"] },
+      status: { $nin: ["cancel", "cancelled", "completed"] },
     });
 
     // Generate available time slots (9 AM to 8 PM, 2-hour slots)
@@ -2244,7 +2244,7 @@ const checkPanditAvailability = async (req, res) => {
         $gte: startTime,
         $lt: endTime,
       },
-      status: { $nin: ["cancel", "completed"] },
+      status: { $nin: ["cancel", "cancelled", "completed"] },
     });
 
     const isAvailable = !conflictingBooking;

@@ -11,7 +11,7 @@ const getProductsByVendor = async (req, res) => {
       vendor: req.vendor._id.toString(),
     });
     if (!shop) {
-      res.status(404).json({ success: false, message: "Shop not found" });
+      return res.status(404).json({ success: false, message: "Shop not found" });
     }
     const {
       status: statusQuery,
@@ -163,7 +163,7 @@ const createProductByVendor = async (req, res) => {
     });
 
     if (!shop) {
-      res.status(404).json({ success: false, message: "Shop not found" });
+      return res.status(404).json({ success: false, message: "Shop not found" });
     }
     if (shop.status !== "approved") {
       return res.status(400).json({
@@ -200,7 +200,7 @@ const getOneProductVendor = async (req, res) => {
       vendor: req.vendor._id.toString(),
     });
     if (!shop) {
-      res.status(404).json({ success: false, message: "Shop not found" });
+      return res.status(404).json({ success: false, message: "Shop not found" });
     }
 
     const product = await Product.findOne({
@@ -264,7 +264,7 @@ const updateProductByVendor = async (req, res) => {
       vendor: req.vendor._id.toString(),
     });
     if (!shop) {
-      res.status(404).json({ success: false, message: "Shop not found" });
+      return res.status(404).json({ success: false, message: "Shop not found" });
     }
 
     const { slug } = req.params;
@@ -303,7 +303,7 @@ const deleteProductByVendor = async (req, res) => {
       vendor: req.vendor._id.toString(),
     });
     if (!shop) {
-      res.status(404).json({ success: false, message: "Shop not found" });
+      return res.status(404).json({ success: false, message: "Shop not found" });
     }
     const slug = req.params.slug;
     const product = await Product.findOne({

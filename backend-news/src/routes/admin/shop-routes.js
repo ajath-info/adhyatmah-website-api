@@ -24,6 +24,6 @@ router.delete(
   getAdmin,
   shop.deleteOneShopByAdmin
 );
-router.get("/admin/all-shops", shop.getAllShopsByAdmin);
+router.get("/admin/all-shops", verifyToken, getAdmin, shop.getAllShopsByAdmin);
 
 module.exports = router;

@@ -192,10 +192,12 @@ const deleteOrderByAdmin = async (req, res) => {
 
     await Orders.findByIdAndDelete(orderId);
 
-    await User.findOneAndUpdate(
-      { _id: order.user },
-      { $pull: { orders: orderId } }
-    );
+    if (order.user?._id) {
+      await User.findOneAndUpdate(
+        { _id: order.user._id },
+        { $pull: { orders: orderId } }
+      );
+    }
 
     await Notifications.deleteMany({ orderId });
 

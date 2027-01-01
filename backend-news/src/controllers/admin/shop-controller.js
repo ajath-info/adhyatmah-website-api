@@ -233,8 +233,7 @@ const updateOneShopByAdmin = async (req, res) => {
       },
       {
         ...others,
-
-        status: status,
+        ...(status !== undefined ? { status } : {}),
       },
       {
         new: true,
@@ -255,7 +254,11 @@ const updateOneShopByAdmin = async (req, res) => {
         htmlContent = `<p>Hello ${vendorName},</p><p>Your shop <b>${updateShop.name}</b> is <span style="color:red">not approved</span>.</p>`;
       }
 
-      await sendEmail(vendor.email, 'Shop Status Update', htmlContent);
+      try {
+        await sendEmail(vendor.email, 'Shop Status Update', htmlContent);
+      } catch (emailErr) {
+        console.warn('[Shop] Status email failed:', emailErr.message);
+      }
     }
 
     return res.status(200).json({ success: true, message: "Updated Shop" });

@@ -36,8 +36,20 @@ const updateUser = async (req, res) => {
       });
     }
     
-    // Remove sensitive fields and handle empty email
-    const { password, otp, role, ...cleanData } = data;
+    // Remove sensitive / privileged fields and handle empty email
+    const {
+      password,
+      otp,
+      role,
+      isVerified,
+      isEmailVerified,
+      status,
+      shop,
+      orders,
+      services,
+      referral_code,
+      ...cleanData
+    } = data;
     const updateData = { ...cleanData };
     if (updateData.email === "" || updateData.email === null) {
       delete updateData.email;
